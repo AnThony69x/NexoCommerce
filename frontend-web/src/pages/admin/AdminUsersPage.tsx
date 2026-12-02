@@ -1,3 +1,5 @@
+import AdminResourceState from '../../components/admin/AdminResourceState'
+import AdminDialog from '../../components/admin/AdminDialog'
 import { useMemo, useState } from 'react'
 import AdminConfirmModal from '../../components/admin/AdminConfirmModal'
 import AdminEmptyState from '../../components/admin/AdminEmptyState'
@@ -5,15 +7,18 @@ import AdminFeedback from '../../components/admin/AdminFeedback'
 import AdminSectionHeader from '../../components/admin/AdminSectionHeader'
 import AdminStatusBadge from '../../components/admin/AdminStatusBadge'
 import AdminTable from '../../components/admin/AdminTable'
-import { useAdminMock } from '../../contexts/AdminMockContext'
-import { ADMIN_PRINCIPAL_ID } from '../../data/admin/adminUsers.mock'
+import { useAdmin, useAdminResource } from '../../contexts/AdminContext'
+import { useAuth } from '../../hooks/useAuth'
 import type { AdminFeedbackMessage, AdminUser } from '../../types/admin'
 
 const claseInput =
   'rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-800 outline-none focus:border-stone-500'
 
 export default function AdminUsersPage() {
-  const { usuarios, alternarUsuario } = useAdminMock()
+  const recurso = useAdminResource('usuarios')
+  const usuarios = recurso.data ?? []
+  const { alternarUsuario } = useAdmin()
+  const { user } = useAuth()
   const [busqueda, setBusqueda] = useState('')
   const [filtroRol, setFiltroRol] = useState('todos')
   const [detalle, setDetalle] = useState<AdminUser | undefined>(undefined)
@@ -32,27 +37,23 @@ export default function AdminUsersPage() {
     })
   }, [usuarios, busqueda, filtroRol])
 
-  function confirmarCambio(item: AdminUser) {
-    const ok = alternarUsuario(item.id)
-    setConfirmando(undefined)
-    setMensaje(
-      ok
-        ? {
-            tipo: 'exito',
-            texto: `Usuario ${item.activo ? 'desactivado' : 'activado'} (mock).`,
-          }
-        : {
-            tipo: 'error',
-            texto: 'No se puede desactivar al administrador mock principal.',
-          },
-    )
+  async function confirmarCambio(item: AdminUser) {
+    try {
+      const ok = await alternarUsuario(item.id)
+      if (!ok) throw new Error('No se puede desactivar la cuenta actual.')
+      setConfirmando(undefined)
+      setMensaje({ tipo: 'exito', texto: `Usuario ${item.activo ? 'desactivado' : 'activado'}.` })
+    } catch (error) {
+      throw error instanceof Error ? error : new Error('No se pudo cambiar el estado del usuario.')
+    }
   }
 
   return (
+    <AdminResourceState recurso={recurso} nombre="Usuarios">
     <div className="space-y-6">
       <AdminSectionHeader
         titulo="Usuarios"
-        descripcion="Administración mock de roles ADMIN y CLIENTE."
+        descripcion="Administración de cuentas y estado de usuarios."
       />
 
       <AdminFeedback mensaje={mensaje} />
@@ -81,7 +82,7 @@ export default function AdminUsersPage() {
       {filtrados.length === 0 ? (
         <AdminEmptyState
           titulo="Sin usuarios"
-          descripcion="No hay usuarios mock con los filtros actuales."
+          descripcion="No hay usuarios que coincidan con los filtros actuales."
         />
       ) : (
         <AdminTable
@@ -123,7 +124,7 @@ export default function AdminUsersPage() {
                   <button
                     type="button"
                     onClick={() => setConfirmando(item)}
-                    disabled={item.id === ADMIN_PRINCIPAL_ID}
+                    disabled={item.id === String(user?.id)}
                     className="font-medium text-stone-600 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {item.activo ? 'Desactivar' : 'Activar'}
@@ -136,10 +137,7 @@ export default function AdminUsersPage() {
       )}
 
       {detalle && (
-        <div className="rounded-2xl border border-stone-200 bg-white p-5">
-          <h2 className="text-base font-semibold text-stone-800">
-            Detalle de {detalle.nombre_completo}
-          </h2>
+        <AdminDialog titulo={`Detalle de ${detalle.nombre_completo}`} onCerrar={() => setDetalle(undefined)}>
           <dl className="mt-3 grid gap-2 text-sm text-stone-700 sm:grid-cols-2">
             <div>
               <dt className="font-medium">Correo</dt>
@@ -165,7 +163,7 @@ export default function AdminUsersPage() {
           >
             Cerrar detalle
           </button>
-        </div>
+        </AdminDialog>
       )}
 
       <AdminConfirmModal
@@ -175,9 +173,10 @@ export default function AdminUsersPage() {
         textoConfirmar={confirmando?.activo ? 'Desactivar' : 'Activar'}
         onCancelar={() => setConfirmando(undefined)}
         onConfirmar={() => {
-          if (confirmando) confirmarCambio(confirmando)
+          if (confirmando) return confirmarCambio(confirmando)
         }}
       />
     </div>
+    </AdminResourceState>
   )
 }

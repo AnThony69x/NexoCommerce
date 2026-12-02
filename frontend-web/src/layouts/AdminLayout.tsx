@@ -14,6 +14,7 @@ import {
   IconoPublicacion,
   IconoUsuarios,
 } from '../components/admin/AdminIcons'
+import { useAuth } from '../hooks/useAuth'
 
 const navegacion = [
   { titulo: 'Dashboard', href: '/admin', Icono: IconoPanel },
@@ -37,6 +38,7 @@ function claseEnlace(activo: boolean): string {
 }
 
 function SidebarContenido({ onNavegar }: { onNavegar?: () => void }) {
+  const { user } = useAuth()
   return (
     <div className="flex h-full flex-col">
       <Link
@@ -74,13 +76,10 @@ function SidebarContenido({ onNavegar }: { onNavegar?: () => void }) {
 
       <div className="mt-4 rounded-xl bg-white/5 p-3">
         <p className="truncate text-xs font-medium text-white">
-          Admin NexoCommerce
+          {user?.nombre_completo ?? 'Administración'}
         </p>
         <p className="truncate text-[11px] text-stone-400">
-          admin@nexocommerce.test
-        </p>
-        <p className="mt-1 inline-block rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
-          Mock local
+          {user?.correo ?? ''}
         </p>
       </div>
     </div>

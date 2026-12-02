@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import AdminResourceState from '../../components/admin/AdminResourceState'
+import AdminDialog from '../../components/admin/AdminDialog'
+import { useRef, useState } from 'react'
 import AdminConfirmModal from '../../components/admin/AdminConfirmModal'
 import AdminEmptyState from '../../components/admin/AdminEmptyState'
 import AdminFeedback from '../../components/admin/AdminFeedback'
@@ -6,18 +8,25 @@ import AdminSectionHeader from '../../components/admin/AdminSectionHeader'
 import AdminStatusBadge from '../../components/admin/AdminStatusBadge'
 import AdminTable from '../../components/admin/AdminTable'
 import PublicationForm from '../../components/admin/PublicationForm'
-import { useAdminMock } from '../../contexts/AdminMockContext'
+import { useAdmin, useAdminResource } from '../../contexts/AdminContext'
 import type { AdminFeedbackMessage, AdminPublication } from '../../types/admin'
 
 export default function AdminPublicationsPage() {
+  const recurso = useAdminResource('publicaciones')
+  const recursoCategorias = useAdminResource('categorias')
+  const categorias = recursoCategorias.data ?? []
+  const recursoProductos = useAdminResource('productos')
+  const productos = recursoProductos.data ?? []
+  const publicaciones = (recurso.data ?? []).map((item) => ({
+    ...item,
+    categoriaNombre: categorias.find((categoria) => categoria.id === item.categoriaId)?.nombre,
+    productoNombre: productos.find((producto) => producto.id === item.productoId)?.nombre,
+  }))
   const {
-    publicaciones,
-    categorias,
-    productos,
     crearPublicacion,
     actualizarPublicacion,
     alternarPublicacion,
-  } = useAdminMock()
+  } = useAdmin()
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [editando, setEditando] = useState<AdminPublication | undefined>(undefined)
   const [confirmando, setConfirmando] = useState<AdminPublication | undefined>(
@@ -25,32 +34,54 @@ export default function AdminPublicationsPage() {
   )
   const [mensaje, setMensaje] = useState<AdminFeedbackMessage | null>(null)
 
-  function guardar(dato: Omit<AdminPublication, 'id'>) {
-    if (editando) {
-      actualizarPublicacion(editando.id, dato)
-      setMensaje({ tipo: 'exito', texto: 'Publicación actualizada (mock).' })
-    } else {
-      crearPublicacion(dato)
-      setMensaje({ tipo: 'exito', texto: 'Publicación creada (mock).' })
-    }
+  const guardandoRef = useRef(false)
+  const [guardando, setGuardando] = useState(false)
+
+  function cerrarFormulario() {
     setMostrarFormulario(false)
     setEditando(undefined)
+    setMensaje(null)
   }
 
-  function confirmarCambio(item: AdminPublication) {
-    alternarPublicacion(item.id)
-    setConfirmando(undefined)
-    setMensaje({
-      tipo: 'exito',
-      texto: `Publicación ${item.activo ? 'desactivada' : 'activada'} (mock).`,
-    })
+  async function guardar(dato: Omit<AdminPublication, 'id'>) {
+    if (guardandoRef.current) return
+    guardandoRef.current = true
+    setGuardando(true)
+    setMensaje(null)
+    try {
+      if (editando) {
+        await actualizarPublicacion(editando.id, dato)
+        setMensaje({ tipo: 'exito', texto: 'Publicación actualizada.' })
+      } else {
+        await crearPublicacion(dato)
+        setMensaje({ tipo: 'exito', texto: 'Publicación creada.' })
+      }
+      setMostrarFormulario(false)
+      setEditando(undefined)
+    } catch (error) {
+      setMensaje({ tipo: 'error', texto: error instanceof Error ? error.message : 'No se pudo guardar la publicación.' })
+    } finally {
+      guardandoRef.current = false
+      setGuardando(false)
+    }
+  }
+
+  async function confirmarCambio(item: AdminPublication) {
+    try {
+      await alternarPublicacion(item.id)
+      setConfirmando(undefined)
+      setMensaje({ tipo: 'exito', texto: `Publicación ${item.activo ? 'desactivada' : 'activada'}.` })
+    } catch (error) {
+      throw error instanceof Error ? error : new Error('No se pudo cambiar el estado de la publicación.')
+    }
   }
 
   return (
+    <AdminResourceState recurso={recurso} nombre="Publicaciones">
     <div className="space-y-6">
       <AdminSectionHeader
         titulo="Publicaciones"
-        descripcion="Contenido editorial mock con categoría y producto opcionales."
+        descripcion="Contenido editorial con categoría, producto e imágenes opcionales."
         accion={
           <button
             type="button"
@@ -66,25 +97,31 @@ export default function AdminPublicationsPage() {
         }
       />
 
-      <AdminFeedback mensaje={mensaje} />
+      <AdminResourceState recurso={recursoCategorias} nombre="Categorías" />
+      <AdminResourceState recurso={recursoProductos} nombre="Productos relacionados" />
+      <AdminFeedback mensaje={mostrarFormulario ? null : mensaje} />
 
       {mostrarFormulario && (
-        <PublicationForm
-          inicial={editando}
-          categorias={categorias}
-          productos={productos}
-          onGuardar={guardar}
-          onCancelar={() => {
-            setMostrarFormulario(false)
-            setEditando(undefined)
-          }}
-        />
+        <AdminDialog titulo={editando ? 'Editar publicación' : 'Crear publicación'} onCerrar={cerrarFormulario} ocupado={guardando}>
+          <AdminFeedback mensaje={mensaje} />
+          <AdminResourceState recurso={recursoCategorias} nombre="Categorías" />
+          <AdminResourceState recurso={recursoProductos} nombre="Productos relacionados" />
+          <fieldset disabled={guardando || !recursoCategorias.data || !recursoProductos.data} className="min-w-0">
+            <PublicationForm
+              inicial={editando}
+              categorias={categorias}
+              productos={productos}
+              onGuardar={guardar}
+              onCancelar={cerrarFormulario}
+            />
+          </fieldset>
+        </AdminDialog>
       )}
 
       {publicaciones.length === 0 ? (
         <AdminEmptyState
           titulo="Sin publicaciones"
-          descripcion="Crea la primera publicación mock."
+          descripcion="Crea la primera publicación."
         />
       ) : (
         <AdminTable
@@ -107,7 +144,7 @@ export default function AdminPublicationsPage() {
                 {item.productoNombre ?? '—'}
               </td>
               <td className="px-4 py-3 text-stone-600">
-                {item.multimediaUrl ?? '—'}
+                {item.multimediaUrl ? `#${item.multimediaUrl}` : '—'}
               </td>
               <td className="px-4 py-3">
                 <AdminStatusBadge estado={item.activo ? 'ACTIVO' : 'INACTIVO'} />
@@ -142,13 +179,14 @@ export default function AdminPublicationsPage() {
       <AdminConfirmModal
         abierto={confirmando !== undefined}
         titulo={`${confirmando?.activo ? 'Desactivar' : 'Activar'} publicación`}
-        descripcion={`¿Confirmas cambiar el estado de "${confirmando?.titulo}"? Acción mock reversible.`}
+        descripcion={`¿Confirmas cambiar el estado de "${confirmando?.titulo}"?`}
         textoConfirmar={confirmando?.activo ? 'Desactivar' : 'Activar'}
         onCancelar={() => setConfirmando(undefined)}
         onConfirmar={() => {
-          if (confirmando) confirmarCambio(confirmando)
+          if (confirmando) return confirmarCambio(confirmando)
         }}
       />
     </div>
+    </AdminResourceState>
   )
 }
