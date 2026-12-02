@@ -26,7 +26,7 @@ Las respuestas JSON usan `success`, `data`, `message` y, cuando corresponde, `me
 
 ## Preparacion a cargo de Anthony
 
-La configuracion de demostracion es **opcional** y se usa solo en una base PostgreSQL aislada `nexo_demo`. El seeder se niega a correr fuera de `APP_ENV=local/testing` o en una base cuyo nombre no termine en `_demo` o `_test`. No forma parte de `DatabaseSeeder` y no debe ejecutarse en Supabase ni en la base central de Melanie.
+El seeder de demostracion es **opcional** y se ejecuta de forma explicita sobre la conexion PostgreSQL configurada, con cualquier nombre de base y valor de `APP_ENV`. Los pasos siguientes usan la base aislada `nexo_demo` del archivo Compose de demostracion.
 
 1. En `backend/.env` (sin compartirlo), configurar `APP_KEY`, `APP_ENV=local`, `APP_DEBUG=false`, `API_PUBLIC_ORIGIN=http://<IP_LAN_ANTHONY>:8001`, `CORS_ALLOWED_ORIGINS=http://<ORIGEN_EXACTO_DE_VITE>`, `DB_HOST=demo-db`, `DB_PORT=5432`, `DB_DATABASE=nexo_demo`, `DB_USERNAME=postgres`, un `DB_PASSWORD` propio y `DB_SSLMODE=disable`. Para probar registro sin SMTP externo se puede usar `MAIL_MAILER=log`; Anthony consultara el codigo de verificacion en sus logs. No entregar credenciales de PostgreSQL a web ni movil.
 2. Iniciar desde `backend/` con `docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build -d`. Migrar con `docker compose -f docker-compose.yml -f docker-compose.demo.yml exec backend-1 php artisan migrate --force`.

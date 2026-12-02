@@ -8,7 +8,6 @@ use Database\Seeders\IntegrationDemoSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use RuntimeException;
 use Tests\TestCase;
 
 class IntegrationDemoSeederTest extends TestCase
@@ -116,20 +115,6 @@ class IntegrationDemoSeederTest extends TestCase
                     putenv($nombre.'='.$getenv);
                 }
             }
-        }
-    }
-
-    public function test_rechaza_base_sin_sufijo_demo_o_test(): void
-    {
-        $conexion = DB::connection();
-        $nombreOriginal = $conexion->getDatabaseName();
-        $conexion->setDatabaseName('postgres');
-
-        try {
-            $this->expectException(RuntimeException::class);
-            (new IntegrationDemoSeeder)->run();
-        } finally {
-            $conexion->setDatabaseName($nombreOriginal);
         }
     }
 }

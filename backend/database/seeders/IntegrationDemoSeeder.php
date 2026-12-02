@@ -25,10 +25,8 @@ class IntegrationDemoSeeder extends Seeder
 {
     public function run(): void
     {
-        $base = (string) DB::connection()->getDatabaseName();
-        if (! app()->environment(['local', 'testing']) || DB::getDriverName() !== 'pgsql'
-            || preg_match('/_(?:demo|test)\z/i', $base) !== 1) {
-            throw new RuntimeException('El seeder de integracion exige APP_ENV local/testing y una base PostgreSQL terminada en _demo o _test.');
+        if (DB::getDriverName() !== 'pgsql') {
+            throw new RuntimeException('El seeder de integracion requiere PostgreSQL.');
         }
 
         $credenciales = [];
