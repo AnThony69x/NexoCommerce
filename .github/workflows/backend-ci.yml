@@ -1,0 +1,205 @@
+
+name: Backend CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'integration/**'
+      - 'feature/ci-cd-backend'
+  pull_request:
+    branches:
+      - main
+      - 'integration/**'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    name: Laravel 13 - PHP 8.5 - PostgreSQL 17
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: nexo_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_admin_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d nexo_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    defaults:
+      run:
+        working-directory: backend
+
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: nexo_test
+      DB_USERNAME: nexo_backend
+      DB_PASSWORD: ci_backend_password
+      DB_SSLMODE: disable
+
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Configurar PHP 8.5
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, dom, curl, zip, bcmath, intl, pdo_pgsql, pgsql, pdo_sqlite, pcntl, sockets, sodium
+          tools: composer:v2
+          coverage: none
+
+      - name: Instalar cliente PostgreSQL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Verificar versiones
+        run: |
+          php -v
+          composer --version
+          psql --version
+
+      - name: Instalar esquema PostgreSQL
+        working-directory: .
+        env:
+          PGPASSWORD: ci_admin_password
+        run: |
+          psql -X \
+            -h 127.0.0.1 \
+            -U postgres \
+            -d nexo_test \
+            -v ON_ERROR_STOP=1 \
+            -f database/instalar.sql
+
+      - name: Configurar usuario restringido
+        env:
+          PGPASSWORD: ci_admin_password
+        run: |
+          psql -X \
+            -h 127.0.0.1 \
+            -U postgres \
+            -d nexo_test \
+            -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE nexo_backend
+            LOGIN
+            PASSWORD 'ci_backend_password'
+            NOSUPERUSER
+            NOCREATEDB
+            NOCREATEROLE
+            NOREPLICATION
+            NOBYPASSRLS;
+
+          GRANT nexo_app TO nexo_backend;
+          GRANT CONNECT ON DATABASE nexo_test TO nexo_backend;
+          CREATE ROLE nexo_ci_auditor
+            LOGIN
+            PASSWORD 'ci_auditor_password'
+            NOSUPERUSER
+            NOCREATEDB
+            NOCREATEROLE
+            NOREPLICATION
+            NOBYPASSRLS;
+
+          GRANT nexo_app TO nexo_ci_auditor;
+          GRANT nexo_auditor TO nexo_ci_auditor;
+          GRANT CONNECT ON DATABASE nexo_test TO nexo_ci_auditor;
+
+
+
+          SQL
+
+      - name: Validar permisos SQL
+        env:
+          PGPASSWORD: ci_backend_password
+        run: |
+          psql -X \
+            -h 127.0.0.1 \
+            -U nexo_backend \
+            -d nexo_test \
+            -v ON_ERROR_STOP=1 \
+            -f tests/Sql/permisos_nexo_backend.sql
+
+      - name: Validar Composer
+        run: composer validate --strict
+
+      - name: Preparar entorno Laravel
+        run: cp .env.example .env
+
+      - name: Instalar dependencias
+        run: |
+          composer install \
+            --no-interaction \
+            --prefer-dist \
+            --no-progress
+
+      - name: Generar clave Laravel
+        run: php artisan key:generate
+
+      - name: Limpiar configuracion
+        run: php artisan config:clear
+
+      - name: Validar sintaxis PHP
+        run: |
+          find app routes config database tests \
+            -name '*.php' -print0 | \
+            xargs -0 -n1 php -l
+
+      - name: Verificar base de datos
+        run: php artisan bd:verificar
+
+      - name: Ejecutar pruebas unitarias
+        run: vendor/bin/phpunit --testsuite=Unit
+
+      - name: Ejecutar integracion funcional
+        run: |
+          vendor/bin/phpunit \
+            --testsuite=Feature \
+            --exclude-group=concurrente --exclude-group=auditoria
+
+      - name: Ejecutar pruebas de auditoria
+        env:
+          DB_USERNAME: nexo_ci_auditor
+          DB_PASSWORD: ci_auditor_password
+        run: |
+          vendor/bin/phpunit \
+            --testsuite=Feature \
+            --group=auditoria
+
+      - name: Ejecutar pruebas de concurrencia
+        run: |
+          vendor/bin/phpunit \
+            --testsuite=Feature \
+            --group=concurrente
+
+      - name: Auditar dependencias
+        if: ${{ !cancelled() }}
+        run: composer audit
