@@ -182,26 +182,26 @@ jobs:
         run: php artisan bd:verificar
 
       - name: Ejecutar pruebas unitarias
-        run: php artisan test --testsuite=Unit
+        run: vendor/bin/phpunit --testsuite=Unit
 
       - name: Ejecutar integracion funcional
         run: |
-          php artisan test \
+          vendor/bin/phpunit \
             --testsuite=Feature \
-            --exclude-group=concurrente,auditoria
+            --exclude-group=concurrente --exclude-group=auditoria
 
       - name: Ejecutar pruebas de auditoria
         env:
           DB_USERNAME: nexo_ci_auditor
           DB_PASSWORD: ci_auditor_password
         run: |
-          php artisan test \
+          vendor/bin/phpunit \
             --testsuite=Feature \
             --group=auditoria
 
       - name: Ejecutar pruebas de concurrencia
         run: |
-          php artisan test \
+          vendor/bin/phpunit \
             --testsuite=Feature \
             --group=concurrente
 
