@@ -61,6 +61,7 @@ jobs:
       DB_DATABASE: nexo_test
       DB_USERNAME: nexo_backend
       DB_PASSWORD: ci_backend_password
+      DB_SSLMODE: disable
 
       CACHE_STORE: array
       SESSION_DRIVER: array
