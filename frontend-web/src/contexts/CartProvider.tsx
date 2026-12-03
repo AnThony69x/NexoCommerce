@@ -11,6 +11,24 @@ import {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
+
+  return (
+    <CartSessionProvider
+      key={user ? `usuario:${user.id}` : 'invitado'}
+      user={user}
+    >
+      {children}
+    </CartSessionProvider>
+  )
+}
+
+function CartSessionProvider({
+  children,
+  user,
+}: {
+  children: ReactNode
+  user: ReturnType<typeof useAuth>['user']
+}) {
   const [productos, setProductos] = useState<CartProduct[]>([])
   const [subtotalApi, setSubtotalApi] = useState(0)
   const [totalApi, setTotalApi] = useState(0)
@@ -37,15 +55,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [aplicarCarrito, user])
 
   useEffect(() => {
-    if (user) {
-      void recargar()
-    } else {
-      setProductos([])
-      setSubtotalApi(0)
-      setTotalApi(0)
-      setCargando(false)
+    if (!user) return
+
+    let cancelado = false
+
+    obtenerCarrito()
+      .then((snapshot) => {
+        if (!cancelado) aplicarCarrito(snapshot)
+      })
+      .catch((fallo: unknown) => {
+        if (!cancelado) {
+          setError(
+            fallo instanceof Error
+              ? fallo.message
+              : 'No se pudo cargar el carrito.',
+          )
+        }
+      })
+      .finally(() => {
+        if (!cancelado) setCargando(false)
+      })
+
+    return () => {
+      cancelado = true
     }
-  }, [recargar, user])
+  }, [aplicarCarrito, user])
 
   async function ejecutarApi(accion: () => Promise<Awaited<ReturnType<typeof obtenerCarrito>>>) {
     setError(null)

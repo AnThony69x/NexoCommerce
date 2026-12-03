@@ -13,18 +13,28 @@ vi.mock('../../services/adminService', async (importOriginal) => ({
 
 vi.mock('../../contexts/AdminContext', () => ({
   useAdmin: () => ({}),
-  useAdminResource: (clave: string) => clave === 'dashboard' ? useDashboardPrueba() : ({
+  useAdminResource: (clave: string) => {
+    const dashboard = useDashboardPrueba(clave)
+
+    return clave === 'dashboard' ? dashboard : ({
     data: clave === 'categorias' ? [] : [
       { id: '1', nombre: 'Regalo agotado', activo: true, tipo: 'DETALLE', stock: 0, imagenes: [], precio_base: 10 },
       { id: '2', nombre: 'Regalo inactivo', activo: false, tipo: 'DETALLE', stock: 1, imagenes: [], precio_base: 10 },
       { id: '3', nombre: 'Torta sin stock', activo: true, tipo: 'TORTA', imagenes: [], precio_base: 10 },
       { id: '4', nombre: 'Regalo disponible', activo: true, tipo: 'DETALLE', stock: 6, imagenes: [], precio_base: 10 },
     ], loading: false, error: null, recargar: vi.fn(),
-  }),
+    })
+  },
 }))
 
-function useDashboardPrueba() {
-  const recurso = useAsync(obtenerDashboardAdmin)
+const cargarSinDashboard = async () => undefined
+
+function useDashboardPrueba(clave: string) {
+  const recurso = useAsync(
+    clave === 'dashboard'
+      ? obtenerDashboardAdmin
+      : cargarSinDashboard,
+  )
   return { ...recurso, data: recurso.data ?? undefined }
 }
 
