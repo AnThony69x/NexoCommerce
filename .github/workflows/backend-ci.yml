@@ -125,6 +125,21 @@ jobs:
 
           GRANT nexo_app TO nexo_backend;
           GRANT CONNECT ON DATABASE nexo_test TO nexo_backend;
+          CREATE ROLE nexo_ci_auditor
+            LOGIN
+            PASSWORD 'ci_auditor_password'
+            NOSUPERUSER
+            NOCREATEDB
+            NOCREATEROLE
+            NOREPLICATION
+            NOBYPASSRLS;
+
+          GRANT nexo_app TO nexo_ci_auditor;
+          GRANT nexo_auditor TO nexo_ci_auditor;
+          GRANT CONNECT ON DATABASE nexo_test TO nexo_ci_auditor;
+
+
+
           SQL
 
       - name: Validar permisos SQL
@@ -169,9 +184,27 @@ jobs:
       - name: Ejecutar pruebas unitarias
         run: php artisan test --testsuite=Unit
 
-      - name: Ejecutar pruebas de integracion
-        run: php artisan test --testsuite=Feature
+      - name: Ejecutar integracion funcional
+        run: |
+          php artisan test \
+            --testsuite=Feature \
+            --exclude-group=concurrente,auditoria
+
+      - name: Ejecutar pruebas de auditoria
+        env:
+          DB_USERNAME: nexo_ci_auditor
+          DB_PASSWORD: ci_auditor_password
+        run: |
+          php artisan test \
+            --testsuite=Feature \
+            --group=auditoria
+
+      - name: Ejecutar pruebas de concurrencia
+        run: |
+          php artisan test \
+            --testsuite=Feature \
+            --group=concurrente
 
       - name: Auditar dependencias
+        if: ${{ !cancelled() }}
         run: composer audit
-
