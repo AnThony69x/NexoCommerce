@@ -10,7 +10,7 @@
  * devuelven los mismos tipos (Product y ProductDetalle), así la UI ignora el
  * origen de los datos.
  *
- * Las consultas compuestas (por categoría, relacionados, destacados) se
+ * Las consultas compuestas (por categoría y relacionados) se
  * apoyan en listarProductos() para que también cambien de origen con el modo.
  */
 import { config } from '../config/app'
@@ -68,13 +68,4 @@ export async function listarRelacionados(
         producto.categoria.id === categoriaId && producto.id !== excluirId,
     )
     .slice(0, limite)
-}
-
-/** Destacados del home por ids (se preserva el orden solicitado). */
-export async function listarDestacados(ids: number[]): Promise<Product[]> {
-  const todos = await listarProductos()
-  return ids.flatMap((id) => {
-    const encontrado = todos.find((producto) => producto.id === id)
-    return encontrado ? [encontrado] : []
-  })
 }

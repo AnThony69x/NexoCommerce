@@ -7,6 +7,7 @@ import {
   CATEGORIA_SUBLIMACION,
 } from '../../services/productsRepository'
 import type { CategoryNode } from '../../types/category'
+import type { Product } from '../../types/product'
 import { ApiErrorState, LoadingState } from '../common/RequestState'
 import CategoryCard from './CategoryCard'
 
@@ -24,7 +25,11 @@ function rutaDeCategoria(categoria: CategoryNode): string {
   return RUTAS_CATEGORIAS[categoria.nombre] ?? '/catalogo'
 }
 
-export default function CategoriesSection() {
+function incluyeCategoria(categoria: CategoryNode, id: number): boolean {
+  return categoria.id === id || categoria.subcategorias.some((hija) => incluyeCategoria(hija, id))
+}
+
+export default function CategoriesSection({ productos }: { productos: Product[] }) {
   const {
     data: categorias,
     loading,
@@ -50,7 +55,9 @@ export default function CategoriesSection() {
                 key={categoria.id}
                 title={categoria.nombre}
                 description={categoria.descripcion ?? ''}
-                image={categoria.imagen?.url ?? placeholderGenerico}
+                image={productos.find((producto) => incluyeCategoria(categoria, producto.categoria.id))?.imagen
+                  ?? categoria.imagen?.url
+                  ?? placeholderGenerico}
                 href={rutaDeCategoria(categoria)}
               />
             ))}
