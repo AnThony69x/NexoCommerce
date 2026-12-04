@@ -1,9 +1,29 @@
 import { useState } from 'react'
 import AdminFeedback from '../../components/admin/AdminFeedback'
+import HomeImageForm from '../../components/admin/HomeImageForm'
 import AdminSectionHeader from '../../components/admin/AdminSectionHeader'
 import StoreConfigForm from '../../components/admin/StoreConfigForm'
+import { ApiErrorState, LoadingState } from '../../components/common/RequestState'
+import { config } from '../../config/app'
 import { useAdminMock } from '../../contexts/AdminMockContext'
+import { useAsync } from '../../hooks/useAsync'
+import { obtenerPortada } from '../../services/homeImagesService'
 import type { AdminFeedbackMessage, StoreConfiguration } from '../../types/admin'
+
+function PortadaDeInicio() {
+  const { data, loading, error, recargar } = useAsync(obtenerPortada)
+
+  if (loading) return <LoadingState mensaje="Cargando portada…" />
+  if (error) return <ApiErrorState mensaje={error} onReintentar={recargar} />
+
+  return (
+    <HomeImageForm
+      titulo="Imagen de portada de inicio"
+      imagenActual={data}
+      destino="portada"
+    />
+  )
+}
 
 export default function AdminStoreConfigPage() {
   const { tienda, actualizarTienda } = useAdminMock()
@@ -21,8 +41,10 @@ export default function AdminStoreConfigPage() {
     <div className="space-y-6">
       <AdminSectionHeader
         titulo="Configuración de tienda"
-        descripcion="Formulario mock con React Hook Form. Los cambios no modifican la configuración global real todavía."
+        descripcion="Administra la foto de portada. Los ajustes generales de abajo son de demostración."
       />
+
+      {!config.mockMode && <PortadaDeInicio />}
 
       <AdminFeedback mensaje={mensaje} />
 

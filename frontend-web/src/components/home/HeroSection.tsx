@@ -1,7 +1,11 @@
 import { Link } from 'react-router-dom'
 import heroPlaceholder from '../../assets/hero-placeholder.svg'
+import { useAsync } from '../../hooks/useAsync'
+import { obtenerPortada } from '../../services/homeImagesService'
 
 export default function HeroSection() {
+  const { data: portada } = useAsync(obtenerPortada)
+
   return (
     <section className="bg-cream px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
       <div className="mx-auto grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
@@ -37,8 +41,11 @@ export default function HeroSection() {
 
         <div className="relative">
           <img
-            src={heroPlaceholder}
-            alt="Torta Jardín de Rosas, producto destacado"
+            src={portada ?? heroPlaceholder}
+            alt="Portada de Dulces Aesca"
+            onError={({ currentTarget }) => {
+              if (currentTarget.getAttribute('src') !== heroPlaceholder) currentTarget.src = heroPlaceholder
+            }}
             className="aspect-[5/4] w-full rounded-3xl object-cover shadow-sm"
           />
           <div className="absolute bottom-5 left-5 rounded-2xl bg-white/95 px-5 py-4 shadow-sm backdrop-blur-sm">

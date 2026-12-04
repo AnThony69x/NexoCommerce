@@ -132,6 +132,11 @@ Devuelve la fila `activo = true`.
 
 ---
 
+### 4.3 Consultar foto de portada (publico)
+
+* `GET /api/v1/tienda/portada` devuelve `{ success: true, data: { url, ruta_archivo } }` para la portada activa más reciente, o `data: null` si no hay portada.
+* Para cambiar la portada, un ADMIN sube una imagen con `destino=portada` a `POST /api/v1/multimedia`. Se reutilizan el módulo `TIENDA` y el almacenamiento multimedia. La nueva portada queda publicada al completar la subida.
+
 ## 5. Criterios de Aceptacion
 * [ ] **TC-01:** GET publico expone `nombre_tienda` y colores; no `lema` ni `moneda_codigo`.
 * [ ] **TC-02:** Seed inicial es Dulces Aesca.

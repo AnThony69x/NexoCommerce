@@ -33,4 +33,9 @@ final class ObtenerMultimedia
 
         return $multimedia;
     }
+
+    public function portada(): ?Multimedia
+    {
+        return $this->multimediaRepo->buscarPortadaActiva();
+    }
 }

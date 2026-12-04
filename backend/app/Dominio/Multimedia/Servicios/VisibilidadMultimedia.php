@@ -6,6 +6,8 @@ namespace App\Dominio\Multimedia\Servicios;
 
 final class VisibilidadMultimedia
 {
+    public const PREFIJO_PORTADA = 'tienda/portada-';
+
     private const DESTINOS_PUBLICOS = ['productos', 'categorias', 'tienda', 'publicaciones', 'disenos'];
 
     private const DESTINOS_PRIVADOS = ['comprobantes', 'personalizaciones'];

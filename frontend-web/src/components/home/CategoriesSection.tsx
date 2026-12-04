@@ -1,6 +1,7 @@
 import placeholderGenerico from '../../assets/hero-placeholder.svg'
 import { useAsync } from '../../hooks/useAsync'
 import { listarCategorias } from '../../services/categoriesRepository'
+import { urlImagenPublica } from '../../services/homeImagesService'
 import {
   CATEGORIA_DETALLES,
   CATEGORIA_REPOSTERIA,
@@ -50,7 +51,7 @@ export default function CategoriesSection() {
                 key={categoria.id}
                 title={categoria.nombre}
                 description={categoria.descripcion ?? ''}
-                image={categoria.imagen?.url ?? placeholderGenerico}
+                image={categoria.imagen?.url ?? urlImagenPublica(categoria.imagen?.ruta_archivo) ?? placeholderGenerico}
                 href={rutaDeCategoria(categoria)}
               />
             ))}

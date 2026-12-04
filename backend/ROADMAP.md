@@ -156,6 +156,7 @@ Tablas: `configuracion_tienda` (seed Dulces Aesca y colores). No hay `lema`, `ti
 
 - [x] Dominio: `ConfiguracionTienda`, `ConfiguracionTiendaRepositorio` (Completado: 2026-09-23 21:48)
 - [x] Aplicacion: `ObtenerConfiguracionTienda`, `ActualizarConfiguracionTienda` (Completado: 2026-09-23 21:48)
+- [ ] Verificar en PostgreSQL la carga de portada mediante Multimedia y la actualizacion de imagen de categoria.
 - [x] Http:
   - `GET /api/v1/tienda/configuracion` (publico)
   - `PUT /api/v1/admin/tienda/configuracion` (ADMIN; `nombre_tienda`, colores, `logo_url`, `favicon_url`, contacto)

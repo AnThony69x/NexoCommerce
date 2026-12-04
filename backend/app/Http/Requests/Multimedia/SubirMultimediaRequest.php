@@ -21,7 +21,7 @@ class SubirMultimediaRequest extends FormRequest
             return true;
         }
 
-        return $rol === 'CLIENTE' && ! in_array($this->input('destino'), ['productos', 'categorias', 'tienda', 'publicaciones', 'disenos'], true);
+        return $rol === 'CLIENTE' && ! in_array($this->input('destino'), ['productos', 'categorias', 'tienda', 'portada', 'publicaciones', 'disenos'], true);
     }
 
     public function rules(): array
@@ -36,7 +36,7 @@ class SubirMultimediaRequest extends FormRequest
             'destino' => [
                 'required',
                 'string',
-                'in:productos,comprobantes,personalizaciones,tienda,categorias,publicaciones,disenos',
+                'in:productos,comprobantes,personalizaciones,tienda,portada,categorias,publicaciones,disenos',
             ],
         ];
     }
@@ -75,7 +75,7 @@ class SubirMultimediaRequest extends FormRequest
             'archivo.mimes' => 'El archivo debe ser de tipo: jpeg, jpg, png, webp o pdf.',
             'archivo.max' => 'El archivo no puede superar los 5 MB.',
             'destino.required' => 'El campo destino es obligatorio.',
-            'destino.in' => 'Destino no valido. Use: productos, comprobantes, personalizaciones, tienda, categorias, publicaciones o disenos.',
+            'destino.in' => 'Destino no valido. Use: productos, comprobantes, personalizaciones, tienda, portada, categorias, publicaciones o disenos.',
         ];
     }
 }

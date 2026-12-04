@@ -6,6 +6,7 @@ namespace App\Infraestructura\Persistencia\Eloquent\Repositorios;
 
 use App\Dominio\Multimedia\Entidades\Multimedia;
 use App\Dominio\Multimedia\Repositorios\MultimediaRepositorioInterface;
+use App\Dominio\Multimedia\Servicios\VisibilidadMultimedia;
 use App\Infraestructura\Persistencia\Eloquent\Modelos\MultimediaModelo;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +37,18 @@ class MultimediaRepositorioEloquent implements MultimediaRepositorioInterface
     public function desactivar(int $id): void
     {
         MultimediaModelo::where('id', $id)->update(['activo' => false]);
+    }
+
+    public function buscarPortadaActiva(): ?Multimedia
+    {
+        $modelo = MultimediaModelo::query()
+            ->where('modulo', 'TIENDA')
+            ->where('activo', true)
+            ->where('ruta_archivo', 'like', VisibilidadMultimedia::PREFIJO_PORTADA.'%')
+            ->orderByDesc('id')
+            ->first();
+
+        return $modelo !== null ? $this->mapearAEntidad($modelo) : null;
     }
 
     public function estaEnUsoRestrict(int $id): bool

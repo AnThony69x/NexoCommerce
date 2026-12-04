@@ -47,6 +47,11 @@ final class ActualizarCategoria
         return $this->categoriaRepo->actualizar($id, $datos);
     }
 
+    public function imagen(int $id, ?int $imagenId): Categoria
+    {
+        return $this->categoriaRepo->actualizar($id, ['imagen_id' => $imagenId]);
+    }
+
     private function validarNuevoPadre(int $categoriaId, int $nuevoPadreId): void
     {
         $mapaPadres = $this->categoriaRepo->mapaPadres();

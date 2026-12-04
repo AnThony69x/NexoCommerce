@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import placeholderGenerico from '../../assets/hero-placeholder.svg'
 
 type CategoryCardProps = {
   title: string
@@ -22,6 +23,9 @@ export default function CategoryCard({
         loading="lazy"
         src={image}
         alt={title}
+        onError={({ currentTarget }) => {
+          if (currentTarget.getAttribute('src') !== placeholderGenerico) currentTarget.src = placeholderGenerico
+        }}
         className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105"
       />
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brown/90 via-brown/50 to-transparent px-5 pb-5 pt-16 text-white">

@@ -68,7 +68,9 @@ ADMIN puede usar todos los destinos; CLIENTE solo `comprobantes` y `personalizac
 
 #### Validaciones
 * `archivo`: `required|file|mimes:jpeg,png,jpg,webp,pdf|max:5120`
-* `destino`: `required|in:productos,comprobantes,personalizaciones,tienda,categorias,publicaciones,disenos`
+* `destino`: `required|in:productos,comprobantes,personalizaciones,tienda,portada,categorias,publicaciones,disenos`
+
+El destino `portada` requiere ADMIN y genera una ruta pública con prefijo `tienda/portada-`. Conserva el módulo `TIENDA`. La portada pública es el archivo activo con el ID más reciente registrado con ese prefijo.
 
 PDF solo si `destino=comprobantes`.
 

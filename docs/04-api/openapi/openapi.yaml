@@ -622,7 +622,7 @@ paths:
                 archivo: { type: string, format: binary }
                 destino:
                   type: string
-                  enum: [productos, comprobantes, personalizaciones, tienda, categorias, publicaciones, disenos]
+                  enum: [productos, comprobantes, personalizaciones, tienda, portada, categorias, publicaciones, disenos]
       responses:
         '201': { description: Fila multimedia con id; url es null para comprobantes y personalizaciones }
         '403': { description: CLIENTE intenta subir a destino publico }
@@ -704,6 +704,34 @@ paths:
                 activo: { type: boolean }
       responses:
         '200': { description: Actualizada }
+
+  /tienda/portada:
+    get:
+      tags: [Tienda]
+      responses:
+        '200': { description: Portada publica activa mas reciente o data nula }
+
+  /admin/categorias/{id}/imagen:
+    patch:
+      tags: [Categorias]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [imagen_id]
+              properties:
+                imagen_id: { type: integer, nullable: true }
+      responses:
+        '200': { description: Imagen de categoria actualizada }
+        '401': { description: Autenticacion requerida }
+        '403': { description: Requiere rol ADMIN }
+        '404': { description: Categoria no encontrada }
+        '422': { description: Referencia de imagen invalida }
 
   /notificaciones:
     get:
