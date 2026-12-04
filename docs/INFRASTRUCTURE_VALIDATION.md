@@ -23,6 +23,26 @@ La nueva comprobación `compose_contexts` valida el modelo normalizado: elimina 
 
 No se cambiaron `docker-compose.coolify.yml` ni los despliegues de producción. Tras esta corrección: `compose_syntax`, `compose_contexts`, builds, PostgreSQL, migraciones, endpoints, persistencia y cleanup quedan **PENDING** de una repetición real. El informe no asume que el fallo quedó funcionalmente resuelto hasta observar PASS en Debian.
 
+## Segunda ejecución real recibida desde Debian
+
+Commit probado: `c5db2af42043b38f4310c85613a7d36ffc611d66`.
+
+| Prueba | Estado reportado | Evidencia |
+| --- | --- | --- |
+| `docker_context` | PASS | Contexto Docker de Debian accesible. |
+| `docker_engine` | PASS | Docker Engine 29.10.1 y Compose 5.8.1. |
+| `required_files` | PASS | Archivos presentes. |
+| `secret_scan` | PASS | Sin hallazgos reportados. |
+| `test_environment` | PASS | Entorno temporal preparado. |
+| `project_isolation` | PASS | Proyecto de validación libre. |
+| `compose_syntax` | PASS | El error anterior de `network_mode`/`networks` ya no ocurre. |
+| `compose_contexts` | FAIL | Python lanzó `KeyError: 'migrate'` al buscar `services['migrate']`. |
+| Pruebas posteriores | SKIP | No se iniciaron recursos. |
+
+La causa es que `migrate` pertenece al perfil `maintenance`. `docker compose config` sin perfiles activos representa solo los servicios habilitados por defecto; el JSON resultante no incluye el servicio one-shot. La corrección activa `--profile maintenance` únicamente para `config --quiet` y `config --format json`. No cambia el Compose de producción ni ejecuta migraciones. El perfil sigue declarado y la migración continúa siendo una operación explícita. Docker documenta el filtrado de servicios por perfiles y el flag `--profile` ([Using profiles](https://docs.docker.com/compose/how-tos/profiles/)).
+
+El validador Python ahora comprueba que exista el mapa `services` y enumera los servicios faltantes y presentes con un error controlado; también comprueba que `migrate` siga asociado a `maintenance` y que sus contextos Dockerfile sean correctos. Esta revisión local no tiene Engine Docker accesible: el preflight funcional y Compose normalizado siguen **PENDING** hasta volver a ejecutar el commit corregido en Debian. No se ha declarado exitoso ningún build, migración o smoke test.
+
 ## Resultados obtenidos en esta sesión
 
 | Prueba | Estado | Evidencia |
@@ -34,10 +54,13 @@ No se cambiaron `docker-compose.coolify.yml` ni los despliegues de producción. 
 | `docker --version`, `docker compose version` | FAIL local / SKIP script | Mismo error del wrapper. |
 | Ejecución de `scripts/validate-coolify.sh` | PASS como control de preflight; funcionales SKIP | `required_files=PASS`, contexto/engine=SKIP; ninguna imagen, red, volumen o contenedor fue creado. Salida 0 para permitir preflight en entorno sin Docker. Proyecto propuesto: nombre único `nexocommerce-validation-<fecha>-<pid>`. |
 | `bash -n scripts/validate-coolify.sh` | PASS | Sintaxis Bash válida. |
+| Sintaxis del bloque Python `compose_contexts` | PASS | Compilado con Python 3 sin ejecutar Docker Compose. |
+| Diagnóstico de servicios ausentes | PASS sintético | Un modelo JSON vacío produjo un mensaje controlado con lista de servicios faltantes; no produjo `KeyError`. No sustituye `docker compose config`. |
+| Modelo JSON sintético con `maintenance` | PASS sintético | La lógica del validador aceptó un modelo representativo con `migrate` y el perfil; no es evidencia del merge real de Compose. |
 | `sh -n database/docker-init/10-create-app-role.sh` | PASS | Sintaxis POSIX shell válida. |
 | JSON de Tailscale Serve | PASS estático | `python3 -m json.tool tailscale/serve/serve.json`; JSON correcto, HTTPS 443, upstream localhost:80, Funnel false. No es prueba de parseo/runtime de una imagen Tailscale. |
 | `git diff --check` | PASS | Sin whitespace errors en cambios tracked; los archivos nuevos se revisaron por parser/sintaxis disponibles. |
-| Compose `config --quiet` | PENDING | No existe Compose Docker funcional en este entorno; el script lo correrá en el host/runner con Engine. |
+| Compose `--profile maintenance config --quiet` y JSON normalizado | PENDING | No existe Compose Docker funcional en este entorno; el script lo correrá en el host/runner con Engine. El perfil solo se activa para inspeccionar/configurar el modelo, no para iniciar migraciones. |
 | Contextos Dockerfiles y builds | PENDING | No se compiló Laravel ni frontend porque no hay Engine accesible y `php`, Composer, Node/npm no están disponibles en PATH local. |
 | Migraciones iniciales y repetidas | PENDING | No se inició PostgreSQL. El script usa exclusivamente la DB aislada `nexocommerce_validation` del proyecto de prueba. |
 | Roles, permisos y secuencias | PENDING | Las consultas comprueban runtime no-superuser, grupo `nexo_app`, permisos de tabla y secuencia y ausencia de acceso a `auditoria_control`. Falta ejecución real. |

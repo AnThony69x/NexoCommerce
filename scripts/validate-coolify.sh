@@ -225,24 +225,56 @@ project_is_unused() {
 }
 
 compose_contexts_are_isolated() {
-  dc config --format json | python3 -c '
+  dc --profile maintenance config --format json | python3 -c '
 import json, os, sys
-cfg = json.load(sys.stdin)
-services = cfg["services"]
+try:
+    cfg = json.load(sys.stdin)
+except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+    raise SystemExit("could not parse normalized Compose JSON: " + str(exc))
+if not isinstance(cfg, dict):
+    raise SystemExit("normalized Compose JSON is not a mapping")
+services = cfg.get("services")
+if not isinstance(services, dict):
+    raise SystemExit("normalized Compose JSON has no services mapping")
+expected_services = {"database", "backend", "migrate", "frontend", "tailscale"}
+missing = sorted(expected_services - services.keys())
+if missing:
+    present = ", ".join(sorted(services)) or "none"
+    raise SystemExit(
+        "normalized Compose model is missing required service(s): " + ", ".join(missing)
+        + "; found: " + present
+        + ". Ensure config is rendered with --profile maintenance."
+    )
+for name in expected_services:
+    if not isinstance(services[name], dict):
+        raise SystemExit("service " + name + " is not a mapping in normalized Compose JSON")
+migration_profiles = services["migrate"].get("profiles") or []
+if not isinstance(migration_profiles, list):
+    raise SystemExit("service migrate has an invalid profiles declaration")
+if "maintenance" not in migration_profiles:
+    raise SystemExit("service migrate is present but is not assigned to profile maintenance")
 for name, expected in (("backend", "backend"), ("migrate", "backend"), ("frontend", "frontend-web")):
     service = services[name]
-    build = service["build"]
-    context = build["context"]
+    build = service.get("build")
+    if not isinstance(build, dict):
+        raise SystemExit("service " + name + " has no valid build configuration")
+    context = build.get("context")
+    if not isinstance(context, str) or not context:
+        raise SystemExit("service " + name + " has no valid build context")
+    dockerfile = build.get("dockerfile", "Dockerfile")
+    if not isinstance(dockerfile, str) or not dockerfile:
+        raise SystemExit("service " + name + " has no valid Dockerfile path")
     if os.path.basename(context.rstrip("/")) != expected:
         raise SystemExit("unexpected build context for " + name)
-    if not os.path.isfile(os.path.join(context, build.get("dockerfile", "Dockerfile"))):
+    if not os.path.isfile(os.path.join(context, dockerfile)):
         raise SystemExit("missing Dockerfile for " + name)
 if services["frontend"].get("network_mode"):
     raise SystemExit("validation overlay did not detach frontend from the Tailscale namespace")
-if "app" not in services["frontend"].get("networks", {}):
+frontend_networks = services["frontend"].get("networks") or {}
+if not isinstance(frontend_networks, (dict, list)) or "app" not in frontend_networks:
     raise SystemExit("validation frontend is not connected to the app network")
 stub = services["tailscale"]
-if not stub["image"].startswith("alpine:"):
+if not isinstance(stub.get("image"), str) or not stub["image"].startswith("alpine:"):
     raise SystemExit("validation Tailscale replacement is not active")
 if stub.get("network_mode") != "none" or stub.get("networks"):
     raise SystemExit("validation Alpine stub must have no network attachment")
@@ -254,7 +286,8 @@ if stub.get("entrypoint") != ["/bin/sh", "-c"]:
     raise SystemExit("validation Alpine stub has an unexpected entrypoint")
 if stub.get("command") != ["while true; do sleep 3600; done"]:
     raise SystemExit("validation Alpine stub has an unexpected command")
-if stub.get("healthcheck", {}).get("test") != ["CMD-SHELL", "true"]:
+healthcheck = stub.get("healthcheck") or {}
+if not isinstance(healthcheck, dict) or healthcheck.get("test") != ["CMD-SHELL", "true"]:
     raise SystemExit("validation Alpine stub has an unexpected healthcheck")
 if stub.get("restart") != "no":
     raise SystemExit("validation Alpine stub has an unexpected restart policy")
@@ -263,15 +296,24 @@ for key in ("secrets", "configs", "devices", "cap_add", "privileged"):
         raise SystemExit("validation Alpine stub inherited Tailscale-specific option: " + key)
 if any(service.get("ports") for service in services.values()):
     raise SystemExit("validation Compose publishes a host port")
-if any(volume.get("external") for volume in cfg.get("volumes", {}).values()):
+volumes = cfg.get("volumes") or {}
+if not isinstance(volumes, dict):
+    raise SystemExit("normalized Compose JSON has no volumes mapping")
+if any(not isinstance(volume, dict) or volume.get("external") for volume in volumes.values()):
     raise SystemExit("validation Compose references an external volume")
-if any(network.get("external") for network in cfg.get("networks", {}).values()):
-    raise SystemExit("validation Compose references an external network")
-if not cfg.get("networks", {}).get("data", {}).get("internal"):
+network_defs = cfg.get("networks") or {}
+if not isinstance(network_defs, dict):
+    raise SystemExit("normalized Compose JSON has no networks mapping")
+if any(not isinstance(network, dict) or network.get("external") for network in network_defs.values()):
+    raise SystemExit("validation Compose references an external/invalid network")
+data_network = network_defs.get("data") or {}
+if not isinstance(data_network, dict) or not data_network.get("internal"):
     raise SystemExit("database network is not internal")
-if set(services["database"].get("networks", {})) != {"data"}:
+database_networks = services["database"].get("networks") or {}
+if not isinstance(database_networks, (dict, list)) or set(database_networks) != {"data"}:
     raise SystemExit("database is attached to an unexpected network")
-if not {"app", "data"}.issubset(set(services["backend"].get("networks", {}))):
+backend_networks = services["backend"].get("networks") or {}
+if not isinstance(backend_networks, (dict, list)) or not {"app", "data"}.issubset(set(backend_networks)):
     raise SystemExit("backend is missing its private application/database networks")
 '
 }
@@ -342,7 +384,8 @@ DETAILS[docker_engine]="Docker Engine y plugin Compose disponibles"
 
 step test_environment "credenciales temporales generadas en archivo 0600 fuera del repositorio" make_test_environment || exit 1
 step project_isolation "nombre Compose libre de contenedores, redes y volúmenes previos" project_is_unused || exit 1
-step compose_syntax "docker compose config --quiet" dc config --quiet || exit 1
+step compose_syntax "docker compose --profile maintenance config --quiet" \
+  dc --profile maintenance config --quiet || exit 1
 step compose_contexts "contextos backend/frontend, redes y ausencia de puertos externos" compose_contexts_are_isolated || exit 1
 BUILT_IMAGES=1
 step image_builds "build de imágenes Laravel y frontend con Dockerfiles reales" dc build backend frontend || exit 1
