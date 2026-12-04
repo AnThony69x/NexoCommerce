@@ -156,12 +156,6 @@ No borra la fila. Setea `activo = false`. Si tiene productos activos: 400 `CAT_C
 
 ---
 
-### 4.5 Actualizar imagen de categoria (ADMIN)
-
-* `PATCH /api/v1/admin/categorias/{id}/imagen` requiere Sanctum y rol ADMIN.
-* El cuerpo exige `imagen_id`, un ID de imagen activa subida con destino `categorias`, o `null` para quitarla.
-* Solo se actualiza la imagen. La respuesta 200 devuelve la categoría actualizada con el mismo formato que el PUT.
-
 ## 5. Criterios de Aceptacion
 * [ ] **TC-01:** GET publico devuelve arbol con `categoria_padre_id` (nunca `parent_id` ni `slug`).
 * [ ] **TC-02:** Dos raices con el mismo `nombre` responden 422.

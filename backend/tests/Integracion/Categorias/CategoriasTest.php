@@ -84,35 +84,6 @@ class CategoriasTest extends TestCase
             ->assertJsonStructure(['errors' => ['solo_activas']]);
     }
 
-    public function test_admin_actualiza_solo_la_imagen_de_categoria(): void
-    {
-        $admin = UsuarioModelo::factory()->admin()->create();
-        $categoria = CategoriaModelo::factory()->raiz()->create([
-            'nombre' => 'Reposteria',
-            'descripcion' => 'Descripcion original',
-        ]);
-        $imagen = MultimediaModelo::factory()->create([
-            'ruta_archivo' => 'categorias/reposteria-nueva.png',
-            'modulo' => 'CATEGORIA',
-        ]);
-
-        $this->withToken($admin->createToken('test')->plainTextToken)
-            ->patchJson("/api/v1/admin/categorias/{$categoria->id}/imagen", [
-                'imagen_id' => $imagen->id,
-                'nombre' => 'Otro nombre',
-                'activo' => false,
-            ])
-            ->assertOk()
-            ->assertJsonPath('data.imagen_id', $imagen->id)
-            ->assertJsonPath('data.nombre', 'Reposteria')
-            ->assertJsonPath('data.descripcion', 'Descripcion original')
-            ->assertJsonPath('data.activo', true);
-
-        $this->getJson('/api/v1/categorias')
-            ->assertOk()
-            ->assertJsonPath('data.0.imagen.id', $imagen->id);
-    }
-
     public function test_admin_crea_subcategoria(): void
     {
         $padre = CategoriaModelo::factory()->raiz()->create(['nombre' => 'Sublimacion']);

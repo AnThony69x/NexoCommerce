@@ -6,40 +6,8 @@ import AdminSectionHeader from '../../components/admin/AdminSectionHeader'
 import AdminStatusBadge from '../../components/admin/AdminStatusBadge'
 import AdminTable from '../../components/admin/AdminTable'
 import CategoryForm from '../../components/admin/CategoryForm'
-import HomeImageForm from '../../components/admin/HomeImageForm'
-import { ApiErrorState, LoadingState } from '../../components/common/RequestState'
-import { config } from '../../config/app'
 import { useAdminMock } from '../../contexts/AdminMockContext'
-import { useAsync } from '../../hooks/useAsync'
-import { getCategories } from '../../services/categoriesService'
-import { guardarImagenCategoria, urlImagenPublica } from '../../services/homeImagesService'
 import type { AdminCategory, AdminFeedbackMessage } from '../../types/admin'
-
-function FotosDeCategorias() {
-  const { data, loading, error, recargar } = useAsync(getCategories)
-
-  return (
-    <section className="space-y-4">
-      <h2 className="text-lg font-semibold text-stone-800">Fotos de categorías en inicio</h2>
-      {loading && <LoadingState mensaje="Cargando categorías de la tienda…" />}
-      {error && <ApiErrorState mensaje={error} onReintentar={recargar} />}
-      {data?.length === 0 && <AdminEmptyState titulo="Sin categorías principales activas" />}
-      {data && data.length > 0 && (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {data.map((categoria) => (
-            <HomeImageForm
-              key={categoria.id}
-              titulo={categoria.nombre}
-              imagenActual={categoria.imagen?.url ?? urlImagenPublica(categoria.imagen?.ruta_archivo)}
-              destino="categorias"
-              onGuardar={(imagen) => guardarImagenCategoria(categoria.id, imagen)}
-            />
-          ))}
-        </div>
-      )}
-    </section>
-  )
-}
 
 export default function AdminCategoriesPage() {
   const { categorias, crearCategoria, actualizarCategoria, alternarCategoria } =
@@ -128,7 +96,7 @@ export default function AdminCategoriesPage() {
     <div className="space-y-6">
       <AdminSectionHeader
         titulo="Categorías"
-        descripcion="Administra las fotos de inicio. La tabla de gestión de categorías es de demostración."
+        descripcion="Categorías principales y subcategorías con categoria_padre_id (mock)."
         accion={
           <button
             type="button"
@@ -143,8 +111,6 @@ export default function AdminCategoriesPage() {
           </button>
         }
       />
-
-      {!config.mockMode && <FotosDeCategorias />}
 
       <AdminFeedback mensaje={mensaje} />
 

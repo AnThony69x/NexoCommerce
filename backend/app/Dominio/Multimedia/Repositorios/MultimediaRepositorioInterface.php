@@ -22,8 +22,6 @@ interface MultimediaRepositorioInterface
 
     public function buscarPorRuta(string $ruta): ?Multimedia;
 
-    public function buscarPortadaActiva(): ?Multimedia;
-
     /**
      * Marca `activo = false` en la fila indicada.
      */

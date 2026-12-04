@@ -72,7 +72,6 @@ Route::prefix('v1')->group(function (): void {
             // Modulo 03: Categorias
             Route::post('categorias', [CategoriaController::class, 'store']);
             Route::put('categorias/{id}', [CategoriaController::class, 'update']);
-            Route::patch('categorias/{id}/imagen', [CategoriaController::class, 'actualizarImagen']);
             Route::delete('categorias/{id}', [CategoriaController::class, 'destroy']);
 
             // Modulo 04: Productos y personalizacion
@@ -105,7 +104,6 @@ Route::prefix('v1')->group(function (): void {
     // -------------------------------------------------------------------------
     Route::prefix('tienda')->group(function (): void {
         Route::get('configuracion', [ConfiguracionTiendaController::class, 'mostrar']);
-        Route::get('portada', [MultimediaController::class, 'portada']);
     });
 
     // -------------------------------------------------------------------------

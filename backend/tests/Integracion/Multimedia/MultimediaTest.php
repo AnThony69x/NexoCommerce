@@ -73,45 +73,6 @@ class MultimediaTest extends TestCase
         Storage::disk('multimedia')->assertExists($ruta);
     }
 
-    public function test_portada_publica_muestra_la_ultima_subida_del_admin(): void
-    {
-        Storage::fake('multimedia');
-        config(['app.multimedia_public_base_url' => 'https://files.example.test/multimedia']);
-        $admin = UsuarioModelo::factory()->admin()->create();
-        $token = $admin->createToken('test')->plainTextToken;
-
-        $this->getJson('/api/v1/tienda/portada')->assertOk()->assertJsonPath('data', null);
-
-        foreach (['portada', 'portada', 'tienda'] as $destino) {
-            $respuesta = $this->withToken($token)->post('/api/v1/multimedia', [
-                'archivo' => UploadedFile::fake()->create('foto.png', 100, 'image/png'),
-                'destino' => $destino,
-            ])->assertCreated();
-
-            if ($destino === 'portada') {
-                $rutaPortada = $respuesta->json('data.ruta_archivo');
-                $this->assertStringStartsWith('tienda/portada-', $rutaPortada);
-            }
-        }
-
-        $this->getJson('/api/v1/tienda/portada')
-            ->assertOk()
-            ->assertJsonPath('data.ruta_archivo', $rutaPortada)
-            ->assertJsonPath('data.url', 'https://files.example.test/multimedia/'.$rutaPortada);
-        $this->get('/api/v1/multimedia/publico/'.$rutaPortada)->assertOk();
-    }
-
-    public function test_cliente_no_puede_publicar_la_portada(): void
-    {
-        $cliente = UsuarioModelo::factory()->verificado()->create();
-
-        $this->withToken($cliente->createToken('test')->plainTextToken)
-            ->post('/api/v1/multimedia', [
-                'archivo' => UploadedFile::fake()->create('foto.png', 100, 'image/png'),
-                'destino' => 'portada',
-            ])->assertForbidden();
-    }
-
     public function test_archivo_mayor_a_5_mb_retorna_422(): void
     {
         Storage::fake('multimedia');

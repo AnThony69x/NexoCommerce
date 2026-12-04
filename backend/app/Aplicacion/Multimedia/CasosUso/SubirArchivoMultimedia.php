@@ -8,7 +8,6 @@ use App\Aplicacion\Multimedia\Contratos\AlmacenamientoArchivosInterface;
 use App\Aplicacion\Multimedia\DTOs\SubirMultimediaDTO;
 use App\Dominio\Multimedia\Entidades\Multimedia;
 use App\Dominio\Multimedia\Repositorios\MultimediaRepositorioInterface;
-use App\Dominio\Multimedia\Servicios\VisibilidadMultimedia;
 use Throwable;
 
 /**
@@ -26,7 +25,6 @@ final class SubirArchivoMultimedia
         'productos' => 'PRODUCTO',
         'categorias' => 'CATEGORIA',
         'tienda' => 'TIENDA',
-        'portada' => 'TIENDA',
         'publicaciones' => 'PUBLICACION',
         'disenos' => 'DISENO_TORTA',
         'personalizaciones' => 'DISENO_CLIENTE',
@@ -40,10 +38,10 @@ final class SubirArchivoMultimedia
 
     public function execute(SubirMultimediaDTO $dto): Multimedia
     {
-        $prefijo = $dto->destino === 'portada' ? VisibilidadMultimedia::PREFIJO_PORTADA : $dto->destino.'/';
+        // Nombre generado: destino/Ymd_random.ext
         $nombreGenerado = sprintf(
-            '%s%s_%s.%s',
-            $prefijo,
+            '%s/%s_%s.%s',
+            $dto->destino,
             date('Ymd'),
             bin2hex(random_bytes(8)),
             strtolower($dto->extension),

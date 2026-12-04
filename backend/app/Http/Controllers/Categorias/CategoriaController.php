@@ -13,7 +13,6 @@ use App\Aplicacion\Categorias\DTOs\CategoriaArbolDTO;
 use App\Aplicacion\Categorias\DTOs\CrearCategoriaDTO;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Categorias\ActualizarCategoriaRequest;
-use App\Http\Requests\Categorias\ActualizarImagenCategoriaRequest;
 use App\Http\Requests\Categorias\CrearCategoriaRequest;
 use App\Http\Requests\Categorias\ListarCategoriasRequest;
 use App\Http\Resources\CategoriaArbolResource;
@@ -82,17 +81,6 @@ class CategoriaController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Categoria actualizada con exito.',
-            'data' => new CategoriaResource($categoria),
-        ]);
-    }
-
-    public function actualizarImagen(ActualizarImagenCategoriaRequest $request, int $id): JsonResponse
-    {
-        $imagenId = $request->validated('imagen_id');
-        $categoria = $this->actualizarCategoria->imagen($id, $imagenId === null ? null : (int) $imagenId);
-
-        return response()->json([
-            'success' => true,
             'data' => new CategoriaResource($categoria),
         ]);
     }

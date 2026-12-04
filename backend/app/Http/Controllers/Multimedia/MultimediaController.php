@@ -45,9 +45,7 @@ class MultimediaController extends Controller
         $dto = new SubirMultimediaDTO(
             destino: $datos['destino'],
             nombre_original: $archivo->getClientOriginalName(),
-            extension: $datos['destino'] === 'portada'
-                ? ($archivo->guessExtension() ?? strtolower($archivo->getClientOriginalExtension()))
-                : strtolower($archivo->getClientOriginalExtension()),
+            extension: strtolower($archivo->getClientOriginalExtension()),
             tipo_mime: $archivo->getMimeType() ?? $archivo->getClientMimeType(),
             tamano_bytes: $archivo->getSize(),
             contenido_binario: $archivo->getContent(),
@@ -87,20 +85,6 @@ class MultimediaController extends Controller
             'Content-Disposition' => 'inline; filename="'.$archivo->nombre.'"',
             'Cache-Control' => 'public, max-age=60',
             'X-Content-Type-Options' => 'nosniff',
-        ]);
-    }
-
-    public function portada(Request $request): JsonResponse
-    {
-        $portada = $this->obtener->portada();
-        $imagen = $portada === null ? null : (new MultimediaResource($portada))->toArray($request);
-
-        return response()->json([
-            'success' => true,
-            'data' => $imagen === null ? null : [
-                'url' => $imagen['url'],
-                'ruta_archivo' => $imagen['ruta_archivo'],
-            ],
         ]);
     }
 
