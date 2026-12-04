@@ -13,10 +13,11 @@ const ICONO_CARRITO = (
     strokeWidth="1.8"
     strokeLinecap="round"
     strokeLinejoin="round"
-    className="h-4 w-4"
+    className="h-5 w-5"
   >
-    <path d="M6 8h12l-1 12H7L6 8Z" />
-    <path d="M9 8a3 3 0 0 1 6 0" />
+    <path d="M2 3h3l3 13h11l2-8h-3M6 8h4m4-3v6m-3-3h6" />
+    <circle cx="9" cy="20" r="1" />
+    <circle cx="18" cy="20" r="1" />
   </svg>
 )
 
