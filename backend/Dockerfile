@@ -16,7 +16,7 @@ COPY . .
 RUN composer dump-autoload --optimize --classmap-authoritative --no-dev --no-interaction
 
 
-FROM php:8.4-cli-bookworm AS runtime
+FROM php:8.5-cli-bookworm AS runtime
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
