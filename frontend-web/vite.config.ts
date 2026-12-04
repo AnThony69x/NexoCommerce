@@ -1,23 +1,23 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-/**
- * Backend remoto (Tailscale Funnel de la VM de otro colaborador).
- * En desarrollo, Vite hace de proxy de /api → backend para que las peticiones
- * sean del mismo origen y no dependamos de la configuración CORS del backend.
- * En producción se usa VITE_API_URL completo (sin proxy).
- */
-const API_BACKEND = 'https://backend.tail364ad0.ts.net'
+// Configure the development backend in an ignored .env.local file or the shell.
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), 'API_PROXY_TARGET')
+  const proxyTarget = process.env.API_PROXY_TARGET || env.API_PROXY_TARGET
 
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  server: {
-    proxy: {
-      '/api': {
-        target: API_BACKEND,
-        changeOrigin: true,
-      },
+  return {
+    plugins: [react(), tailwindcss()],
+    server: {
+      proxy: proxyTarget
+        ? {
+            '/api': {
+              target: proxyTarget,
+              changeOrigin: true,
+            },
+          }
+        : undefined,
     },
-  },
+  }
 })
