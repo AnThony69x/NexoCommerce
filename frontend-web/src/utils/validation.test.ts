@@ -5,8 +5,63 @@ import {
   clampCantidad,
   getMinimumDeliveryDate,
   hayStock,
+  reglaNombreRegistro,
+  reglaPasswordRegistro,
+  reglaTelefonoRegistro,
+  validarCorreo,
   validarFechaEntrega,
 } from './validation'
+
+describe('validación de cuentas', () => {
+  it.each([
+    ['usuario.ejemplo.com', 'debe contener una arroba'],
+    ['usuario@@ejemplo.com', 'una sola arroba'],
+    ['usuario@', 'después de la arroba'],
+    ['@ejemplo.com', 'antes de la arroba'],
+    [' usuario@ejemplo.com', 'no debe contener espacios'],
+    ['usuário@ejemplo.com', 'letras con tilde'],
+    ['niño@ejemplo.com', 'la letra ñ'],
+    ['usuario😀@ejemplo.com', 'emojis'],
+    ['usuario..otro@ejemplo.com', 'puntos consecutivos'],
+    ['usuario@ejemplo', 'dominio completo'],
+    ['usuario@-ejemplo.com', 'Revisa el dominio'],
+    ['.usuario@ejemplo.com', 'empezar ni terminar con un punto'],
+  ])('identifica el problema de %s', (correo, mensaje) => {
+    expect(validarCorreo(correo)).toContain(mensaje)
+  })
+
+  it('acepta alias y dominios válidos y aplica el máximo de 150 caracteres', () => {
+    expect(validarCorreo('Nombre.apellido+compras_1-a@correo.mi-dominio.ec')).toBe(true)
+    const correo = `${'a'.repeat(64)}@${'b'.repeat(63)}.${'c'.repeat(18)}.ec`
+    expect(correo).toHaveLength(150)
+    expect(validarCorreo(correo)).toBe(true)
+    expect(validarCorreo(`${correo}c`)).toContain('150 caracteres')
+  })
+
+  it('permite nombres con tildes, guiones y apóstrofos', () => {
+    const { validate } = reglaNombreRegistro()
+    expect(validate(" María-José Muñoz O'Connor ")).toBe(true)
+    expect(validate('Ana 2')).toContain('números')
+    expect(validate('Ana 😀')).toContain('solo admite letras')
+    expect(validate('  ')).toContain('obligatorio')
+  })
+
+  it('comprueba la longitud y los caracteres del teléfono de registro', () => {
+    const { validate } = reglaTelefonoRegistro()
+    expect(validate('+593987654321')).toBe(true)
+    expect(validate('098 765 4321')).toContain('sin espacios')
+    expect(validate('123456')).toContain('entre 7 y 15')
+    expect(validate('1'.repeat(16))).toContain('entre 7 y 15')
+  })
+
+  it('comprueba el mínimo de caracteres y el máximo de bytes de bcrypt', () => {
+    const { validate } = reglaPasswordRegistro()
+    expect(validate('😀'.repeat(7))).toContain('8 caracteres')
+    expect(validate('abcd1234')).toBe(true)
+    expect(validate('á'.repeat(36))).toBe(true)
+    expect(validate('á'.repeat(37))).toContain('72 bytes')
+  })
+})
 
 describe('clampCantidad', () => {
   it('devuelve 0 cuando no hay stock', () => {
