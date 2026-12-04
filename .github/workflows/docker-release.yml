@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 40
 
     permissions:
-      contents: read
+      contents: write
       packages: write
 
     env:
@@ -113,6 +113,37 @@ jobs:
           name: release-${{ github.sha }}
           path: release.json
           retention-days: 30
+
+      - name: Publish permanent release manifest
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          TAG="deploy-${GITHUB_SHA}"
+
+          if gh release view "$TAG" \
+              --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+
+            gh release download "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --pattern release.json \
+              --output existing-release.json
+
+            diff -u \
+              <(jq -S . existing-release.json) \
+              <(jq -S . release.json)
+
+            echo "Release already published with identical digests"
+          else
+            gh release create "$TAG" release.json \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Deployment ${GITHUB_SHA:0:12}" \
+              --notes "Validated Docker release for ${GITHUB_SHA}" \
+              --latest=false
+          fi
 
       - name: Logout from GHCR
         if: ${{ always() }}
