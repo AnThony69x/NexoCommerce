@@ -113,7 +113,7 @@ export default function Footer() {
                 className="group inline-flex items-center gap-2 rounded-sm transition-colors hover:text-white focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-stone-300"
                 aria-label="Emilio Cardenas en GitHub"
               >
-                Emilio Cardenas
+                Emilio Cardenas.
                 <GitHubIcon />
               </a>
             </li>
@@ -123,7 +123,7 @@ export default function Footer() {
                 className="group inline-flex items-center gap-2 rounded-sm transition-colors hover:text-white focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-stone-300"
                 aria-label="Nathalia Angulo en GitHub"
               >
-                Nathalia Aracely
+                Nathalia Aracely.
                 <GitHubIcon />
               </a>
             </li>
@@ -133,7 +133,7 @@ export default function Footer() {
                 className="group inline-flex items-center gap-2 rounded-sm transition-colors hover:text-white focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-stone-300"
                 aria-label="Melenie Pérez en GitHub"
               >
-                Melenie Pérez
+                Melenie Pérez.
                 <GitHubIcon />
               </a>
             </li>
@@ -143,7 +143,7 @@ export default function Footer() {
                 className="group inline-flex items-center gap-2 rounded-sm transition-colors hover:text-white focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-stone-300"
                 aria-label="Anthony Mejia en GitHub"
               >
-                Anthony Mejia
+                Anthony Mejia.
                 <GitHubIcon />
               </a>
             </li>
@@ -153,7 +153,7 @@ export default function Footer() {
                 className="group inline-flex items-center gap-2 rounded-sm transition-colors hover:text-white focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-stone-300"
                 aria-label="Michael Intriago en GitHub"
               >
-                Michael Intriago
+                Michael Intriago.
                 <GitHubIcon />
               </a>
             </li>
