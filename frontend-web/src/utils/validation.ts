@@ -1,13 +1,16 @@
-/**
- * Reglas de validación reutilizables (mock, coherentes con el negocio).
- * Fuente única para formularios con React Hook Form. El backend deberá
- * reimplementar obligatoriamente estas mismas reglas del lado servidor.
- */
+import isEmail from 'validator/lib/isEmail.js'
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export const TELEFONO_PATTERN = /^[+\d][\d\s().-]{6,19}$/
 
 export const PASSWORD_MINIMO = 8
+const CORREO_MAXIMO = 150
+const NOMBRE_MAXIMO = 150
+const PASSWORD_MAX_BYTES = 72
+const PARTE_LOCAL_CORREO = /^[a-z0-9!#$%&'*+\-/=?^_`{|}~]+(?:\.[a-z0-9!#$%&'*+\-/=?^_`{|}~]+)*$/i
+const DOMINIO_CORREO = /^[a-z0-9.-]+$/i
+const NOMBRE_REGISTRO = /^\p{L}\p{M}*(?:(?:[ '’-]+)?\p{L}\p{M}*)*$/u
+const TELEFONO_REGISTRO = /^\+?[0-9]{7,15}$/
 
 /** Días mínimos de anticipación para la fecha de entrega. */
 export const DIAS_ANTICIPACION_ENTREGA = 3
@@ -15,20 +18,71 @@ export const DIAS_ANTICIPACION_ENTREGA = 3
 export const MENSAJE_FECHA_ANTICIPACION =
   'Los pedidos deben realizarse con mínimo 3 días de anticipación.'
 
+export function validarCorreo(valor: string): true | string {
+  if (/\s/u.test(valor)) return 'El correo electrónico no debe contener espacios.'
+  if (/ñ/i.test(valor)) return 'El correo electrónico no debe contener la letra ñ.'
+  if (/\P{ASCII}/u.test(valor)) {
+    return /\p{M}/u.test(valor.normalize('NFD'))
+      ? 'El correo electrónico no debe contener letras con tilde.'
+      : 'El correo electrónico no admite emojis ni otros caracteres Unicode.'
+  }
+
+  const [usuario, dominio, ...sobrantes] = valor.split('@')
+  if (dominio === undefined) return 'El correo electrónico debe contener una arroba (@).'
+  if (sobrantes.length) return 'El correo electrónico debe contener una sola arroba (@).'
+  if (!usuario) return 'Ingresa el nombre de usuario antes de la arroba.'
+  if (!dominio) return 'Ingresa un dominio después de la arroba.'
+  if (valor.includes('..')) return 'El correo electrónico no debe contener puntos consecutivos.'
+  if (valor.length > CORREO_MAXIMO) return `El correo electrónico admite hasta ${CORREO_MAXIMO} caracteres.`
+  if (usuario.length > 64) return 'La parte del correo antes de la arroba admite hasta 64 caracteres.'
+  if (usuario.startsWith('.') || usuario.endsWith('.')) {
+    return 'El nombre de usuario del correo no puede empezar ni terminar con un punto.'
+  }
+  if (!PARTE_LOCAL_CORREO.test(usuario)) return 'El nombre de usuario del correo contiene caracteres no permitidos.'
+  if (!DOMINIO_CORREO.test(dominio)) return 'El dominio solo admite letras, números, guiones y puntos.'
+  if (!dominio.includes('.') || dominio.startsWith('.') || dominio.endsWith('.')) {
+    return 'Ingresa un dominio completo, como ejemplo.com.'
+  }
+  return isEmail(valor, { allow_utf8_local_part: false }) ||
+    'Revisa el dominio. Usa una extensión como .com y coloca los guiones dentro de cada segmento.'
+}
+
 export function reglaCorreoRequerido() {
   return {
-    required: 'El correo es obligatorio.',
-    pattern: { value: EMAIL_PATTERN, message: 'Ingresa un correo válido.' },
+    required: 'El correo electrónico es obligatorio.',
+    validate: validarCorreo,
+  }
+}
+
+export function reglaNombreRegistro() {
+  return {
+    validate(valor: string): true | string {
+      const nombre = valor.trim().normalize('NFC')
+      if (!nombre) return 'El nombre completo es obligatorio.'
+      if ([...nombre].length > NOMBRE_MAXIMO) return `El nombre admite hasta ${NOMBRE_MAXIMO} caracteres.`
+      if (/\p{N}/u.test(nombre)) return 'El nombre no debe contener números.'
+      return NOMBRE_REGISTRO.test(nombre) ||
+        'El nombre solo admite letras, espacios, guiones y apóstrofos.'
+    },
   }
 }
 
 export function reglaPasswordRegistro() {
   return {
     required: 'La contraseña es obligatoria.',
-    minLength: {
-      value: PASSWORD_MINIMO,
-      message: `Debe tener al menos ${PASSWORD_MINIMO} caracteres.`,
+    validate(valor: string): true | string {
+      if ([...valor].length < PASSWORD_MINIMO) return `Debe tener al menos ${PASSWORD_MINIMO} caracteres.`
+      if (valor.includes('\0')) return 'La contraseña no debe contener caracteres nulos.'
+      return new TextEncoder().encode(valor).length <= PASSWORD_MAX_BYTES ||
+        'La contraseña no puede superar 72 bytes. Las tildes y otros símbolos pueden ocupar más de un byte.'
     },
+  }
+}
+
+export function reglaConfirmacionPassword(obtenerPassword: () => string) {
+  return {
+    required: 'Confirma tu contraseña.',
+    validate: (valor: string) => valor === obtenerPassword() || 'Las contraseñas no coinciden.',
   }
 }
 
@@ -42,6 +96,24 @@ export function reglaTelefono() {
     required: 'El teléfono es obligatorio.',
     pattern: { value: TELEFONO_PATTERN, message: 'Ingresa un teléfono válido.' },
   }
+}
+
+export function reglaTelefonoRegistro() {
+  return {
+    required: reglaTelefono().required,
+    validate(valor: string): true | string {
+      const telefono = valor.trim()
+      if (!telefono) return 'El teléfono es obligatorio.'
+      if (!/^\+?[0-9]+$/.test(telefono)) {
+        return 'El teléfono solo admite números y un signo + al inicio, sin espacios ni separadores.'
+      }
+      return TELEFONO_REGISTRO.test(telefono) || 'El teléfono debe tener entre 7 y 15 dígitos.'
+    },
+  }
+}
+
+export function reglaTerminosRegistro() {
+  return { required: 'Debes aceptar los términos y condiciones.' }
 }
 
 function aFechaLocal(valor: string): Date | null {

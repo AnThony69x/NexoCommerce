@@ -6,10 +6,14 @@ import AuthTabs from '../../components/auth/AuthTabs'
 import PasswordInput from '../../components/common/PasswordInput'
 import { useAuth } from '../../hooks/useAuth'
 import { ApiError } from '../../types/api'
+import { aplicarErroresDeCampos } from '../../utils/authFormErrors'
 import {
+  reglaConfirmacionPassword,
   reglaCorreoRequerido,
+  reglaNombreRegistro,
   reglaPasswordRegistro,
-  reglaTelefono,
+  reglaTelefonoRegistro,
+  reglaTerminosRegistro,
 } from '../../utils/validation'
 
 type RegisterFormData = {
@@ -21,6 +25,15 @@ type RegisterFormData = {
   termsAccepted: boolean
 }
 
+const camposRegistro = [
+  ['nombre_completo', 'fullName'],
+  ['correo', 'email'],
+  ['telefono', 'phone'],
+  ['password', 'password'],
+  ['password_confirmation', 'confirmPassword'],
+  ['terminos_aceptados', 'termsAccepted'],
+] as const
+
 export default function RegisterPage() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -29,28 +42,33 @@ export default function RegisterPage() {
   const [enviando, setEnviando] = useState(false)
   const {
     register,
+    getFieldState,
     getValues,
     handleSubmit,
-    formState: { errors },
-  } = useForm<RegisterFormData>()
+    setError,
+    trigger,
+    formState: { errors, isSubmitted },
+  } = useForm<RegisterFormData>({ mode: 'onTouched' })
 
   async function handleRegister(data: RegisterFormData) {
     setEnviando(true)
+    setRegisterError('')
     try {
       // El registro público siempre crea CLIENTE.
       await registrar({
-        nombre_completo: data.fullName,
+        nombre_completo: data.fullName.trim().normalize('NFC'),
         correo: data.email,
         telefono: data.phone.trim() || null,
         password: data.password,
       })
-      setRegisterError('')
       // Conserva el destino original (ej. /checkout): quien llegó al registro
       // bloqueado vuelve a su flujo en vez de caer siempre en el inicio.
       const destino =
         (location.state as { from?: string } | null)?.from ?? '/'
       navigate(destino, { replace: true })
     } catch (error) {
+      if (aplicarErroresDeCampos(error, camposRegistro, setError)) return
+
       setRegisterError(
         error instanceof ApiError
           ? error.message
@@ -86,11 +104,12 @@ export default function RegisterPage() {
 
       <form
         onSubmit={handleSubmit(handleRegister)}
+        onChange={() => setRegisterError('')}
         className="mt-6 space-y-5"
         noValidate
       >
-        <label className="flex flex-col gap-2 text-sm text-stone-600">
-          <span>Nombre completo</span>
+        <div className="flex flex-col gap-2 text-sm text-stone-600">
+          <label htmlFor="register-fullname">Nombre completo</label>
           <input
             id="register-fullname"
             type="text"
@@ -100,9 +119,7 @@ export default function RegisterPage() {
             aria-describedby={
               errors.fullName ? 'register-error-fullname' : undefined
             }
-            {...register('fullName', {
-              required: 'El nombre completo es obligatorio.',
-            })}
+            {...register('fullName', reglaNombreRegistro())}
             className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-500 aria-invalid:border-rose-700"
           />
           {errors.fullName && (
@@ -114,13 +131,16 @@ export default function RegisterPage() {
               {errors.fullName.message}
             </span>
           )}
-        </label>
+        </div>
 
-        <label className="flex flex-col gap-2 text-sm text-stone-600">
-          <span>Correo electrónico</span>
+        <div className="flex flex-col gap-2 text-sm text-stone-600">
+          <label htmlFor="register-email">Correo electrónico</label>
           <input
             id="register-email"
-            type="email"
+            type="text"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
             placeholder="correo@ejemplo.com"
             autoComplete="email"
             aria-invalid={!!errors.email}
@@ -139,10 +159,10 @@ export default function RegisterPage() {
               {errors.email.message}
             </span>
           )}
-        </label>
+        </div>
 
-        <label className="flex flex-col gap-2 text-sm text-stone-600">
-          <span>Teléfono</span>
+        <div className="flex flex-col gap-2 text-sm text-stone-600">
+          <label htmlFor="register-phone">Teléfono</label>
           <input
             id="register-phone"
             type="tel"
@@ -152,7 +172,7 @@ export default function RegisterPage() {
             aria-describedby={
               errors.phone ? 'register-error-phone' : undefined
             }
-            {...register('phone', reglaTelefono())}
+            {...register('phone', reglaTelefonoRegistro())}
             className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-500 aria-invalid:border-rose-700"
           />
           {errors.phone && (
@@ -164,10 +184,10 @@ export default function RegisterPage() {
               {errors.phone.message}
             </span>
           )}
-        </label>
+        </div>
 
-        <label className="flex flex-col gap-2 text-sm text-stone-600">
-          <span>Contraseña</span>
+        <div className="flex flex-col gap-2 text-sm text-stone-600">
+          <label htmlFor="register-password">Contraseña</label>
           <PasswordInput
             id="register-password"
             placeholder="Mínimo 8 caracteres"
@@ -176,7 +196,14 @@ export default function RegisterPage() {
             aria-describedby={
               errors.password ? 'register-error-password' : undefined
             }
-            {...register('password', reglaPasswordRegistro())}
+            {...register('password', {
+              ...reglaPasswordRegistro(),
+              onChange: () => {
+                if (getFieldState('confirmPassword').isTouched || isSubmitted) {
+                  void trigger('confirmPassword')
+                }
+              },
+            })}
           />
           {errors.password && (
             <span
@@ -187,10 +214,10 @@ export default function RegisterPage() {
               {errors.password.message}
             </span>
           )}
-        </label>
+        </div>
 
-        <label className="flex flex-col gap-2 text-sm text-stone-600">
-          <span>Confirmar contraseña</span>
+        <div className="flex flex-col gap-2 text-sm text-stone-600">
+          <label htmlFor="register-confirm-password">Confirmar contraseña</label>
           <PasswordInput
             id="register-confirm-password"
             placeholder="Repite tu contraseña"
@@ -201,12 +228,7 @@ export default function RegisterPage() {
                 ? 'register-error-confirm-password'
                 : undefined
             }
-            {...register('confirmPassword', {
-              required: 'Confirma tu contraseña.',
-              validate: (value) =>
-                value === getValues('password') ||
-                'Las contraseñas no coinciden.',
-            })}
+            {...register('confirmPassword', reglaConfirmacionPassword(() => getValues('password')))}
           />
           {errors.confirmPassword && (
             <span
@@ -217,9 +239,9 @@ export default function RegisterPage() {
               {errors.confirmPassword.message}
             </span>
           )}
-        </label>
+        </div>
 
-        <label className="flex items-start gap-3 text-sm text-stone-600">
+        <div className="flex items-start gap-3 text-sm text-stone-600">
           <input
             id="register-terms"
             type="checkbox"
@@ -227,13 +249,21 @@ export default function RegisterPage() {
             aria-describedby={
               errors.termsAccepted ? 'register-error-terms' : undefined
             }
-            {...register('termsAccepted', {
-              required: 'Debes aceptar los términos.',
-            })}
-            className="mt-1 h-4 w-4 rounded border-stone-300 accent-stone-800"
+            {...register('termsAccepted', reglaTerminosRegistro())}
+            className="mt-1 h-4 w-4 rounded border-stone-300 accent-stone-800 aria-invalid:outline aria-invalid:outline-1 aria-invalid:outline-rose-700"
           />
-          <span>Acepto los términos y condiciones.</span>
-        </label>
+          <span>
+            <label htmlFor="register-terms">Acepto los términos y condiciones.</label>{' '}
+            <a
+              href={`${import.meta.env.BASE_URL}terminos-y-condiciones.html`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-rose-700 underline"
+            >
+              Leer términos (nueva pestaña)
+            </a>
+          </span>
+        </div>
         {errors.termsAccepted && (
           <span
             id="register-error-terms"

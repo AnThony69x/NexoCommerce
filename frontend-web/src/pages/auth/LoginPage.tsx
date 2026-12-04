@@ -6,6 +6,7 @@ import AuthTabs from '../../components/auth/AuthTabs'
 import PasswordInput from '../../components/common/PasswordInput'
 import { useAuth } from '../../hooks/useAuth'
 import { ApiError } from '../../types/api'
+import { aplicarErroresDeCampos } from '../../utils/authFormErrors'
 import {
   reglaCorreoRequerido,
   reglaPasswordLogin,
@@ -20,6 +21,8 @@ type LoginLocationState = {
   from?: string
 }
 
+const camposLogin = [['correo', 'email'], ['password', 'password']] as const
+
 export default function LoginPage() {
   const [authError, setAuthError] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -29,22 +32,27 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
-  } = useForm<LoginFormData>()
+  } = useForm<LoginFormData>({ mode: 'onTouched' })
 
   async function handleLogin(data: LoginFormData) {
     setEnviando(true)
+    setAuthError('')
     try {
       const user = await login(data.email, data.password)
-      setAuthError('')
       const destino =
         (location.state as LoginLocationState | null)?.from ??
         (user.role === 'ADMIN' ? '/admin' : '/')
       navigate(destino, { replace: true })
     } catch (error) {
+      if (aplicarErroresDeCampos(error, camposLogin, setError)) return
+
       setAuthError(
         error instanceof ApiError
-          ? error.message
+          ? error.status === 401 || error.codigoError === 'AUTH_CREDENCIALES_INVALIDAS'
+            ? 'El correo electrónico o la contraseña no son correctos.'
+            : error.message
           : 'No se pudo iniciar sesión. Intenta nuevamente.',
       )
     } finally {
@@ -78,14 +86,18 @@ export default function LoginPage() {
 
       <form
         onSubmit={handleSubmit(handleLogin)}
+        onChange={() => setAuthError('')}
         className="mt-6 space-y-5"
         noValidate
       >
-        <label className="flex flex-col gap-2 text-sm text-stone-600">
-          <span>Correo electrónico</span>
+        <div className="flex flex-col gap-2 text-sm text-stone-600">
+          <label htmlFor="login-email">Correo electrónico</label>
           <input
             id="login-email"
-            type="email"
+            type="text"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
             placeholder="correo@ejemplo.com"
             autoComplete="email"
             aria-invalid={!!errors.email}
@@ -102,10 +114,10 @@ export default function LoginPage() {
               {errors.email.message}
             </span>
           )}
-        </label>
+        </div>
 
-        <label className="flex flex-col gap-2 text-sm text-stone-600">
-          <span>Contraseña</span>
+        <div className="flex flex-col gap-2 text-sm text-stone-600">
+          <label htmlFor="login-password">Contraseña</label>
           <PasswordInput
             id="login-password"
             placeholder="Ingresa tu contraseña"
@@ -125,7 +137,7 @@ export default function LoginPage() {
               {errors.password.message}
             </span>
           )}
-        </label>
+        </div>
 
         <button
           type="submit"
