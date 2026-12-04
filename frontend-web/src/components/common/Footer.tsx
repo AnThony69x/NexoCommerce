@@ -84,7 +84,7 @@ export default function Footer() {
                 href="mailto:contacto@dulcesaesca.com"
                 className="transition-colors hover:text-white"
               >
-                contacto@dulcesaesca.com
+                contacto1@dulcesaesca.com
               </a>
             </p>
           </div>
