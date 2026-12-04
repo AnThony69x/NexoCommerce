@@ -1,8 +1,31 @@
 # Validación de la infraestructura Coolify
 
-Estado de esta revisión: el reporte inicial de la prueba real en Debian para `51de75cd41cbc16b7f5084e25f53483d81bd9777` confirmó un error de merge Compose antes de iniciar servicios. Se corrigió exclusivamente el overlay de validación y se reforzó la inspección del modelo combinado. El overlay corregido aún requiere volver a validarse en Debian; no se declaran exitosas las pruebas funcionales pendientes.
+Estado actual: el usuario reportó la validación funcional local exitosa en Debian 13.8, Docker Engine 29.10.1 y Compose 5.8.1: **27 PASS, 0 FAIL, 0 SKIP** para el proyecto aislado `nexocommerce-validation-20261203223933-1594253`. El cleanup confirmó que eliminó únicamente ese proyecto y sus volúmenes. Este resultado valida el flujo Docker local del script; no valida el despliegue real desde Coolify ni Tailscale Serve/HTTPS/ACL/acceso de clientes, que siguen pendientes.
 
-## Resultado real recibido desde Debian
+## Última ejecución real recibida desde Debian
+
+| Resultado | Estado | Evidencia |
+| --- | --- | --- |
+| Sistema | PASS | Debian 13.8; Docker Engine 29.10.1; Docker Compose 5.8.1. |
+| Proyecto aislado | PASS | `nexocommerce-validation-20261203223933-1594253`. |
+| Pruebas | PASS | 27 PASS, 0 FAIL, 0 SKIP; listado completo debajo. |
+| Cleanup | PASS | Se eliminaron exclusivamente el proyecto de validación y sus volúmenes. |
+| Coolify real | PENDING | No se desplegó el Compose de producción desde la UI de Coolify. |
+| Tailscale Serve, HTTPS, ACL y cliente autorizado | PENDING | No se registró/probó ningún nodo real en esta validación. |
+
+```text
+docker_context, docker_engine, required_files, secret_scan,
+test_environment, project_isolation, compose_syntax, compose_contexts,
+image_builds, postgres_start, initial_migrations, repeat_migrations,
+database_roles, backup_restore, restore_roles, app_start, healthchecks,
+endpoint_up, frontend_http, spa_route, api_route,
+api_route_after_recreate, database_backed_api, multimedia_persistence,
+postgres_persistence, no_published_ports, cleanup
+```
+
+Este es el estado vigente y sustituye, para el mismo flujo de validación local, los fallos históricos registrados abajo. Las pruebas manuales de integración con Coolify y el tailnet no forman parte de los 27 PASS.
+
+## Primera ejecución real recibida desde Debian (historial)
 
 | Prueba | Estado reportado | Evidencia |
 | --- | --- | --- |
@@ -23,7 +46,7 @@ La nueva comprobación `compose_contexts` valida el modelo normalizado: elimina 
 
 No se cambiaron `docker-compose.coolify.yml` ni los despliegues de producción. Tras esta corrección: `compose_syntax`, `compose_contexts`, builds, PostgreSQL, migraciones, endpoints, persistencia y cleanup quedan **PENDING** de una repetición real. El informe no asume que el fallo quedó funcionalmente resuelto hasta observar PASS en Debian.
 
-## Segunda ejecución real recibida desde Debian
+## Segunda ejecución real recibida desde Debian (historial)
 
 Commit probado: `c5db2af42043b38f4310c85613a7d36ffc611d66`.
 
@@ -43,7 +66,7 @@ La causa es que `migrate` pertenece al perfil `maintenance`. `docker compose con
 
 El validador Python ahora comprueba que exista el mapa `services` y enumera los servicios faltantes y presentes con un error controlado; también comprueba que `migrate` siga asociado a `maintenance` y que sus contextos Dockerfile sean correctos. Esta revisión local no tiene Engine Docker accesible: el preflight funcional y Compose normalizado siguen **PENDING** hasta volver a ejecutar el commit corregido en Debian. No se ha declarado exitoso ningún build, migración o smoke test.
 
-## Resultados obtenidos en esta sesión
+## Resultados obtenidos en la sesión previa de Codex (historial)
 
 | Prueba | Estado | Evidencia |
 | --- | --- | --- |

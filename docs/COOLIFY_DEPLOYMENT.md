@@ -1,159 +1,277 @@
-# Despliegue de NexoCommerce en Coolify
+# Primer despliegue de NexoCommerce en Coolify v4.7.10
 
-Esta es una alternativa independiente en `docker-compose.coolify.yml`. No reemplaza los Compose, Dockerfiles ni workflows distribuidos originales.
+Esta guía describe el primer despliegue real de la alternativa Coolify. La validación Docker local en Debian ya obtuvo **27 PASS, 0 FAIL, 0 SKIP**; eso no valida todavía Coolify, Tailscale Serve, HTTPS, ACL ni acceso desde clientes del tailnet. Esas verificaciones aparecen al final y siguen pendientes.
 
-## Arquitectura
+Esta alternativa usa `docker-compose.coolify.yml` y no reemplaza los despliegues distribuidos, Compose ni workflows originales.
+
+## Arquitectura y entrada
 
 ```mermaid
 flowchart LR
-  Client[Dispositivo en tailnet] -->|HTTPS privado 443| TS[Tailscale Serve]
+  Client[Cliente autorizado del tailnet] -->|HTTPS privado :443| TS[Tailscale Serve]
   TS -->|127.0.0.1:80, namespace compartido| FE[React + NGINX]
-  FE -->|/api/* por DNS Docker| BE[Laravel, una instancia]
-  BE -->|red privada data| DB[(PostgreSQL 17)]
+  FE -->|/api/*; DNS Docker| BE[Laravel, una instancia]
+  BE -->|red interna data| DB[(PostgreSQL 17)]
   BE --> Media[(Volumen multimedia)]
   TS --> State[(Estado Tailscale persistente)]
 ```
 
-Tailscale usa userspace y comparte namespace de red con el frontend. Serve reenvía HTTPS a NGINX en `127.0.0.1:80`. NGINX conserva `/api/v1` y reenvía `/api/` por DNS Docker a `backend:8000`, reconsultando el DNS embebido cada 10 segundos para recuperarse si Coolify reemplaza el contenedor Laravel; el frontend también aplica `try_files` para navegación SPA. Los archivos públicos usan `MULTIMEDIA_PUBLIC_BASE_URL` bajo el mismo origen. No se configura Tailscale Funnel, TUN, rutas anunciadas ni exit node. El estado se conserva en `nexocommerce-tailscale-state`.
+Serve termina TLS y proxifica a NGINX. NGINX sirve la SPA y mantiene el prefijo `/api/v1` hacia Laravel. PostgreSQL no publica puertos al host y solo se conecta a `data` (red Docker interna). Compose no declara dominios ni reglas Traefik. La URL prevista es `https://nexocommerce.tail461c3e.ts.net`; **todavía no está verificada desde un cliente real**.
 
-Compose no declara `ports`, dominios ni labels Traefik. PostgreSQL solo participa en `data`, una red `internal`; el backend/media también usan volúmenes persistentes. La red `app` es privada. No hay balanceador dedicado: el NGINX que sirve los estáticos también proxifica la API.
+El frontend usa el mismo origen para API y medios. La autenticación observada usa tokens Sanctum Bearer. Laravel no confía actualmente en `X-Forwarded-*`; no se modificó el middleware y las URLs públicas se configuran de forma explícita. Tailscale usa userspace y conserva la identidad bajo `/var/lib/tailscale` en un volumen Docker persistente.
 
-La UI usa tokens Sanctum Bearer; el cliente no usa cookies SPA cross-site en los flujos revisados. CORS permite el origen configurado y `supports_credentials` permanece desactivado. Las sesiones Laravel quedan en archivos, con cookie segura y `SameSite=Lax`. NGINX envía `X-Forwarded-Host` y `X-Forwarded-Proto`; Laravel actualmente no configura `TrustProxies`, por lo que no acepta esos valores para reconstruir el esquema/IP. Se mantienen URLs explícitas y no se modifica código original ni se confía indiscriminadamente en proxies. Si una función futura necesita interpretar estos encabezados, primero habría que revisar y autorizar un cambio de middleware con lista de proxies limitada.
+## 1. Preparar Coolify v4.7.10
 
-El modo userspace, `TS_STATE_DIR`, `TS_SERVE_CONFIG`, la sustitución `${TS_CERT_DOMAIN}` y el montaje del directorio de Serve siguen el patrón documentado oficialmente por Tailscale ([Docker parameters](https://tailscale.com/docs/features/containers/docker/docker-params), [userspace networking](https://tailscale.com/docs/concepts/userspace-networking), [Docker/Serve guide](https://tailscale.com/blog/docker-tailscale-guide)). No se validó un certificado real porque esta prueba no registra dispositivos Tailscale.
+En Coolify, abre o crea un Project (por ejemplo `NexoCommerce`) y selecciona su Environment `production`. Añade una aplicación desde el repositorio Git:
 
-## Requisitos previos
-
-- Coolify conectado al repositorio `AnThony69x/NexoCommerce` con permiso para leer la rama `feature/coolify-infrastructure`.
-- Docker Compose gestionado por Coolify.
-- MagicDNS y HTTPS Certificates habilitados en el tailnet. El certificado puede ser públicamente visible en los registros, pero el servicio sigue sujeto a ACL/grants privados de Tailscale.
-- Secretos únicos, guardados en el panel de Coolify.
-
-## Crear la aplicación en Coolify
-
-Crear una aplicación nueva conectada a GitHub y definir:
-
-| Campo | Valor para validación inicial |
+| Campo mostrado en Coolify | Valor |
 | --- | --- |
-| Repository | `AnThony69x/NexoCommerce` |
+| Source | Repositorio GitHub `AnThony69x/NexoCommerce` (repositorio público; si la fuente está configurada como privada, usa la GitHub App/deploy key ya autorizada) |
 | Branch | `feature/coolify-infrastructure` |
-| Build Pack | Docker Compose |
+| Build Pack / Build strategy | `Docker Compose` / `Compose` |
+| Server / Destination | El servidor Coolify `homelab-debian` |
 | Base Directory | `/` |
-| Compose File | `/docker-compose.coolify.yml` |
-| Domains / proxy rule | Vacío para todos los servicios |
-| Published ports | Ninguno |
-| Traefik labels | Ninguno |
-| Auto deploy | Desactivado hasta concluir la prueba manual |
+| Docker Compose Location | `/docker-compose.coolify.yml` |
+| Domains de todos los servicios | Vacíos |
+| Published / Host ports | Ninguno |
+| Auto Deploy / webhook | Desactivado para esta prueba |
 
-No selecciones el Compose original de `backend/`. Aunque el Dockerfile frontend declara `EXPOSE 80` como metadato, no crees un dominio ni publicación para él: Tailscale Serve es la única entrada. Tras guardar, inspecciona que Coolify no haya generado labels `traefik.*` ni configuración de dominio. Verifica desde `docker ps`/`docker inspect` que ningún contenedor tenga `HostPort` publicado (se exceptúan otros proyectos que no pertenecen a esta aplicación).
+En v4.7.10 la aplicación Compose desde Git se configura con la estrategia Compose; Coolify usa el Base Directory para resolver los contextos relativos. Mantén `/` para que `./backend`, `./frontend-web`, `./database` y `./tailscale` se resuelvan desde la raíz. Coolify documenta el flujo Git + Compose, sus campos de directorio/archivo y la forma en que procesa variables y el Compose desplegable ([guía Compose](https://coolify.io/docs/applications/builds/docker-compose), [variables de aplicación](https://coolify.io/docs/applications/configuration/environment-variables)).
 
-El Dockerfile Laravel usa el contexto `./backend`; el frontend usa `./frontend-web`. Ambos contextos se calculan desde `/` y conservan los Dockerfiles distribuidos existentes.
+No selecciones `backend/docker-compose.yml`. No añadas un dominio en Coolify ni labels `traefik.*`. `EXPOSE 80` del Dockerfile frontend es metadato de la imagen y no debe convertirse en publicación pública. Tras cargar la definición, revisa el Compose que Coolify muestra y confirma que no haya creado una ruta de proxy para `frontend`, `backend`, `database` o `tailscale`.
 
-## Variables de entorno
+Mantén Auto Deploy desactivado: el workflow GitHub valida y no despliega; además, no se quiere exponer un webhook público para este host.
 
-Usa `.env.coolify.example` solo como referencia. No lo cargues como archivo real ni guardes secretos en Git. Completa las variables de Compose en Coolify:
+## 2. Generar credenciales
 
-| Variable | Tipo | Valor / uso |
-| --- | --- | --- |
-| `APP_KEY` | runtime secreto | Generar con `cd backend && php artisan key:generate --show`; conservarla entre despliegues. Usada por backend y `migrate`. |
-| `APP_URL` | runtime | `https://nexocommerce.tail461c3e.ts.net` si ese es el nombre real registrado. |
-| `MULTIMEDIA_PUBLIC_BASE_URL` | runtime | `https://nexocommerce.tail461c3e.ts.net/api/v1/multimedia/publico`. |
-| `DB_DATABASE` | runtime | `nexocommerce` por defecto. |
-| `DB_ADMIN_USERNAME` | runtime | `nexo_admin` por defecto; cuenta de migración/mantenimiento. |
-| `DB_ADMIN_PASSWORD` | runtime secreto | Contraseña aleatoria exclusiva del administrador PostgreSQL. |
-| `DB_APP_PASSWORD` | runtime secreto | Contraseña distinta para `nexo_backend`. |
-| `TS_AUTHKEY` | runtime secreto | Clave no efímera para el nodo dedicado. |
-| `TAILSCALE_HOSTNAME` | runtime | `nexocommerce`. |
-| `TAILSCALE_IMAGE` | runtime/opcional | `tailscale/tailscale:stable`; se recomienda fijar una versión revisada para despliegues controlados. |
-| `VITE_API_URL` | build | `/api/v1`; público en el bundle, nunca poner secretos. |
-| `CORS_ALLOWED_ORIGINS` | runtime/opcional | Por defecto `APP_URL`; el frontend del mismo origen no requiere CORS. |
-| `MULTIMEDIA_DISK` | runtime | `local`. SFTP sigue disponible al elegir `sftp` y configurar sus valores. |
-| `MULTIMEDIA_SFTP_HOST`, `MULTIMEDIA_SFTP_PORT`, `MULTIMEDIA_SFTP_USER`, `MULTIMEDIA_SFTP_KEY`, `MULTIMEDIA_SFTP_HOST_FINGERPRINT`, `MULTIMEDIA_SFTP_ROOT`, `MULTIMEDIA_SFTP_TIMEOUT` | runtime/condicional | Solo para despliegues que seleccionen SFTP; clave como secreto multilínea. |
-| `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | runtime | `log` no entrega correo; configurar SMTP si se usa verificación por email. Contraseña secreta. |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | runtime/condicional | Solo si se habilita el flujo OAuth de Google; secreto solo en `GOOGLE_CLIENT_SECRET`. |
-| `LOG_CHANNEL`, `LOG_LEVEL` | runtime/opcional | `stderr` y `warning` por defecto. |
+Ejecuta en una terminal privada del host o equipo de administración. No pegues la salida en logs ni Git. Cada contraseña se genera por separado:
 
-Genera contraseñas, por ejemplo, con `openssl rand -base64 36`, en una terminal privada. No las copies a logs. Las únicas variables build-time son `VITE_API_URL`; el resto son runtime. No hay claves `VITE_*` secretas.
+```bash
+printf 'APP_KEY=base64:%s\n' "$(openssl rand -base64 32 | tr -d '\n')"
+printf 'DB_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 32)"
+printf 'DB_APP_PASSWORD=%s\n' "$(openssl rand -hex 32)"
+```
 
-## Tailscale y HTTPS
+El primer comando genera una clave Laravel con 32 bytes aleatorios codificados en Base64. Como alternativa, si el entorno tiene dependencias Composer instaladas, Laravel puede mostrarla con `(cd backend && php artisan key:generate --show)`. Conserva `APP_KEY` en las siguientes actualizaciones; cambiarla invalida datos cifrados de Laravel. Conserva también ambas contraseñas PostgreSQL: modificar una variable en Coolify no rota el rol dentro de un volumen ya inicializado.
 
-1. En la consola Tailscale, verifica MagicDNS y HTTPS Certificates.
-2. Crea una auth key no efímera para un nodo de larga duración, según la política ACL existente.
-3. Pega la clave directamente en el secreto `TS_AUTHKEY` de Coolify. No la pongas en `.env.coolify.example`, Git ni argumentos de línea de comandos.
-4. Conserva el volumen `nexocommerce-tailscale-state`; no registres el mismo nodo con un estado vacío en cada redeploy.
-5. No cambies Tailscale del host Debian. No actives Funnel, exit node ni rutas de subred.
-6. Tras desplegar, confirma que Tailscale Serve está listo y abre `https://nexocommerce.tail461c3e.ts.net` desde un equipo autorizado del tailnet. Usa el nombre que aparezca realmente en Machines si Tailscale lo normaliza.
-7. Limita TCP 443 por las ACL/grants del tailnet.
+## 3. Crear la clave de Tailscale
 
-La configuración `tailscale/serve/serve.json` termina TLS en Serve y hace proxy a `127.0.0.1:80`, con `AllowFunnel=false`. Tailscale publica el nombre/certificado en su sistema HTTPS; eso no hace público el servicio.
+Hazlo inmediatamente antes del primer despliegue, después de verificar MagicDNS y activar HTTPS Certificates en el tailnet:
 
-## Primera migración y permisos PostgreSQL
+1. Abre la consola de administración Tailscale → **Keys** → **Generate auth key**.
+2. Usa una clave de un solo uso (Reusable desactivado) y **Ephemeral desactivado**. Si el tailnet exige aprobación de dispositivos, marca Pre-approved. Aplica un tag solo si ya existe y las ACL/grants actuales autorizan ese tag.
+3. Copia la clave `tskey-auth-...` directamente al secreto `TS_AUTHKEY` en Coolify. No la pongas en el repositorio, en argumentos de shell ni en esta guía.
+4. Crea la clave justo antes de desplegar: las auth keys caducan según la expiración elegida. Una vez autenticado el nodo, la identidad se conserva en el volumen; los redeploys no deben registrar un nodo nuevo mientras ese volumen sobreviva.
 
-PostgreSQL 17 se inicializa con el volumen persistente. El script exclusivo de Coolify crea `nexo_backend` como login sin privilegios administrativos solo si no existe. Repetir el init no cambia una contraseña preexistente y valida que el rol no tenga privilegios peligrosos. La imagen PostgreSQL crea `nexo_admin`; las migraciones usan esa cuenta y el backend siempre usa `nexo_backend`.
+Tailscale documenta las auth keys reutilizables/de un solo uso y las opciones ephemeral, pre-approved y tags en su [guía de auth keys](https://tailscale.com/docs/features/access-control/auth-keys). Para este servicio de larga duración no se quiere ephemeral. No actives Funnel, exit node, rutas anunciadas, `/dev/net/tun` ni capacidades adicionales. No cambies Tailscale instalado en Debian.
 
-Después de inicializar el volumen, cambiar `DB_ADMIN_PASSWORD` o `DB_APP_PASSWORD` únicamente en Coolify no cambia las contraseñas dentro de PostgreSQL: la imagen y el init script no reescriben roles en volúmenes existentes. Conserva ambos valores. Para rotarlos, coordina el cambio del rol dentro de PostgreSQL y la variable correspondiente como una tarea separada, con consola segura y comprobación de conexión; no edites credenciales permanentes del backend para una migración.
+Al primer arranque real, el contenedor registrará el nodo independiente `nexocommerce`; esta tarea no lo ha registrado. La persistencia depende del volumen Compose lógico `nexocommerce-tailscale-state` montado en `/var/lib/tailscale`; Coolify/Docker puede prefijar el nombre físico con el proyecto. No elimines ese volumen en un redeploy o rollback.
 
-Tras el primer despliegue, descubre el nombre de proyecto y la ruta Compose reales que generó Coolify; no adivines un UUID ni crees un proyecto nuevo:
+## 4. Variables para Coolify
+
+En la pantalla **Environment Variables** de esta aplicación, agrega este bloque y sustituye los marcadores antes del primer Deploy. Si el panel separa variables una por una, copia cada línea como nombre/valor. Marca credenciales como Secret y Runtime; `VITE_API_URL` es Build-time y no secreto.
+
+```dotenv
+APP_NAME=NexoCommerce
+APP_KEY=base64:REPLACE_WITH_GENERATED_KEY
+APP_URL=https://nexocommerce.tail461c3e.ts.net
+CORS_ALLOWED_ORIGINS=https://nexocommerce.tail461c3e.ts.net
+LOG_CHANNEL=stderr
+LOG_LEVEL=warning
+
+DB_DATABASE=nexocommerce
+DB_ADMIN_USERNAME=nexo_admin
+DB_ADMIN_PASSWORD=REPLACE_WITH_GENERATED_ADMIN_PASSWORD
+DB_APP_PASSWORD=REPLACE_WITH_GENERATED_APPLICATION_PASSWORD
+
+VITE_API_URL=/api/v1
+
+TS_AUTHKEY=tskey-auth-REPLACE_WITH_NEW_AUTH_KEY
+TAILSCALE_HOSTNAME=nexocommerce
+TAILSCALE_IMAGE=tailscale/tailscale:stable
+
+MULTIMEDIA_DISK=local
+MULTIMEDIA_PUBLIC_BASE_URL=https://nexocommerce.tail461c3e.ts.net/api/v1/multimedia/publico
+MULTIMEDIA_SFTP_HOST=
+MULTIMEDIA_SFTP_PORT=22
+MULTIMEDIA_SFTP_USER=
+MULTIMEDIA_SFTP_KEY=
+MULTIMEDIA_SFTP_HOST_FINGERPRINT=
+MULTIMEDIA_SFTP_ROOT=/srv/nexocommerce
+MULTIMEDIA_SFTP_TIMEOUT=10
+
+MAIL_MAILER=log
+MAIL_HOST=
+MAIL_PORT=587
+MAIL_USERNAME=
+MAIL_PASSWORD=
+MAIL_SCHEME=smtp
+MAIL_FROM_ADDRESS=noreply@example.invalid
+MAIL_FROM_NAME=NexoCommerce
+
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI=
+```
+
+Solo `APP_KEY`, `DB_ADMIN_PASSWORD`, `DB_APP_PASSWORD` y `TS_AUTHKEY` son obligatorias con valor secreto para esta configuración inicial. `APP_URL` y `MULTIMEDIA_PUBLIC_BASE_URL` deben coincidir con el FQDN que aparezca realmente en Tailscale Machines. `CORS_ALLOWED_ORIGINS` toma por defecto `APP_URL`, pero se deja explícita para facilitar revisión. `MULTIMEDIA_DISK=local` usa el volumen persistente; las variables SFTP se conservan vacías. Google OAuth es opcional. `MAIL_MAILER=log` no entrega correo: configura un SMTP real si se requiere el flujo de verificación por email.
+
+Las únicas variables de build son `VITE_API_URL=/api/v1` (se incluye en JavaScript público, nunca pongas secretos en `VITE_*`). `APP_KEY`, base de datos, Tailscale, SMTP, Google y SFTP se consumen en runtime. No es necesario introducir las variables fijadas directamente en Compose como `APP_DEBUG`, `APP_ENV`, `DB_HOST`, `DB_USERNAME`, `SESSION_SECURE_COOKIE` o `QUEUE_CONNECTION`.
+
+Coolify detecta referencias `${VAR}` de Compose como variables de la aplicación; guarda los valores y vuelve a desplegar para aplicar cambios. Usa la vista de variables del recurso, no subas `.env.coolify.example` como `.env` real ([Coolify: variables Compose](https://coolify.io/docs/applications/configuration/environment-variables)).
+
+## 5. Primer despliegue e inicialización de PostgreSQL
+
+El orden es deliberado:
+
+1. Guarda la configuración de fuente, rama, Compose y todas las variables. Revisa que los campos obligatorios ya no aparezcan vacíos.
+2. Pulsa **Deploy** una vez. PostgreSQL creará el volumen y, si está vacío, inicializará `nexo_backend`. `database` debe quedar healthy. Backend y frontend pueden arrancar, pero la API no se considera lista hasta que se ejecuten las migraciones y se conceda la membresía de rol.
+3. Tailscale intentará autenticarse y establecer Serve. En esta primera ejecución se creará el nodo; confirma los logs y el estado desde Tailscale. Si el nodo no autentica, no cambies ni borres el volumen de estado sin investigar el error.
+4. Ejecuta las migraciones iniciales de la sección siguiente, en el proyecto Compose que Coolify ya creó. No ejecutes `migrate:fresh`, no borres volúmenes y no uses una base externa.
+5. Solo después de que migraciones y grants terminen correctamente, verifica endpoints y prueba acceso desde un cliente del tailnet.
+
+El servicio `migrate` conserva `profiles: [maintenance]`, por lo que no forma parte del arranque normal. La validación de Debian ya comprobó migración inicial y segunda ejecución en una base temporal; el primer uso con los contenedores de Coolify sigue pendiente.
+
+## 6. Migraciones usando el proyecto real de Coolify
+
+No inventes el nombre de proyecto, contenedor, ruta de Compose ni UUID. Obténlos del recurso y del despliegue actuales:
 
 ```bash
 docker compose ls --all
 docker ps --filter label=com.docker.compose.service=backend \
   --format 'table {{.Names}}\t{{.Label "com.docker.compose.project"}}'
-docker inspect <nombre-real-del-contenedor-backend> --format \
+```
+
+Identifica el contenedor Laravel de esta aplicación en la lista (puede haber otros servicios llamados `backend`) y consulta sus labels:
+
+```bash
+docker inspect <contenedor-backend-real> --format \
   'project={{index .Config.Labels "com.docker.compose.project"}} workdir={{index .Config.Labels "com.docker.compose.project.working_dir"}} files={{index .Config.Labels "com.docker.compose.project.config_files"}}'
 ```
 
-Usa `project`, `workdir` y `files` descubiertos para ejecutar el servicio de migración en el proyecto existente. La shell del host debe tener las mismas variables administradas por Coolify disponibles, o se debe usar la consola/terminal de tarea que Coolify proporcione para esa aplicación:
+`project`, `working_dir` y `config_files` deben corresponder al recurso de NexoCommerce. En **Deployment Logs** de Coolify localiza el comando Compose que realizó el despliegue y toma de ahí la ruta `--env-file` y el archivo `-f` efectivo. Coolify puede generar su propio `.env` y un Compose desplegable en directorios internos; no uses el `.env` de otra app ni imprimas su contenido. Guarda los valores descubiertos en estas variables de shell (son rutas/nombre, no secretos):
 
 ```bash
-cd <workdir-descubierto>
-docker compose -p <project-descubierto> -f <compose-efectivo-descubierto> \
-  --profile maintenance run --rm migrate
-docker compose -p <project-descubierto> -f <compose-efectivo-descubierto> \
-  exec -T database sh -lc \
+PROJECT='<project del label com.docker.compose.project>'
+PROJECT_DIR='<working_dir del label o --project-directory del log>'
+ENV_FILE='<ruta exacta después de --env-file en el log>'
+COMPOSE_FILE='<ruta exacta del Compose desplegable, según config_files/log>'
+
+compose_nexo() {
+  docker compose --project-name "$PROJECT" \
+    --project-directory "$PROJECT_DIR" \
+    --env-file "$ENV_FILE" \
+    -f "$COMPOSE_FILE" \
+    "$@"
+}
+```
+
+Comprueba el modelo sin iniciarlo y ejecuta la tarea de migración explícita:
+
+```bash
+compose_nexo --profile maintenance config --quiet
+compose_nexo ps
+compose_nexo --profile maintenance run --rm migrate
+```
+
+`migrate` espera a que `database` esté healthy y conecta como `nexo_admin` con la contraseña administrativa de Coolify. La variable del backend sigue siendo `DB_USERNAME=nexo_backend` y no se modifica.
+
+Después de que Laravel termine sin errores, concede `CONNECT` a la base y la membresía de `nexo_app` al login del backend, usando el contenedor PostgreSQL real del mismo proyecto:
+
+```bash
+compose_nexo exec -T database sh -lc \
   'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
     -c "GRANT CONNECT ON DATABASE \"$POSTGRES_DB\" TO nexo_backend" \
     -c "GRANT nexo_app TO nexo_backend"'
 ```
 
-Esto no cambia permanentemente las credenciales del backend ni las contraseñas PostgreSQL. Revisa la salida de cada comando. No ejecutes `migrate:fresh`, no borres tablas ni corras `database/instalar.sql` además de las migraciones. Las migraciones pendientes son las que Laravel aplica.
-
-El propietario de esquemas/tablas es `nexo_admin` (el ejecutor de migraciones). Los scripts SQL crean roles de grupo `nexo_app`, `nexo_auditor` y otros roles de captura/control, y otorgan a `nexo_app` permisos explícitos de uso/lectura/escritura en esquemas de negocio y uso de secuencias. Se revoca el acceso del backend a auditorías protegidas. `nexo_backend` es miembro de `nexo_app`, no propietario. No se configuran `ALTER DEFAULT PRIVILEGES`: tras una migración que agregue objetos, hay que volver a aplicar el script de permisos de esquema con el propietario o verificar el grant requerido. La migración repetida y los grants de membresía son seguros de repetir.
-
-Si se restaura en el mismo clúster, los roles son globales y continúan presentes; verifica membresía y permisos luego del restore. En un clúster/volumen vacío, inicializa un volumen nuevo, ejecuta la migración de la versión correspondiente en una base vacía aparte para recrear los roles globales, crea una base de destino vacía, restaura allí el dump conservando owners si los roles ya existen y comprueba los grants antes de apuntar `DB_DATABASE`. No pruebes la restauración sobre la base activa. `pg_dump` no incluye los archivos multimedia: respalda por separado el volumen `nexocommerce-multimedia`. La identidad Tailscale también requiere preservar su volumen.
-
-## Validación post-despliegue y medios
-
-- En Coolify, los servicios `database`, `backend`, `frontend`, `tailscale` deben estar healthy; `migrate` termina una vez y no queda como servicio continuo.
-- Confirma `/up`, `/api/v1/salud` y una ruta SPA desde un equipo unido al tailnet.
-- Confirma que la etiqueta Compose `com.docker.compose.project` coincide en los servicios, que no existen reglas `traefik.*` ni `HostPort`, y que la base solo se adjunta a la red privada `data`.
-- Sube un archivo de prueba mediante el flujo autenticado, consulta/descarga la URL `/api/v1/multimedia/publico/...`, guarda su identificador, redeploya y vuelve a descargarlo. El volumen `nexocommerce-multimedia` debe permanecer intacto.
-- No publiques el servicio ni agregues un dominio Coolify. La URL HTTPS privada es la URL de Tailscale Serve.
-
-## Respaldo, actualizaciones y rollback
-
-Ejemplo para dump en formato custom (almacenarlo cifrado y fuera del host):
+Comprueba la concesión sin mostrar contraseñas:
 
 ```bash
-docker compose -p <project-descubierto> -f <compose-efectivo-descubierto> \
-  exec -T database sh -lc 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
-  > nexocommerce-$(date +%F).dump
+compose_nexo exec -T database sh -lc \
+  'psql -v ON_ERROR_STOP=1 -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+    -c "SELECT pg_has_role('\''nexo_backend'\'','\''nexo_app'\'','\''member'\'') AND has_database_privilege('\''nexo_backend'\'', current_database(), '\''CONNECT'\'');"'
 ```
 
-Probar restore en una base separada con `pg_restore --exit-on-error`; no usar `--clean` contra producción. Respaldar multimedia y guardar de forma protegida el estado Tailscale. Para actualizar, desplegar el commit y ejecutar el servicio `migrate` solo tras revisar las migraciones y tener backup. Rebuild de imágenes preserva volúmenes. Rollback de código no revierte el esquema automáticamente; mantener migraciones compatibles hacia atrás. No ejecutar `migrate:rollback` a ciegas porque varios `down()` son intencionalmente vacíos.
+La consulta debe devolver `t`. (Si la versión de `psql` o el shell no acepta el quoting del segundo comando, usa una sesión `psql` dentro del contenedor y ejecuta `SELECT pg_has_role('nexo_backend','nexo_app','member');` y `SELECT has_database_privilege('nexo_backend', current_database(), 'CONNECT');` sin sacar credenciales.)
 
-## CI/CD privado
+Las migraciones crean los roles de grupo y propietarios; `nexo_admin` ejecuta DDL y conserva ownership. `nexo_backend` es el login restringido de runtime y miembro de `nexo_app`, no propietario ni superusuario. Los scripts restringen esquemas de auditoría. Repetir `migrate --force` y los grants es seguro para migraciones pendientes, pero revisa cambios de esquema y backup antes de cada actualización. No ejecutes `database/instalar.sql` junto a Laravel migrations.
 
-El workflow nuevo `.github/workflows/coolify-infrastructure.yml` ejecuta checks frontend y una validación Compose aislada en runner GitHub-hosted; no despliega ni modifica el workflow anterior. Coolify/webhook privados no son alcanzables desde GitHub sin exponer un endpoint. Por ahora, usar deploy manual desde Coolify. Alternativa futura: workflow GitHub-hosted que se una temporalmente al tailnet con la acción oficial de Tailscale y solicite un deploy mediante un token de alcance mínimo por la red privada; requiere aprobación/configuración explícita y no está activado. No se configura runner autohospedado en producción ni webhook público.
+## 7. Verificación en Coolify y acceso
+
+En la vista de despliegue/runtime, comprueba `database`, `backend`, `frontend` y `tailscale` healthy. `migrate` debe terminar como tarea one-shot. En el host, usando el nombre de proyecto descubierto:
+
+```bash
+docker compose ls --all
+docker ps --filter label=com.docker.compose.project="$PROJECT" \
+  --format 'table {{.Names}}\t{{.Label "com.docker.compose.service"}}\t{{.Status}}'
+```
+
+Localiza el contenedor database de ese proyecto y confirma que no publica un `HostPort`:
+
+```bash
+docker inspect <contenedor-database-real> \
+  --format '{{json .HostConfig.PortBindings}}'
+```
+
+Debe salir `null` o un mapa vacío. Comprueba además que la aplicación no tenga Domains en Coolify ni labels `traefik.*` y que PostgreSQL solo pertenezca a la red `data` interna. No añadas un mapeo `5432:5432`.
+
+### Serve, certificado y ACL (pendiente de prueba física)
+
+Encuentra el nombre del contenedor Tailscale por sus labels y el proyecto real; no supongas un nombre fijo:
+
+```bash
+docker ps --filter label=com.docker.compose.service=tailscale \
+  --format 'table {{.Names}}\t{{.Label "com.docker.compose.project"}}\t{{.Status}}'
+```
+
+En el contenedor del proyecto NexoCommerce ejecuta:
+
+```bash
+docker exec <contenedor-tailscale-real> tailscale status
+docker exec <contenedor-tailscale-real> tailscale serve status
+docker exec <contenedor-tailscale-real> tailscale ip -4
+```
+
+Serve debe mostrar HTTPS en `:443` con proxy al NGINX local `127.0.0.1:80`; la URL debe usar el nombre realmente asignado en Machines. `AllowFunnel` está en `false`. Confirma en ACL/grants que solo los clientes/grupos autorizados puedan acceder al nodo/puerto TCP 443. Desde un dispositivo autorizado conectado al tailnet prueba:
+
+```bash
+curl -fsS https://nexocommerce.tail461c3e.ts.net/up
+curl -fsS https://nexocommerce.tail461c3e.ts.net/api/v1/salud
+curl -fsS https://nexocommerce.tail461c3e.ts.net/api/v1/categorias
+```
+
+Después navega a una ruta profunda SPA, prueba login/API según los flujos activados y sube/descarga un archivo multimedia con la autenticación normal. Para confirmar persistencia real, guarda el identificador del archivo, realiza un redeploy normal sin borrar volúmenes y vuelve a descargarlo. El volumen físico puede llevar el prefijo de proyecto de Coolify; conserva el que esté montado en `/app/storage/app/multimedia` y el que corresponda a `/var/lib/tailscale`.
+
+MagicDNS, emisión TLS de Serve, ACL, respuesta desde cliente autorizado, inaccesibilidad desde clientes no autorizados y funcionamiento real con Coolify están **PENDING** hasta completar esas pruebas en los dispositivos/servicios reales. La validación local usó un stub Alpine y no registró un nodo.
+
+## 8. Respaldo, actualizaciones y rollback
+
+Guarda backups fuera del host y prueba restauración en una base separada. Ejemplo de dump, usando el helper `compose_nexo` anterior:
+
+```bash
+compose_nexo exec -T database sh -lc \
+  'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
+  > "nexocommerce-$(date +%F).dump"
+```
+
+`pg_dump` no incluye multimedia ni roles globales; respalda también el volumen multimedia y conserva las definiciones/roles PostgreSQL según la sección de restore de `docs/INFRASTRUCTURE_AUDIT.md`. Protege el volumen de identidad Tailscale. No uses `pg_restore --clean` en producción sin un plan/restauración aprobados.
+
+Para actualizaciones, Coolify despliega la rama seleccionada tras un Deploy manual; revisa el diff y backup y ejecuta `migrate` explícitamente si corresponde. Rebuild normal conserva volúmenes. Un rollback de imágenes no revierte el esquema; usa migraciones compatibles hacia atrás y no ejecutes `migrate:rollback` a ciegas (varios `down()` son intencionalmente vacíos). Mantén Auto Deploy/webhooks apagados mientras el host siga privado.
 
 ## Errores frecuentes
 
 | Síntoma | Revisión |
 | --- | --- |
-| `TS_AUTHKEY` requerida | Definirla como secreto runtime. |
-| Serve no llega a ready | HTTPS Certificates, MagicDNS, ACL, logs del servicio y archivo Serve. |
-| `/api` da 502 | `backend` healthy, migración completada, `GRANT nexo_app` aplicado y DNS de servicio. |
-| Ruta SPA 404 | NGINX `try_files` y que el acceso llegue por Serve. |
-| Imagen antigua/no disponible | `MULTIMEDIA_PUBLIC_BASE_URL`, `MULTIMEDIA_DISK=local` y volumen persistente. |
-| OAuth Google falla | Credenciales, `GOOGLE_REDIRECT_URI` y rutas de callback existentes. |
-| Correo no llega | `MAIL_MAILER=log` solo registra; configurar SMTP. |
+| Coolify muestra variable obligatoria vacía | Verifica el valor runtime requerido (`APP_KEY`, `APP_URL`, passwords, `TS_AUTHKEY`, `MULTIMEDIA_PUBLIC_BASE_URL`) y vuelve a guardar variables. |
+| `database` reinicializa/credenciales no coinciden | Variables de contraseña no rotan roles en un volumen existente; coordina rotación con PostgreSQL. |
+| `/api` da 502/500 | Comprueba migración, grants de `nexo_app`, backend healthy y DNS `backend`. |
+| Tailscale no queda healthy | Revisa logs, clave/approval, MagicDNS, HTTPS Certificates, Serve JSON y el volumen de identidad. |
+| Serve listo pero URL no funciona | Confirma FQDN de Machines, certificado, ACL TCP 443 y prueba desde cliente autorizado. |
+| SPA 404 | Confirma que la solicitud llegó a NGINX y `try_files` está activo. |
+| Imagen antigua/no disponible | Verifica `MULTIMEDIA_PUBLIC_BASE_URL`, `MULTIMEDIA_DISK=local` y volumen multimedia persistente. |
+| Correo no llega | `MAIL_MAILER=log` solo escribe log; configura SMTP. |
+
+## Fuentes de interfaz y Tailscale
+
+Coolify documenta la aplicación Compose Git, el Base Directory, la ruta de Compose y las variables de aplicación en su [guía de Compose](https://coolify.io/docs/applications/builds/docker-compose). La creación de auth keys y opciones reusable/ephemeral/pre-approved/tags se describe en [Tailscale Auth Keys](https://tailscale.com/docs/features/access-control/auth-keys); la configuración de Serve/HTTPS está en [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) y [certificados HTTPS](https://tailscale.com/docs/how-to/set-up-https-certificates).
