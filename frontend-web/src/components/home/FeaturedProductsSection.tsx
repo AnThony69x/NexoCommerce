@@ -1,45 +1,34 @@
 import { Link } from 'react-router-dom'
 import CatalogProductCard from '../catalog/CatalogProductCard'
 import { ApiErrorState, LoadingState } from '../common/RequestState'
-import { useAsync } from '../../hooks/useAsync'
-import {
-  listarProductos,
-} from '../../services/productsRepository'
+import type { Product } from '../../types/product'
 
-/**
- * Ids numéricos de los destacados (catálogo actual: 1 torta jardín, 5 caja
- * dulce, 8 taza flores, 2 cheesecake). El listado completo está en
- * el catálogo del backend.
- */
-const destacadosIds = [1, 5, 8, 2]
-
-/** Badge del maquetado: el primero es "Más pedido"; sublimación "Personalizado". */
 function badgeDeProducto(
-  indice: number,
+  esProductoDePortada: boolean,
   sublimacion: boolean,
   agotado: boolean,
 ): string | undefined {
   if (agotado) return undefined
-  if (indice === 0) return 'Más pedido'
+  if (esProductoDePortada) return 'Más pedido'
   if (sublimacion) return 'Personalizado'
   return undefined
 }
 
-export default function FeaturedProductsSection() {
-  const {
-    data: destacados,
-    loading,
-    error,
-    recargar,
-  } = useAsync(async () => {
-    const productos = await listarProductos()
-    const preferidos = destacadosIds.flatMap((id) => productos.filter((producto) => producto.id === id))
-    const disponibles = productos.filter((producto) =>
-      !destacadosIds.includes(producto.id) && (producto.stock === null || producto.stock > 0),
-    )
-    return [...preferidos, ...disponibles].slice(0, destacadosIds.length)
-  })
+type FeaturedProductsSectionProps = {
+  destacados: Product[]
+  productoDePortadaId?: number
+  loading: boolean
+  error: string | null
+  recargar: () => void
+}
 
+export default function FeaturedProductsSection({
+  destacados,
+  productoDePortadaId,
+  loading,
+  error,
+  recargar,
+}: FeaturedProductsSectionProps) {
   return (
     <section className="bg-cream-rose px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
       <div className="mx-auto">
@@ -66,7 +55,7 @@ export default function FeaturedProductsSection() {
           <ApiErrorState mensaje={error} onReintentar={recargar} />
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {(destacados ?? []).map((producto, indice) => (
+            {destacados.map((producto) => (
               <CatalogProductCard
                 key={producto.id}
                 id={producto.id}
@@ -77,7 +66,7 @@ export default function FeaturedProductsSection() {
                 personalizar={producto.tipo === 'SUBLIMACION'}
                 stock={producto.stock}
                 badge={badgeDeProducto(
-                  indice,
+                  producto.id === productoDePortadaId,
                   producto.tipo === 'SUBLIMACION',
                   producto.stock !== null && producto.stock <= 0,
                 )}

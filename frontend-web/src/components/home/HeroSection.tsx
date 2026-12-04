@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import heroPlaceholder from '../../assets/hero-placeholder.svg'
+import type { Product } from '../../types/product'
+import { formatPrice } from '../../utils/formatPrice'
 
-export default function HeroSection() {
+export default function HeroSection({ producto }: { producto?: Product }) {
   return (
     <section className="bg-cream px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
       <div className="mx-auto grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
@@ -35,19 +36,21 @@ export default function HeroSection() {
           </p>
         </div>
 
-        <div className="relative">
-          <img
-            src={heroPlaceholder}
-            alt="Torta Jardín de Rosas, producto destacado"
-            className="aspect-[5/4] w-full rounded-3xl object-cover shadow-sm"
-          />
-          <div className="absolute bottom-5 left-5 rounded-2xl bg-white/95 px-5 py-4 shadow-sm backdrop-blur-sm">
-            <p className="font-display text-base font-semibold text-brown">
-              Torta Jardín de Rosas
-            </p>
-            <p className="mt-1 text-xs text-brown-soft">Desde $48.00</p>
-          </div>
-        </div>
+        {producto?.imagen && (
+          <Link to={`/productos/${producto.id}`} className="relative block">
+            <img
+              src={producto.imagen}
+              alt=""
+              className="aspect-[5/4] w-full rounded-3xl object-cover shadow-sm"
+            />
+            <div className="absolute bottom-5 left-5 rounded-2xl bg-white/95 px-5 py-4 shadow-sm backdrop-blur-sm">
+              <p className="font-display text-base font-semibold text-brown">
+                {producto.nombre}
+              </p>
+              <p className="mt-1 text-xs text-brown-soft">Desde {formatPrice(producto.precio)}</p>
+            </div>
+          </Link>
+        )}
       </div>
     </section>
   )

@@ -7,6 +7,8 @@ import {
   CATEGORIA_SUBLIMACION,
 } from '../../services/productsRepository'
 import type { CategoryNode } from '../../types/category'
+import type { Product } from '../../types/product'
+import { incluirCategoriasActivas } from '../../utils/categoryTree'
 import { ApiErrorState, LoadingState } from '../common/RequestState'
 import CategoryCard from './CategoryCard'
 
@@ -24,7 +26,7 @@ function rutaDeCategoria(categoria: CategoryNode): string {
   return RUTAS_CATEGORIAS[categoria.nombre] ?? '/catalogo'
 }
 
-export default function CategoriesSection() {
+export default function CategoriesSection({ productos }: { productos: Product[] }) {
   const {
     data: categorias,
     loading,
@@ -45,15 +47,21 @@ export default function CategoriesSection() {
           <ApiErrorState mensaje={error} onReintentar={recargar} />
         ) : categorias && categorias.length > 0 ? (
           <div className="grid gap-6 md:grid-cols-3">
-            {categorias.map((categoria) => (
-              <CategoryCard
-                key={categoria.id}
-                title={categoria.nombre}
-                description={categoria.descripcion ?? ''}
-                image={categoria.imagen?.url ?? placeholderGenerico}
-                href={rutaDeCategoria(categoria)}
-              />
-            ))}
+            {categorias.map((categoria) => {
+              const ids = new Set<number>()
+              incluirCategoriasActivas(categoria, ids)
+              const producto = productos.find((item) => ids.has(item.categoria.id))
+
+              return (
+                <CategoryCard
+                  key={categoria.id}
+                  title={categoria.nombre}
+                  description={categoria.descripcion ?? ''}
+                  image={producto?.imagen ?? categoria.imagen?.url ?? placeholderGenerico}
+                  href={rutaDeCategoria(categoria)}
+                />
+              )
+            })}
           </div>
         ) : (
           <p
