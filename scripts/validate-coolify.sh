@@ -241,14 +241,38 @@ if services["frontend"].get("network_mode"):
     raise SystemExit("validation overlay did not detach frontend from the Tailscale namespace")
 if "app" not in services["frontend"].get("networks", {}):
     raise SystemExit("validation frontend is not connected to the app network")
-if not services["tailscale"]["image"].startswith("alpine:"):
+stub = services["tailscale"]
+if not stub["image"].startswith("alpine:"):
     raise SystemExit("validation Tailscale replacement is not active")
+if stub.get("network_mode") != "none" or stub.get("networks"):
+    raise SystemExit("validation Alpine stub must have no network attachment")
+if stub.get("environment"):
+    raise SystemExit("validation Alpine stub inherited environment variables/secrets")
+if stub.get("volumes"):
+    raise SystemExit("validation Alpine stub inherited Tailscale mounts")
+if stub.get("entrypoint") != ["/bin/sh", "-c"]:
+    raise SystemExit("validation Alpine stub has an unexpected entrypoint")
+if stub.get("command") != ["while true; do sleep 3600; done"]:
+    raise SystemExit("validation Alpine stub has an unexpected command")
+if stub.get("healthcheck", {}).get("test") != ["CMD-SHELL", "true"]:
+    raise SystemExit("validation Alpine stub has an unexpected healthcheck")
+if stub.get("restart") != "no":
+    raise SystemExit("validation Alpine stub has an unexpected restart policy")
+for key in ("secrets", "configs", "devices", "cap_add", "privileged"):
+    if stub.get(key):
+        raise SystemExit("validation Alpine stub inherited Tailscale-specific option: " + key)
 if any(service.get("ports") for service in services.values()):
     raise SystemExit("validation Compose publishes a host port")
 if any(volume.get("external") for volume in cfg.get("volumes", {}).values()):
     raise SystemExit("validation Compose references an external volume")
 if any(network.get("external") for network in cfg.get("networks", {}).values()):
     raise SystemExit("validation Compose references an external network")
+if not cfg.get("networks", {}).get("data", {}).get("internal"):
+    raise SystemExit("database network is not internal")
+if set(services["database"].get("networks", {})) != {"data"}:
+    raise SystemExit("database is attached to an unexpected network")
+if not {"app", "data"}.issubset(set(services["backend"].get("networks", {}))):
+    raise SystemExit("backend is missing its private application/database networks")
 '
 }
 

@@ -1,6 +1,27 @@
 # Validación de la infraestructura Coolify
 
-Estado de esta revisión: el script fue creado y ejecutado en el entorno local; las pruebas funcionales Docker quedaron SKIP porque el binario disponible opera como wrapper de Podman/libpod no accesible. No se confundió eso con el servidor Debian, no se cambió el contexto local y no se tocó el homelab.
+Estado de esta revisión: el reporte inicial de la prueba real en Debian para `51de75cd41cbc16b7f5084e25f53483d81bd9777` confirmó un error de merge Compose antes de iniciar servicios. Se corrigió exclusivamente el overlay de validación y se reforzó la inspección del modelo combinado. El overlay corregido aún requiere volver a validarse en Debian; no se declaran exitosas las pruebas funcionales pendientes.
+
+## Resultado real recibido desde Debian
+
+| Prueba | Estado reportado | Evidencia |
+| --- | --- | --- |
+| `docker_context` | PASS | Docker context accesible en Debian. |
+| `docker_engine` | PASS | Docker Engine 29.10.1 y Compose 5.8.1 disponibles. |
+| `required_files` | PASS | Archivos requeridos presentes. |
+| `secret_scan` | PASS | Escaneo del script completado. |
+| `test_environment` | PASS | Variables de prueba generadas temporalmente. |
+| `project_isolation` | PASS | Nombre del proyecto de validación estaba libre. |
+| `compose_syntax` | FAIL | `service frontend declares mutually exclusive network_mode and networks: invalid compose project`. |
+| Pruebas posteriores | SKIP | No se iniciaron recursos de prueba. |
+
+**Causa:** el Compose de producción define `frontend.network_mode: service:tailscale`; el overlay anterior asignaba `network_mode: null`, que no elimina de forma explícita la propiedad heredada en el merge. A la vez agregaba `networks: [app]`, por lo que el modelo resultante contenía ambas propiedades incompatibles.
+
+**Corrección aplicada:** el overlay usa `network_mode: !reset null` para retirar la propiedad heredada, y conecta frontend a `app`. El servicio `tailscale` de prueba queda convertido en un stub Alpine sin red (`network_mode: none`), environment, volúmenes ni opciones sensibles heredadas. Su entrypoint, comando, healthcheck y política de reinicio se reemplazan de forma explícita. Docker documenta `!reset null` y `!reset []` para retirar atributos al combinar Compose files ([Merge Compose files](https://docs.docker.com/reference/compose-file/merge/)); también documenta que `network_mode` y `networks` no pueden coexistir en el mismo servicio ([container specification](https://docs.docker.com/reference/compose-file/container-spec/)).
+
+La nueva comprobación `compose_contexts` valida el modelo normalizado: elimina `network_mode` del frontend, mantiene su conexión a `app`, confirma que DB solo está en `data` interna y verifica que Alpine no conserva secretos, montajes, capacidades, healthchecks ni comandos de Tailscale. Esta comprobación depende de `docker compose config --format json` y está **PENDING** hasta ejecutarla en Debian.
+
+No se cambiaron `docker-compose.coolify.yml` ni los despliegues de producción. Tras esta corrección: `compose_syntax`, `compose_contexts`, builds, PostgreSQL, migraciones, endpoints, persistencia y cleanup quedan **PENDING** de una repetición real. El informe no asume que el fallo quedó funcionalmente resuelto hasta observar PASS en Debian.
 
 ## Resultados obtenidos en esta sesión
 
