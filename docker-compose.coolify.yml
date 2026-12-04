@@ -1,0 +1,165 @@
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-nexocommerce}
+      POSTGRES_USER: ${DB_ADMIN_USERNAME:-nexo_admin}
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD}
+    volumes:
+      - nexocommerce-postgres:/var/lib/postgresql/data
+      - ./database/docker-init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      APP_NAME: ${APP_NAME:-NexoCommerce}
+      APP_ENV: production
+      APP_KEY: ${APP_KEY:?Set APP_KEY}
+      APP_DEBUG: "false"
+      APP_URL: ${APP_URL:?Set APP_URL}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-${APP_URL:?Set APP_URL}}
+      LOG_CHANNEL: ${LOG_CHANNEL:-stderr}
+      LOG_LEVEL: ${LOG_LEVEL:-warning}
+      DB_CONNECTION: pgsql
+      DB_HOST: database
+      DB_PORT: "5432"
+      DB_DATABASE: ${DB_DATABASE:-nexocommerce}
+      DB_USERNAME: nexo_backend
+      DB_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD}
+      DB_SSLMODE: disable
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      SESSION_SECURE_COOKIE: "true"
+      SESSION_SAME_SITE: lax
+      QUEUE_CONNECTION: sync
+      FILESYSTEM_DISK: local
+      MULTIMEDIA_DISK: ${MULTIMEDIA_DISK:-local}
+      MULTIMEDIA_PUBLIC_BASE_URL: ${MULTIMEDIA_PUBLIC_BASE_URL:?Set MULTIMEDIA_PUBLIC_BASE_URL}
+      MULTIMEDIA_SFTP_HOST: ${MULTIMEDIA_SFTP_HOST:-}
+      MULTIMEDIA_SFTP_PORT: ${MULTIMEDIA_SFTP_PORT:-22}
+      MULTIMEDIA_SFTP_USER: ${MULTIMEDIA_SFTP_USER:-}
+      MULTIMEDIA_SFTP_KEY: ${MULTIMEDIA_SFTP_KEY:-}
+      MULTIMEDIA_SFTP_HOST_FINGERPRINT: ${MULTIMEDIA_SFTP_HOST_FINGERPRINT:-}
+      MULTIMEDIA_SFTP_ROOT: ${MULTIMEDIA_SFTP_ROOT:-/srv/nexocommerce}
+      MULTIMEDIA_SFTP_TIMEOUT: ${MULTIMEDIA_SFTP_TIMEOUT:-10}
+      MAIL_MAILER: ${MAIL_MAILER:-log}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SCHEME: ${MAIL_SCHEME:-smtp}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@example.invalid}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-NexoCommerce}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
+      PORT: "8000"
+    volumes:
+      - nexocommerce-multimedia:/app/storage/app/multimedia
+    networks:
+      - app
+      - data
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "php -r '$$headers=@get_headers(\"http://127.0.0.1:8000/up\"); exit($$headers && str_contains($$headers[0], \"200\") ? 0 : 1);'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    profiles: ["maintenance"]
+    entrypoint: ["php", "artisan"]
+    command: ["migrate", "--force"]
+    environment:
+      APP_ENV: production
+      APP_KEY: ${APP_KEY:?Set APP_KEY}
+      APP_DEBUG: "false"
+      DB_CONNECTION: pgsql
+      DB_HOST: database
+      DB_PORT: "5432"
+      DB_DATABASE: ${DB_DATABASE:-nexocommerce}
+      DB_USERNAME: ${DB_ADMIN_USERNAME:-nexo_admin}
+      DB_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD}
+      DB_SSLMODE: disable
+    networks:
+      - data
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: "no"
+
+  tailscale:
+    image: ${TAILSCALE_IMAGE:-tailscale/tailscale:stable}
+    hostname: ${TAILSCALE_HOSTNAME:-nexocommerce}
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:?Set TS_AUTHKEY in Coolify}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_AUTH_ONCE: "true"
+      TS_HOSTNAME: ${TAILSCALE_HOSTNAME:-nexocommerce}
+      TS_USERSPACE: "true"
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_ENABLE_HEALTH_CHECK: "true"
+      TS_LOCAL_ADDR_PORT: 127.0.0.1:9002
+    volumes:
+      - nexocommerce-tailscale-state:/var/lib/tailscale
+      - ./tailscale/serve:/config:ro
+    networks:
+      - app
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9002/readyz"]
+      interval: 20s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend-web
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api/v1}
+    network_mode: service:tailscale
+    depends_on:
+      tailscale:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+networks:
+  app:
+    driver: bridge
+  data:
+    driver: bridge
+    internal: true
+
+volumes:
+  nexocommerce-postgres:
+  nexocommerce-multimedia:
+  nexocommerce-tailscale-state:

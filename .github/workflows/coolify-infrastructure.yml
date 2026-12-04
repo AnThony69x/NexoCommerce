@@ -1,0 +1,50 @@
+name: Coolify infrastructure validation
+
+on:
+  push:
+    branches: [feature/coolify-infrastructure]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coolify-infrastructure-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24.21.0"
+          cache: npm
+          cache-dependency-path: frontend-web/package-lock.json
+      - name: Install locked frontend dependencies
+        working-directory: frontend-web
+        run: npm ci
+      - name: Lint frontend
+        working-directory: frontend-web
+        run: npm run lint
+      - name: Run frontend tests
+        working-directory: frontend-web
+        run: npm test
+      - name: Build frontend
+        working-directory: frontend-web
+        env:
+          VITE_API_URL: /api/v1
+        run: npm run build
+
+  isolated-compose-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate builds, Compose and isolated PostgreSQL/API flow
+        run: bash scripts/validate-coolify.sh

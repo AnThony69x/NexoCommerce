@@ -1,0 +1,22 @@
+services:
+  tailscale:
+    image: alpine:3.22
+    hostname: nexocommerce-validation-network
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["while true; do sleep 3600; done"]
+    environment: !reset null
+    volumes: !reset []
+    networks: !reset []
+    network_mode: none
+    healthcheck:
+      test: ["CMD-SHELL", "true"]
+      interval: 2s
+      timeout: 1s
+      retries: 3
+      start_period: 1s
+    restart: "no"
+
+  frontend:
+    network_mode: !reset null
+    networks:
+      - app

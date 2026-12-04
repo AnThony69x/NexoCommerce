@@ -4,7 +4,6 @@ name: Backend CI
 on:
   push:
     branches:
-      - main
       - 'integration/**'
       - 'feature/ci-cd-backend'
   pull_request:
@@ -13,6 +12,7 @@ on:
       - 'integration/**'
 
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read

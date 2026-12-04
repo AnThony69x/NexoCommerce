@@ -1,0 +1,150 @@
+name: Docker Release
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/ci-cd-ec2'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-ci:
+    uses: ./.github/workflows/backend-ci.yml
+
+  frontend-ci:
+    uses: ./.github/workflows/frontend-ci.yml
+
+  infrastructure-ci:
+    uses: ./.github/workflows/coolify-infrastructure.yml
+
+  publish:
+    name: Publish Docker images
+    needs:
+      - backend-ci
+      - frontend-ci
+      - infrastructure-ci
+
+    if: ${{ success() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    permissions:
+      contents: write
+      packages: write
+
+    env:
+      BACKEND_IMAGE: ghcr.io/anthony69x/nexocommerce-backend
+      FRONTEND_IMAGE: ghcr.io/anthony69x/nexocommerce-frontend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build backend image
+        run: |
+          docker build \
+            --platform linux/amd64 \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            -t "${BACKEND_IMAGE}:${GITHUB_SHA}" \
+            ./backend
+
+      - name: Verify backend runtime
+        run: |
+          docker run --rm \
+            --entrypoint php \
+            "${BACKEND_IMAGE}:${GITHUB_SHA}" \
+            -v
+
+      - name: Build frontend image
+        run: |
+          docker build \
+            --platform linux/amd64 \
+            --build-arg VITE_API_URL=/api/v1 \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            -t "${FRONTEND_IMAGE}:${GITHUB_SHA}" \
+            ./frontend-web
+
+      - name: Login to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" |
+            docker login ghcr.io \
+              -u "$GITHUB_ACTOR" \
+              --password-stdin
+
+      - name: Publish images
+        run: |
+          docker push "${BACKEND_IMAGE}:${GITHUB_SHA}"
+          docker push "${FRONTEND_IMAGE}:${GITHUB_SHA}"
+
+      - name: Record release digests
+        run: |
+          BACKEND_REF="$(docker image inspect \
+            --format '{{index .RepoDigests 0}}' \
+            "${BACKEND_IMAGE}:${GITHUB_SHA}")"
+
+          FRONTEND_REF="$(docker image inspect \
+            --format '{{index .RepoDigests 0}}' \
+            "${FRONTEND_IMAGE}:${GITHUB_SHA}")"
+
+          jq -n \
+            --arg sha "$GITHUB_SHA" \
+            --arg backend "$BACKEND_REF" \
+            --arg frontend "$FRONTEND_REF" \
+            '{sha:$sha,backend:$backend,frontend:$frontend}' \
+            > release.json
+
+          cat release.json
+
+      - name: Upload release manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ github.sha }}
+          path: release.json
+          retention-days: 30
+
+      - name: Publish permanent release manifest
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          TAG="deploy-${GITHUB_SHA}"
+
+          if gh release view "$TAG" \
+              --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+
+            gh release download "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --pattern release.json \
+              --output existing-release.json
+
+            diff -u \
+              <(jq -S . existing-release.json) \
+              <(jq -S . release.json)
+
+            echo "Release already published with identical digests"
+          else
+            gh release create "$TAG" release.json \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Deployment ${GITHUB_SHA:0:12}" \
+              --notes "Validated Docker release for ${GITHUB_SHA}" \
+              --latest=false
+          fi
+
+      - name: Logout from GHCR
+        if: ${{ always() }}
+        run: docker logout ghcr.io
