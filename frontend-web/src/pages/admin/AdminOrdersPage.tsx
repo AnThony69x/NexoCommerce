@@ -1,3 +1,5 @@
+import AdminResourceState from '../../components/admin/AdminResourceState'
+import { useAdminQueryFilter } from '../../hooks/useAdminQueryFilter'
 import { formatPrice } from '../../utils/formatPrice'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -5,14 +7,16 @@ import AdminEmptyState from '../../components/admin/AdminEmptyState'
 import AdminSectionHeader from '../../components/admin/AdminSectionHeader'
 import AdminStatusBadge from '../../components/admin/AdminStatusBadge'
 import AdminTable from '../../components/admin/AdminTable'
-import { useAdminMock } from '../../contexts/AdminMockContext'
+import { useAdminResource } from '../../contexts/AdminContext'
 
 const claseInput =
   'rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-800 outline-none focus:border-stone-500'
 
 export default function AdminOrdersPage() {
-  const { pedidos } = useAdminMock()
-  const [filtroEstado, setFiltroEstado] = useState('todos')
+  const recurso = useAdminResource('pedidos')
+  const pedidos = recurso.data ?? []
+
+  const [filtroEstado, setFiltroEstado] = useAdminQueryFilter('estado', ['PENDIENTE', 'EN_PREPARACION', 'LISTO', 'ENTREGADO', 'CANCELADO'], 'todos')
   const [busqueda, setBusqueda] = useState('')
 
   const filtrados = useMemo(() => {
@@ -29,10 +33,11 @@ export default function AdminOrdersPage() {
   }, [pedidos, filtroEstado, busqueda])
 
   return (
+    <AdminResourceState recurso={recurso} nombre="Pedidos">
     <div className="space-y-6">
       <AdminSectionHeader
         titulo="Pedidos"
-        descripcion="Listado mock con estados PENDIENTE → EN_PREPARACION → LISTO → ENTREGADO."
+        descripcion="Pedidos registrados y su estado de preparación."
       />
 
       <div className="flex flex-wrap gap-2">
@@ -55,13 +60,14 @@ export default function AdminOrdersPage() {
           <option value="EN_PREPARACION">EN_PREPARACION</option>
           <option value="LISTO">LISTO</option>
           <option value="ENTREGADO">ENTREGADO</option>
+          <option value="CANCELADO">CANCELADO</option>
         </select>
       </div>
 
       {filtrados.length === 0 ? (
         <AdminEmptyState
           titulo="Sin pedidos"
-          descripcion="No hay pedidos mock con los filtros actuales."
+          descripcion="No hay pedidos que coincidan con los filtros actuales."
         />
       ) : (
         <AdminTable
@@ -100,5 +106,6 @@ export default function AdminOrdersPage() {
         </AdminTable>
       )}
     </div>
+    </AdminResourceState>
   )
 }

@@ -15,8 +15,13 @@ export default function HomePage() {
     const producto = productos.find((item) => item.id === id && item.activo)
     return producto ? [producto] : []
   })
-  const productosConFoto = [...destacados, ...productos.filter((producto) => !idsDestacados.includes(producto.id))]
-    .filter((producto) => producto.activo && producto.imagen && (producto.stock === null || producto.stock > 0))
+  const disponibles = productos.filter((producto) =>
+    producto.activo && !idsDestacados.includes(producto.id) && (producto.stock === null || producto.stock > 0),
+  )
+  const productosPriorizados = [...destacados, ...disponibles]
+  const productosConFoto = productosPriorizados.filter(
+    (producto) => producto.imagen && (producto.stock === null || producto.stock > 0),
+  )
   const portada = productosConFoto[0]
 
   return (
@@ -26,7 +31,7 @@ export default function HomePage() {
       <CategoriesSection productos={productosConFoto} />
 
       <FeaturedProductsSection
-        destacados={destacados}
+        destacados={productosPriorizados.slice(0, idsDestacados.length)}
         productoDePortadaId={portada?.id}
         loading={loading}
         error={error}

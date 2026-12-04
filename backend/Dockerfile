@@ -16,7 +16,7 @@ COPY . .
 RUN composer dump-autoload --optimize --classmap-authoritative --no-dev --no-interaction
 
 
-FROM php:8.4-cli-bookworm AS runtime
+FROM php:8.5-cli-bookworm AS runtime
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -24,7 +24,7 @@ RUN apt-get update \
         libicu-dev \
         libzip-dev \
         unzip \
-    && docker-php-ext-install -j$(nproc) pdo_pgsql pgsql intl zip bcmath opcache \
+    && docker-php-ext-install -j$(nproc) pdo_pgsql pgsql intl zip bcmath \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

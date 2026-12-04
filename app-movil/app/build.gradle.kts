@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.net.URI
 
 plugins {
     id("com.android.application")
@@ -11,6 +12,14 @@ val local = Properties().apply {
 val apiUrl = providers.gradleProperty("API_URL").orNull
     ?: local.getProperty("API_URL", "http://10.0.2.2:8001/api/v1/")
 require(apiUrl.startsWith("http://") || apiUrl.startsWith("https://")) { "API_URL debe ser HTTP o HTTPS" }
+val webUrl = (providers.gradleProperty("WEB_URL").orNull ?: local.getProperty("WEB_URL"))
+    ?.trim()?.takeIf { it.isNotEmpty() }
+if (webUrl != null) {
+    val uri = URI(webUrl)
+    require(uri.scheme in listOf("http", "https") && uri.host != null && uri.userInfo == null) {
+        "WEB_URL debe ser una URL HTTP o HTTPS del frontend"
+    }
+}
 
 android {
     namespace = "com.nexocommerce.movil"
@@ -22,6 +31,12 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         buildConfigField("String", "API_URL", "\"${apiUrl.trimEnd('/').replace("\\", "\\\\").replace("\"", "\\\"")}/\"")
+        buildConfigField("String", "WEB_URL", "\"${webUrl?.takeIf { it.startsWith("https://") }.orEmpty()}\"")
+    }
+    buildTypes {
+        debug {
+            buildConfigField("String", "WEB_URL", "\"${webUrl ?: "http://10.0.2.2:5173/"}\"")
+        }
     }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions {

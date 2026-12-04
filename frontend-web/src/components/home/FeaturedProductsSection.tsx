@@ -1,18 +1,16 @@
 import { Link } from 'react-router-dom'
-import ProductCard from './ProductCard'
+import CatalogProductCard from '../catalog/CatalogProductCard'
 import { ApiErrorState, LoadingState } from '../common/RequestState'
-import { CATEGORIA_SUBLIMACION } from '../../services/productsRepository'
 import type { Product } from '../../types/product'
-import { imagenProducto } from '../../utils/imagenProducto'
 
 function badgeDeProducto(
   esProductoDePortada: boolean,
-  categoria: string,
+  sublimacion: boolean,
   agotado: boolean,
 ): string | undefined {
   if (agotado) return undefined
   if (esProductoDePortada) return 'Más pedido'
-  if (categoria === CATEGORIA_SUBLIMACION) return 'Personalizado'
+  if (sublimacion) return 'Personalizado'
   return undefined
 }
 
@@ -58,17 +56,18 @@ export default function FeaturedProductsSection({
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {destacados.map((producto) => (
-              <ProductCard
+              <CatalogProductCard
                 key={producto.id}
                 id={producto.id}
                 nombre={producto.nombre}
                 precio={producto.precio}
-                imagen={imagenProducto(producto.imagen)}
-                categoria={producto.categoria.nombre}
+                imagen={producto.imagen}
+                categoría={producto.categoria.nombre}
+                personalizar={producto.tipo === 'SUBLIMACION'}
                 stock={producto.stock}
                 badge={badgeDeProducto(
                   producto.id === productoDePortadaId,
-                  producto.categoria.nombre,
+                  producto.tipo === 'SUBLIMACION',
                   producto.stock !== null && producto.stock <= 0,
                 )}
               />

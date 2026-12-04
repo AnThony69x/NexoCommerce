@@ -8,6 +8,7 @@ import {
 } from '../../services/productsRepository'
 import type { CategoryNode } from '../../types/category'
 import type { Product } from '../../types/product'
+import { incluirCategoriasActivas } from '../../utils/categoryTree'
 import { ApiErrorState, LoadingState } from '../common/RequestState'
 import CategoryCard from './CategoryCard'
 
@@ -23,10 +24,6 @@ const RUTAS_CATEGORIAS: Record<string, string> = {
 
 function rutaDeCategoria(categoria: CategoryNode): string {
   return RUTAS_CATEGORIAS[categoria.nombre] ?? '/catalogo'
-}
-
-function incluyeCategoria(categoria: CategoryNode, id: number): boolean {
-  return categoria.id === id || categoria.subcategorias.some((hija) => incluyeCategoria(hija, id))
 }
 
 export default function CategoriesSection({ productos }: { productos: Product[] }) {
@@ -50,17 +47,21 @@ export default function CategoriesSection({ productos }: { productos: Product[] 
           <ApiErrorState mensaje={error} onReintentar={recargar} />
         ) : categorias && categorias.length > 0 ? (
           <div className="grid gap-6 md:grid-cols-3">
-            {categorias.map((categoria) => (
-              <CategoryCard
-                key={categoria.id}
-                title={categoria.nombre}
-                description={categoria.descripcion ?? ''}
-                image={productos.find((producto) => incluyeCategoria(categoria, producto.categoria.id))?.imagen
-                  ?? categoria.imagen?.url
-                  ?? placeholderGenerico}
-                href={rutaDeCategoria(categoria)}
-              />
-            ))}
+            {categorias.map((categoria) => {
+              const ids = new Set<number>()
+              incluirCategoriasActivas(categoria, ids)
+              const producto = productos.find((item) => ids.has(item.categoria.id))
+
+              return (
+                <CategoryCard
+                  key={categoria.id}
+                  title={categoria.nombre}
+                  description={categoria.descripcion ?? ''}
+                  image={producto?.imagen ?? categoria.imagen?.url ?? placeholderGenerico}
+                  href={rutaDeCategoria(categoria)}
+                />
+              )
+            })}
           </div>
         ) : (
           <p
