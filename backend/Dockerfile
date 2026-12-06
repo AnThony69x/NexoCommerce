@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
 
+# Imagen base para instalar dependencias PHP de producción.
 FROM composer:2 AS vendor
 
 WORKDIR /app
@@ -16,6 +17,7 @@ COPY . .
 RUN composer dump-autoload --optimize --classmap-authoritative --no-dev --no-interaction
 
 
+# Imagen base de ejecución y dependencias del sistema.
 FROM php:8.5-cli-bookworm AS runtime
 
 RUN apt-get update \
@@ -41,4 +43,5 @@ EXPOSE 8000
 
 USER www-data
 
+# Arranque: entrypoint.sh ejecuta php artisan serve en PORT.
 ENTRYPOINT ["entrypoint.sh"]
