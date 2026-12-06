@@ -133,3 +133,16 @@ Desarrollar una solución de comercio electrónico **reutilizable, modular y dis
 **Universidad Laica Eloy Alfaro de Manabí (ULEAM)**
 **IS-803 — Integración e Implementación de Software**
 **Periodo 2026-2**
+
+## Desarrollo local (BD aislada)
+
+Postgres 17 en Docker con credenciales propias; no toca la BD compartida ni los compose de despliegue.
+
+```bash
+cp .env.local.example .env.local            # poner passwords propios (openssl rand -hex 16)
+docker compose -f docker-compose.local.yml --env-file .env.local up -d --wait
+# En backend/.env: DB_HOST=127.0.0.1 DB_PORT=5433 DB_DATABASE=nexocommerce_local DB_USERNAME=nexo_backend DB_PASSWORD=<DB_APP_PASSWORD> DB_SSLMODE=disable
+cd backend && DB_USERNAME=nexo_admin DB_PASSWORD=<DB_ADMIN_PASSWORD> php artisan migrate --force   # solo la cuenta dueña crea objetos
+docker exec nexocommerce-local-database-1 sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB -c "GRANT nexo_app TO nexo_backend"'
+php artisan serve --port=8001               # frontend-web: npm run dev (proxy a :8001 via API_PROXY_TARGET)
+```
