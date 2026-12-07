@@ -1,9 +1,9 @@
 # Acuerdo: sistema de validaciones y manejo de errores del frontend
 
-**Estado: BORRADOR para acordar entre las dos personas del frontend (zona A, tienda, y zona B, panel admin y cuenta).**
-Nadie aplica nada de esto hasta que los dos marquen el acuerdo (sección 9).
+**Estado: ACORDADO en lo esencial por las dos zonas (versión 2). Pendiente: que la zona B marque su casilla (sección 10).**
+La versión 2 incorpora las observaciones de la auditoría de la zona B.
 
-**Por qué:** la tienda y el panel deben validar igual y mostrar los errores igual. Si cada zona resuelve esto por separado, el mismo dato (por ejemplo, un teléfono) se aceptaría en una pantalla y se rechazaría en otra, con mensajes distintos. Conviene fijar las reglas una sola vez, antes de que los dos avancen.
+**Por qué:** la tienda (zona A) y el panel con la cuenta (zona B) deben validar igual y mostrar los errores igual. Si cada zona lo resuelve por separado, el mismo dato se aceptaría en una pantalla y se rechazaría en otra, con mensajes distintos.
 
 ## 1. Qué se pide
 
@@ -15,31 +15,31 @@ Nadie aplica nada de esto hasta que los dos marquen el acuerdo (sección 9).
 
 | Qué | Dónde | Quién la edita |
 |---|---|---|
-| Reglas de validación | `frontend-web/src/utils/validaciones/` (archivos nuevos) | Se crea en un PR único; después, cambios solo por PR con revisión del otro |
+| Reglas de validación | `frontend-web/src/utils/validaciones/` (archivos nuevos) | Se crea en un PR único de la zona A; después, cambios solo por PR con revisión del otro |
 | Componentes de formulario y de error | `frontend-web/src/components/formularios/` (archivos nuevos) | Igual que arriba |
 | Regla vieja `utils/validation.ts` | Se mantiene mientras alguien la use | Cada zona la reemplaza cuando migre; al final se elimina |
 
-Contrato de cada validador: recibe el valor y devuelve `true` si es válido o un **mensaje en español** si no (es el formato `validate` de React Hook Form). Los mensajes dicen qué pasó y cómo arreglarlo.
+Contrato de cada validador: recibe el valor y devuelve `true` si es válido o un **mensaje en español** si no (formato `validate` de React Hook Form). Los mensajes dicen qué pasó y cómo arreglarlo.
 
-## 3. Reglas por campo (propuesta)
+## 3. Reglas por campo
 
-Todas respetan lo que ya impone el backend (`FormRequest`) y la base de datos, para que lo que pasa en el navegador no rebote en el servidor.
+La columna **¿Quién la impone?** distingue lo que el servidor garantiza de lo que solo valida el frontend. Una regla "solo frontend" mejora la experiencia, pero **no protege** nada: el servidor puede aceptar otros valores.
 
-| Campo | Regla | Origen |
+| Campo | Regla | ¿Quién la impone? |
 |---|---|---|
-| Nombre de persona | 2 a 150 caracteres; solo letras (con tildes y ñ), espacios, punto, guion y apóstrofo; sin números; al menos 2 letras. Se normalizan los espacios | Backend: `max:150` |
+| Nombre de persona | 2 a 150 caracteres; solo letras (con tildes y ñ), espacios, punto, guion y apóstrofo; sin números; al menos 2 letras. Se normalizan los espacios | Backend solo el máximo de 150; el formato es **solo frontend** |
 | Correo | Obligatorio, sin espacios, formato válido, máximo 150, se guarda en minúsculas | Backend: `email`, `max:150`, minúsculas |
-| Teléfono | De 7 a 15 dígitos, `+` opcional solo al inicio. Se aceptan espacios, guiones y paréntesis al escribir y se **normalizan antes de enviar** | BD: `CHECK ^\+?[0-9]{7,15}$` |
-| Cédula (Ecuador) | 10 dígitos, provincia 01–24 o 30, tercer dígito menor a 6, dígito verificador (módulo 10) | Frontend; el backend no la guarda aún |
-| RUC (Ecuador) | 13 dígitos; persona natural, sociedad privada o pública según el tercer dígito | Frontend; ídem |
-| Contraseña | Mínimo 8 caracteres; máximo 72 (límite de bcrypt); confirmación igual | Backend: `min:8`, `confirmed` |
-| Dirección | 5 a 255 caracteres, con al menos una letra, sin caracteres de control | Backend: `max:255` |
-| Indicaciones / comentarios | Hasta 2000 caracteres, sin caracteres de control; contador visible | Backend |
-| Búsqueda | Se limpia y se corta a 100 caracteres | Frontend |
-| Referencia de pago | 4 a 255; letras, números y `. _ - / # :` | Backend: `max:255` |
-| Cantidad | Entero de 1 a 99 y, si hay stock, no más que el stock | Negocio |
+| Teléfono | **Primero se valida lo escrito** (solo números, espacios, `+`, paréntesis y guiones; `+` solo al inicio) y **después se normaliza** (sin espacios, guiones ni paréntesis). De 7 a 15 dígitos | BD: `CHECK ^\+?[0-9]{7,15}$` **solo en `auth.usuarios.telefono`**. En pedidos y tienda la BD solo limita a 20 caracteres; ahí el formato es **solo frontend** |
+| Cédula (Ecuador) | 10 dígitos, provincia 01–24 o 30, tercer dígito menor a 6, dígito verificador (módulo 10) | **Solo frontend**: no existe en el backend, la BD ni el contrato de la API |
+| RUC (Ecuador) | 13 dígitos; persona natural, sociedad privada o pública según el tercer dígito | **Solo frontend**: ídem |
+| Contraseña | Mínimo 8 caracteres; máximo **72 bytes** (límite de bcrypt; se mide con `TextEncoder`, no con `length`, porque tildes y emojis ocupan más de un byte); confirmación igual | Backend: `min:8` y `confirmed`. El máximo de 72 bytes es **solo frontend** |
+| Dirección | 5 a 255 caracteres, con al menos una letra, sin caracteres de control | Backend solo `max:255`; el resto es **solo frontend** |
+| Indicaciones / comentarios | Hasta 2000 caracteres, sin caracteres de control; contador visible | Backend (máximo); lo demás **solo frontend** |
+| Búsqueda | Se limpia y se corta a 100 caracteres | **Solo frontend** |
+| Referencia de pago | 4 a 255; letras, números y `. _ - / # :` | Backend solo `max:255`; el resto es **solo frontend** |
+| Cantidad | Entero de 1 a 99 y, si hay stock, no más que el stock | Backend valida stock; el tope de 99 es **solo frontend** |
 | Monto | Dos decimales (`24.00`), mayor a cero | Backend: `^(0\|[1-9]\d{0,7})\.\d{2}$` |
-| Fecha de entrega | Válida y con al menos 3 días de anticipación | Negocio (hoy solo se valida en el frontend) |
+| Fecha de entrega | Válida y con al menos 3 días de anticipación | Backend acepta desde hoy; los 3 días son **solo frontend** |
 | Archivos | JPG, PNG o WebP (PDF solo en comprobantes); máximo 5 MB; la extensión debe coincidir con el tipo | Backend: `mimes`, `max:5120` |
 
 ## 4. Cómo se muestran los errores (igual en todo el sitio)
@@ -48,18 +48,22 @@ Todas respetan lo que ya impone el backend (`FormRequest`) y la base de datos, p
 2. Accesibilidad: el campo lleva `aria-invalid` y `aria-describedby` apuntando al mensaje, y el mensaje usa `role="alert"`.
 3. **Cuándo validar:** al salir del campo (primera vez) y al enviar; después, mientras se corrige, en cada cambio.
 4. Al enviar con errores, el **foco va al primer campo con error**. En formularios largos hay además un resumen arriba con enlaces a cada campo.
-5. **Errores del servidor (422):** se pegan al campo que corresponda. Los que no tienen campo van al resumen.
+5. **Errores del servidor (422):** se pegan al campo que corresponda, **incluidos los campos anidados** (por ejemplo `items.0.cantidad`). Los que no tienen campo van al resumen.
 6. **Errores de negocio** (precio cambiado, sin stock, etc.): mensaje propio con la acción clara ("Revisa el total y confirma de nuevo").
-7. **Errores de red, sesión vencida o del servidor (500):** mensaje propio y botón de reintentar. En 401 se pide iniciar sesión sin perder lo escrito.
-8. **Nunca se pierde lo que el usuario escribió** por un error.
-9. Mensajes en tono amable, sin tecnicismos ni códigos.
+7. **Errores de red o del servidor (500):** mensaje propio y botón de reintentar.
+8. **401:** se distingue entre dos casos (sección 5).
+9. **Nunca se pierde lo que el usuario escribió** por un error.
+10. Mensajes en tono amable, sin tecnicismos ni códigos.
 
 ## 5. Manejo de errores de la API
 
-- El cliente HTTP ya convierte los fallos en `ApiError` (`types/api.ts`) con `status`, `message`, `errors` por campo y `codigoError`. **No se cambia.**
+- El cliente HTTP convierte los fallos en `ApiError` (`types/api.ts`) con `status`, `message`, `errors` por campo y `codigoError`. **No cambia.**
 - Un solo módulo, `utils/validaciones/errores.ts`, decide el mensaje final para el usuario:
   - `mensajeDeError(error)`: prioriza el código de negocio, luego el estado HTTP, luego el mensaje del backend.
-  - `aplicarErroresServidor(setError, error, mapa)`: pasa los errores 422 a los campos del formulario.
+  - `aplicarErroresServidor(setError, error, mapa)`: pasa los errores 422 a los campos del formulario. Soporta **rutas anidadas** (`items.0.cantidad`) y que varios nombres del backend apunten al mismo campo.
+- **401 de login frente a sesión expirada** (cambio en `services/api.ts`, archivo compartido):
+  - Hoy cualquier 401 borra el token y emite el evento global de sesión expirada, incluso cuando el login falla por credenciales incorrectas.
+  - Propuesta: en `/auth/login`, `/auth/registro` y `/auth/oauth` el 401 **no** cierra la sesión y se muestra como "correo o contraseña incorrectos". En el resto de rutas sigue siendo sesión expirada.
 - Ninguna pantalla muestra `error.message` crudo ni el texto en inglés de Laravel sin pasar por este módulo.
 
 ## 6. Componentes comunes (`components/formularios/`)
@@ -71,33 +75,52 @@ Todas respetan lo que ya impone el backend (`FormRequest`) y la base de datos, p
 
 Los dos usan los tokens de color y tipografía de `index.css`, así que se ven igual en la tienda y en el panel.
 
-## 7. Cómo se integra sin chocar
+## 7. Reparto de trabajo e integración
 
-1. **PR único del núcleo** (`utils/validaciones/` + `components/formularios/` + sus pruebas) desde `frontend-web/tienda` hacia `feat/desarrollo`. Son archivos nuevos: no chocan con nadie.
-2. La otra persona **revisa y aprueba** ese PR. Con el merge hecho, los dos traen los cambios (`git merge origin/feat/desarrollo`).
-3. **Cada zona adopta el núcleo en sus propios formularios**, a su ritmo: zona A en checkout, personalización y búsqueda; zona B en registro, login, perfil y formularios del panel.
+| Quién | Qué hace |
+|---|---|
+| **Zona A** | Prepara el **núcleo** (`utils/validaciones/` + `components/formularios/` + pruebas) y el cambio de `services/api.ts` (401), en **un PR único** hacia `feat/desarrollo` |
+| **Zona B** | Revisa y aprueba ese PR antes de integrarlo; después adopta el núcleo en sus formularios (registro, login, perfil y panel) |
+| **Zona B** | Corrige el cambio de contraseña del perfil (enviar `password_nueva_confirmation`, que el backend exige con `confirmed`) y agrega su prueba de regresión |
+| **Zona B** | Abre un **PR independiente** que agrega `feat/desarrollo` a `pull_request.branches` de `.github/workflows/frontend-ci.yml` (hoy el CI solo valida PR hacia `main` y `integration/**`) |
+
+Pasos:
+
+1. PR del núcleo desde `frontend-web/tienda` hacia `feat/desarrollo`. Son archivos nuevos, salvo `services/api.ts`.
+2. La zona B revisa, aprueba y se integra; después los dos traen los cambios (`git merge origin/feat/desarrollo`).
+3. Cada zona adopta el núcleo en sus propios formularios, a su ritmo.
 4. Cambios futuros al núcleo: por PR, avisando al otro. Nadie edita las reglas en silencio.
-5. Pruebas unitarias para cada validador y para los dos componentes, incluidas en el mismo PR.
+5. Pruebas unitarias de cada validador y de los dos componentes, en el mismo PR.
 
-## 8. Hallazgos verificados en el código (para decidir)
+## 8. Hallazgos verificados en el código
 
 1. `utils/validation.ts` acepta teléfonos con espacios y paréntesis, pero la BD exige `^\+?[0-9]{7,15}$` en `auth.usuarios.telefono`: registro y perfil pueden fallar en el servidor. (Zona B.)
-2. El backend solo limita el teléfono a `max:20` y el nombre a `max:150`, sin formato: la validación fuerte depende del frontend. Recomendable pedir al backend reglas de formato equivalentes.
+2. El backend solo limita el teléfono a `max:20` y el nombre a `max:150`, sin formato: la validación fuerte depende del frontend.
 3. La **cédula no existe** en el backend, la BD ni el contrato de la API. Si hace falta guardarla, es un cambio de backend y BD a pedir aparte.
-4. La regla de **3 días de anticipación** para la entrega solo existe en el frontend; el backend acepta desde hoy.
-5. Hoy la interfaz muestra un texto genérico en los errores 422, aunque el backend manda el detalle por campo.
-6. Hay un **borrador del núcleo** ya escrito en `frontend-web/src/utils/validaciones/` (sin pruebas todavía). Sirve de punto de partida para esta discusión.
+4. La regla de **3 días de anticipación** solo existe en el frontend; el backend acepta desde hoy.
+5. La interfaz muestra un texto genérico en los errores 422, aunque el backend manda el detalle por campo.
+6. **Cambio de contraseña del perfil:** el backend exige `password_nueva_confirmation` (`confirmed`) y `authService.cambiarPassword` no la envía. (Zona B; la corrige la zona B.)
+7. **CI:** los PR solo se validan hacia `main` y `integration/**`, no hacia `feat/desarrollo`. (PR independiente de la zona B.)
+8. **401 de login:** hoy se trata como sesión expirada (ver sección 5). Se corrige en el PR del núcleo.
+9. Hay un **borrador del núcleo** en `frontend-web/src/utils/validaciones/` (sin pruebas todavía) que se ajusta a esta versión del acuerdo.
 
-## 9. Puntos a acordar
+## 9. Cambios de la versión 2 respecto al borrador
 
-Marcar cuando ambos estén de acuerdo:
+- Contraseña: máximo 72 **bytes**, no caracteres.
+- Teléfono: se valida lo escrito antes de normalizar, y el `CHECK` de la BD se reconoce como propio de usuarios.
+- Nueva columna "¿Quién la impone?" en las reglas por campo.
+- Errores 422 con campos anidados.
+- Distinción entre el 401 de login y la sesión expirada.
+- Reparto de trabajo, incluido el PR independiente del CI y la corrección del cambio de contraseña.
 
-- [ ] Una sola ubicación del núcleo: `utils/validaciones/` y `components/formularios/`.
-- [ ] Las reglas por campo de la sección 3 (o sus cambios anotados aquí).
-- [ ] Las reglas de presentación de errores de la sección 4.
-- [ ] El flujo de integración de la sección 7 (PR único del núcleo, revisión cruzada).
-- [ ] Teléfono: se normaliza antes de enviar (quitar espacios, guiones y paréntesis).
-- [ ] Contraseña: máximo 72 caracteres.
-- [ ] Cédula: solo validador en el frontend por ahora; el campo en backend queda pendiente.
+## 10. Puntos acordados
 
-Acuerdo de la zona A: ☐  ·  Acuerdo de la zona B: ☐
+- [x] Una sola ubicación del núcleo: `utils/validaciones/` y `components/formularios/`.
+- [x] Reglas por campo de la sección 3 (con la columna de quién las impone).
+- [x] Reglas de presentación de errores de la sección 4.
+- [x] Flujo de integración y reparto de la sección 7.
+- [x] Teléfono: se valida lo escrito y después se normaliza.
+- [x] Contraseña: máximo 72 bytes.
+- [x] Cédula y RUC: solo validador en el frontend; el campo en el backend queda pendiente.
+
+Acuerdo de la zona A: ☑  ·  Acuerdo de la zona B: ☐ *(la zona B lo marca tras revisar esta versión 2)*
