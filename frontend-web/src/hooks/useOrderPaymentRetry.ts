@@ -1,18 +1,18 @@
 import { useRef, useState } from 'react'
-import { registrarPago } from '../services/paymentsService'
+import { consultarPagoPedido, mensajeEstadoPago, registrarPagoConConsulta, type PagoPedido } from '../services/paymentsService'
 import type { AdminOrder } from '../types/admin'
 import type { PaymentMethod } from '../types/checkout'
 import { ApiError } from '../types/api'
-import { aplicarErroresServidor, mensajeDeError, REFERENCIA_MAX, validarComprobante } from '../utils/validaciones'
+import { aplicarErroresServidor, mensajeDeError, validarReferenciaPago, validarComprobante } from '../utils/validaciones'
 
 type Campo = 'referencia' | 'comprobante'
-type PedidoPago = Pick<AdminOrder, 'estado' | 'pago_estado' | 'total'>
+type PedidoPago = Pick<AdminOrder, 'estado' | 'total'>
 
-export function admiteReintentoPago(pedido: PedidoPago | null) {
-  return pedido?.estado === 'PENDIENTE' && pedido.pago_estado === 'RECHAZADO'
+export function admiteReintentoPago(pedido: PedidoPago | null, pago: PagoPedido | null | undefined) {
+  return pedido?.estado === 'PENDIENTE' && (pago === null || pago?.estado === 'RECHAZADO')
 }
 
-export function useOrderPaymentRetry(id: string | undefined, pedido: PedidoPago | null, recargar: () => void) {
+export function useOrderPaymentRetry(id: string | undefined, pedido: PedidoPago | null, pago: PagoPedido | null | undefined, recargar: () => void) {
   const [metodo, setMetodo] = useState<PaymentMethod>('PASARELA')
   const [referencia, setReferencia] = useState('')
   const [comprobante, setComprobante] = useState<File | null>(null)
@@ -21,18 +21,15 @@ export function useOrderPaymentRetry(id: string | undefined, pedido: PedidoPago 
   const [error, setError] = useState<string>()
   const [mensaje, setMensaje] = useState<string>()
   const completado = useRef<PedidoPago | null>(null)
-  const [pedidoRegistrado, setPedidoRegistrado] = useState<PedidoPago | null>(null)
   const pendiente = useRef(false)
-  const habilitado = admiteReintentoPago(pedido)
+  const habilitado = admiteReintentoPago(pedido, pago)
 
   async function enviar() {
     if (!id || !pedido || !habilitado || pendiente.current || completado.current === pedido) return
     setError(undefined)
     setMensaje(undefined)
     const texto = referencia.trim()
-    const resultado = metodo === 'TRANSFERENCIA' ? validarComprobante(comprobante)
-      : !texto ? 'Ingresa la referencia de pago.'
-        : [...texto].length > REFERENCIA_MAX ? `La referencia no puede superar los ${REFERENCIA_MAX} caracteres.` : true
+    const resultado = metodo === 'TRANSFERENCIA' ? validarComprobante(comprobante) : validarReferenciaPago(texto)
     if (resultado !== true) {
       setCampos({ [metodo === 'TRANSFERENCIA' ? 'comprobante' : 'referencia']: resultado })
       return
@@ -41,10 +38,18 @@ export function useOrderPaymentRetry(id: string | undefined, pedido: PedidoPago 
     pendiente.current = true
     setEnviando(true)
     try {
-      await registrarPago({ pedidoId: id, monto: pedido.total, metodo, referencia: texto, comprobante })
+      const actual = await consultarPagoPedido(id)
+      if (!admiteReintentoPago(pedido, actual) || actual?.id !== pago?.id) {
+        if (actual) setMensaje(mensajeEstadoPago(actual))
+        recargar()
+        return
+      }
+
+      const registro = await registrarPagoConConsulta({ pedidoId: id, monto: pedido.total, metodo, referencia: texto, comprobante }, actual?.id)
       completado.current = pedido
-      setPedidoRegistrado(pedido)
-      setMensaje('Nuevo pago registrado y pendiente de revisión.')
+      setReferencia('')
+      setComprobante(null)
+      setMensaje([registro.aviso, mensajeEstadoPago(registro.pago)].filter(Boolean).join(' '))
       recargar()
     } catch (causa) {
       const asociados: Partial<Record<Campo, string>> = {}
@@ -73,7 +78,7 @@ export function useOrderPaymentRetry(id: string | undefined, pedido: PedidoPago 
   }
 
   return {
-    habilitado, registrado: pedido !== null && pedidoRegistrado === pedido, metodo, cambiarMetodo, referencia, setReferencia, comprobante, setComprobante,
+    habilitado, metodo, cambiarMetodo, referencia, setReferencia, comprobante, setComprobante,
     enviando, campos, error, mensaje, enviar,
   }
 }
