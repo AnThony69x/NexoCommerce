@@ -119,13 +119,18 @@ apiClient.interceptors.response.use(
         window.dispatchEvent(new Event(SESION_EXPIRADA_EVENTO))
       }
 
-      // 4xx: mensaje del backend si existe. 5xx: siempre un texto propio, nunca el del servidor
-      // (podría traer detalles internos). Los accesos fallidos usan el texto de su flujo.
+      // Política de mensajes seguros: muchas pantallas muestran `ApiError.message` tal cual, así que el
+      // texto que sale de aquí ya debe ser seguro. Solo se conserva el mensaje del backend cuando trae un
+      // `codigo_error` (error de negocio que el backend redacta a propósito); sin código, o en 5xx, se
+      // usa un texto propio. Los accesos fallidos usan el texto de su flujo.
+      const codigo = axiosError.response?.data?.codigo_error
+      const mensajeBackend = axiosError.response?.data?.message
       const message =
-        status >= 500
-          ? mensajePorEstado(500)
-          : (axiosError.response?.data?.message ??
-            (accesoFallido ? mensajeAccesoFallido(acceso) : mensajePorEstado(status)))
+        status < 500 && codigo && typeof mensajeBackend === 'string' && mensajeBackend
+          ? mensajeBackend
+          : accesoFallido
+            ? mensajeAccesoFallido(acceso)
+            : mensajePorEstado(status)
 
       // En 422 el backend además envía `errors` (validación campo a campo);
       // en 400 puede enviar `codigo_error` (regla de negocio, p. ej.

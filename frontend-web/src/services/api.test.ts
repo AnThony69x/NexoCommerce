@@ -87,10 +87,17 @@ describe('apiClient: errores 401', () => {
     expect((error as ApiError).message).toBe('Error interno del servidor. Intenta nuevamente más tarde.')
   })
 
-  it('en login se respeta el mensaje que mande el backend', async () => {
-    responderCon(401, { success: false, message: 'Credenciales invalidas.' })
+  it('con código de negocio se conserva el mensaje del backend', async () => {
+    responderCon(401, { success: false, message: 'Credenciales invalidas.', codigo_error: 'AUTH_CREDENCIALES_INVALIDAS' })
     const error = await apiClient.post('/auth/login', {}).catch((e: unknown) => e)
     expect((error as ApiError).message).toBe('Credenciales invalidas.')
+    expect((error as ApiError).codigoError).toBe('AUTH_CREDENCIALES_INVALIDAS')
+  })
+
+  it('sin código de negocio, un 4xx no copia el texto del backend', async () => {
+    responderCon(409, { success: false, message: 'SQLSTATE[23505] llave duplicada en users_email_key' })
+    const error = await apiClient.post('/usuarios', {}).catch((e: unknown) => e)
+    expect((error as ApiError).message).toBe('No se pudo completar la solicitud.')
   })
 
   it('los errores 422 conservan el detalle por campo', async () => {
