@@ -17,6 +17,17 @@ export function validarCantidad(valor: unknown, stock?: number | null): Resultad
   return true
 }
 
+/**
+ * Cantidad segura para un selector con botones − y +: entera, mínimo 1 y, si hay stock, nunca más que el stock
+ * (0 = agotado). A diferencia de `validarCantidad`, no explica el error: corrige el valor.
+ */
+export function limitarCantidad(cantidad: number, stock?: number | null): number {
+  const segura = Number.isFinite(cantidad) ? Math.floor(cantidad) : 1
+  if (stock !== undefined && stock !== null && stock <= 0) return 0
+  const conMinimo = Math.max(1, segura)
+  return stock === undefined || stock === null ? conMinimo : Math.min(conMinimo, stock)
+}
+
 /** Monto con dos decimales, como lo exige el backend: `^(0|[1-9]\d{0,7})\.\d{2}$`. */
 export function validarMonto(valor: string): Resultado {
   const texto = (valor ?? '').trim()

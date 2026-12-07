@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { formatPrice } from '../../utils/formatPrice'
-import { clampCantidad } from '../../utils/validation'
+import { limitarCantidad } from '../../utils/validaciones'
 import { CreditCardIcon } from '../icons/credit-card'
 import { HandHeartIcon } from '../icons/hand-heart'
 import { TruckIcon } from '../icons/truck'
@@ -58,7 +58,7 @@ export default function ProductInfo({
   async function agregar() {
     setAdding(true)
     try {
-      await onAddToCart(clampCantidad(quantity, stock ?? undefined) || 1)
+      await onAddToCart(limitarCantidad(quantity, stock) || 1)
     } finally {
       setAdding(false)
     }
@@ -104,7 +104,7 @@ export default function ProductInfo({
           <button
             type="button"
             aria-label="Disminuir cantidad"
-            onClick={() => setQuantity((q) => clampCantidad(q - 1, stock ?? undefined) || 1)}
+            onClick={() => setQuantity((q) => limitarCantidad(q - 1, stock) || 1)}
             disabled={agotado || quantity <= 1}
             className={BOTON_CANTIDAD}
           >
@@ -118,14 +118,14 @@ export default function ProductInfo({
             value={quantity}
             disabled={agotado}
             onChange={(event) => {
-              setQuantity(clampCantidad(Number(event.target.value), stock ?? undefined) || 1)
+              setQuantity(limitarCantidad(Number(event.target.value), stock) || 1)
             }}
             className="min-h-11 w-20 rounded-xl border border-stone-300 bg-white px-2 text-center text-lg font-semibold text-brown outline-none focus:border-rose-brand focus-visible:ring-2 focus-visible:ring-rose-brand/30 disabled:cursor-not-allowed disabled:opacity-60"
           />
           <button
             type="button"
             aria-label="Aumentar cantidad"
-            onClick={() => setQuantity((q) => clampCantidad(q + 1, stock ?? undefined) || 1)}
+            onClick={() => setQuantity((q) => limitarCantidad(q + 1, stock) || 1)}
             disabled={agotado || (stock !== null && quantity >= stock)}
             className={BOTON_CANTIDAD}
           >
