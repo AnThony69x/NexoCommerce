@@ -66,3 +66,7 @@ El núcleo de Anthony está en frontend-web/validaciones, HEAD 7b29c0d. El check
 ## Segunda revisión del PR #27
 
 La v2.1 permanece en el PR #27. Los comentarios de 2.000 se describen como regla frontend en la sección 9b, aunque la tabla aún atribuye el límite al servidor. Mantener correo opcional en tienda, máximo 150 en registro y tienda según contrato, y sin ese máximo en el FormRequest de login. Separar teléfonos por endpoint y validar caracteres antes de recortar. Usar reglas distintas para pago positivo y total esperado que admite cero.
+
+### Criterios tras revisar 0f091a1
+
+El acuerdo propuesto identifica los 2.000 caracteres como regla frontend y reconoce correo opcional según operación. Mantener el máximo de correo por contrato concreto. El teléfono ya valida antes de normalizar y las pruebas de contraseña conservan el máximo de 72 bytes y el login existente. Para 422, preservar las claves y usar mensajes de campo aptos para UI o un fallback seguro. Las reglas del núcleo siguen pendientes de adopción en Zona B.

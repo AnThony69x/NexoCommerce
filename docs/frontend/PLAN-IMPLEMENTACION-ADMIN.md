@@ -85,3 +85,7 @@ El núcleo de Anthony está en frontend-web/validaciones, HEAD 7b29c0d. El check
 ## Segunda revisión del PR #27
 
 Adopción pendiente de integrar el #27. Empezar por autenticación y perfil, luego catálogo y producción, configuración y multimedia, y finalmente pagos y acciones restantes. Parametrizar cantidades por operación y stock, montos por contrato, y archivos por destino. Probar alias simultáneos, índices con IDs estables, foco del primer control inválido tras submit, resumen de huérfanos, teclado y lector de pantalla. El #28 espera revisión cruzada de Anthony.
+
+### Orden de adopción tras integrar el núcleo
+
+Primero autenticación y perfil, luego catálogo y producción, después configuración y multimedia, y finalmente pedidos, pagos y demás acciones administrativas. Probar cantidades y stock por operación, monto positivo de pago frente a total esperado que admite cero, y formatos y tamaños de archivo por destino. Aplicar foco al primer control inválido tras un envío y usar el resumen para errores sin campo, con IDs estables en listas dinámicas. La adopción espera la integración del núcleo y la sincronización con feat/desarrollo. La revisión de 0f091a1 mantiene abierto el P1 de mensajes y el CI compartido espera aprobación formal del #28.

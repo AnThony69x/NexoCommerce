@@ -134,3 +134,7 @@ El núcleo de Anthony está en frontend-web/validaciones, HEAD 7b29c0d. El check
 ## Segunda revisión del PR #27
 
 La segunda revisión de ebf137b reprodujo 200 pruebas en 23 archivos, build y lint con seis advertencias existentes. El check remoto corresponde a push. El agrupamiento 422 y el mínimo Unicode de contraseña quedaron corregidos. Siguen abiertos la confianza en mensajes 4xx y 422, la resolución de 401 sin verificar el origen ni la base individual y el recorte previo de tabulaciones y saltos del teléfono.
+
+## Revisión de 0f091a1 del PR #27
+
+Node 24.21.0 y npm 11.19.0. Pasaron instalación desde lock, 203 pruebas en 23 archivos y build. Lint conservó seis advertencias y cero errores. Diez comprobaciones locales adicionales confirmaron los casos de teléfono y la diferencia entre el mensaje general seguro y el texto 422 que aún llega al campo y al resumen. El interceptor también conserva el mensaje crudo 4xx para consumidores existentes que leen ApiError.message. Sigue pendiente el P1 de seguridad. El check remoto del núcleo pasó por push. Los PR #28 y #29 siguen abiertos, con checks verdes y sin aprobación formal de Anthony.
