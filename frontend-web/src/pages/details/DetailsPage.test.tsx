@@ -11,8 +11,7 @@ vi.mock('../../services/productsRepository', async (importOriginal) => ({
   ...await importOriginal<typeof import('../../services/productsRepository')>(),
   listarProductos: vi.fn(),
 }))
-vi.mock('../../hooks/useCart', () => ({ useCart: () => ({ addItem: vi.fn(), totalItems: 0 }) }))
-vi.mock('../../hooks/useAuth', () => ({ useAuth: () => ({ user: null }) }))
+vi.mock('../../hooks/useCart', () => ({ useCart: () => ({ addItem: vi.fn() }) }))
 
 it('filtra por las familias reales y deshabilita la compra rápida de un detalle agotado', async () => {
   const familias = ['Cajas de regalo', 'Kits personalizados', 'Detalles dulces']

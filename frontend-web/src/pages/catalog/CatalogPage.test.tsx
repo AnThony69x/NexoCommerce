@@ -9,8 +9,7 @@ import CatalogPage from './CatalogPage'
 
 vi.mock('../../services/categoriesRepository', () => ({ listarCategorias: vi.fn() }))
 vi.mock('../../services/productsRepository', () => ({ listarProductos: vi.fn() }))
-vi.mock('../../hooks/useCart', () => ({ useCart: () => ({ addItem: vi.fn(), totalItems: 0 }) }))
-vi.mock('../../hooks/useAuth', () => ({ useAuth: () => ({ user: null }) }))
+vi.mock('../../hooks/useCart', () => ({ useCart: () => ({ addItem: vi.fn() }) }))
 
 function categoria(id: number, nombre: string, categoria_padre_id: number | null, subcategorias: CategoryNode[] = []): CategoryNode {
   return { id, nombre, categoria_padre_id, subcategorias, activo: true, descripcion: null, imagen: null }

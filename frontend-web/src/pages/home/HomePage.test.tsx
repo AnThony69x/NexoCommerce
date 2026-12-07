@@ -11,8 +11,7 @@ vi.mock('../../services/productsRepository', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../services/productsRepository')>()),
   listarProductos: vi.fn(),
 }))
-vi.mock('../../hooks/useCart', () => ({ useCart: () => ({ addItem: vi.fn(), totalItems: 0 }) }))
-vi.mock('../../hooks/useAuth', () => ({ useAuth: () => ({ user: null }) }))
+vi.mock('../../hooks/useCart', () => ({ useCart: () => ({ addItem: vi.fn() }) }))
 
 const producto = (id: number, nombre: string): Product =>
   ({ id, nombre, categoria: { id: 1, nombre: 'Tortas' }, tipo: 'TORTA', precio: 20, activo: true, descripcion: null, imagen: '/f.png', stock: null }) as Product
