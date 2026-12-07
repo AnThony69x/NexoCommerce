@@ -17,6 +17,7 @@
  * campo a campo). El mapper no transforma errores: los propaga el cliente.
  */
 import { apiClient } from './api'
+import { cargarToken } from '../storage/tokenStore'
 import type { ApiEnvelope } from '../types/api'
 import type {
   AuthUser,
@@ -95,7 +96,11 @@ export async function registrarCliente(datos: {
 
 /** POST /auth/logout (Bearer): revoca el token actual. */
 export async function cerrarSesion(): Promise<void> {
-  await apiClient.post('/auth/logout')
+  const token = cargarToken()
+  if (!token) return
+
+  // La solicitud se despacha después de que la interfaz limpia el token local.
+  await apiClient.post('/auth/logout', undefined, { headers: { Authorization: `Bearer ${token}` } })
 }
 
 /**
