@@ -32,6 +32,10 @@ function Login() {
   return <p>Ingreso, vuelve a {(state as { from: string }).from}</p>
 }
 
+// jsdom no implementa <dialog>: se imita lo mínimo para abrirlo y cerrarlo.
+HTMLDialogElement.prototype.showModal ??= function () { this.setAttribute('open', '') }
+HTMLDialogElement.prototype.close ??= function () { this.removeAttribute('open') }
+
 const abrir = () =>
   render(
     <MemoryRouter initialEntries={['/productos/7']}>
@@ -45,16 +49,35 @@ const abrir = () =>
 describe('ProductDetailPage: agregar al carrito', () => {
   beforeEach(() => {
     addItem.mockReset()
+    sessionStorage.clear()
     sesion = null
     totalItems = 0
     vi.mocked(obtenerProducto).mockResolvedValue(producto)
   })
 
-  it('sin sesión lleva al ingreso y vuelve a este producto, sin agregar', async () => {
+  it('sin sesión pregunta en un cuadro, no agrega, y desde ahí lleva al ingreso para volver a este producto', async () => {
     abrir()
     fireEvent.click((await screen.findAllByRole('button', { name: 'Agregar al carrito' }))[0])
-    expect(await screen.findByText('Ingreso, vuelve a /productos/7')).toBeTruthy()
+    expect(await screen.findByText('Inicia sesión para agregar al carrito')).toBeTruthy()
     expect(addItem).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('link', { name: 'Iniciar sesión' }))
+    expect(await screen.findByText('Ingreso, vuelve a /productos/7')).toBeTruthy()
+  })
+
+  it('«Seguir viendo» cierra el cuadro sin salir de la página', async () => {
+    abrir()
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Agregar al carrito' }))[0])
+    fireEvent.click(await screen.findByRole('button', { name: 'Seguir viendo' }))
+    expect(screen.queryByText('Inicia sesión para agregar al carrito')).toBeNull()
+  })
+
+  it('al volver con sesión agrega solo lo que se había elegido, con su cantidad', async () => {
+    sesion = { id: 1, role: 'CLIENTE' }
+    sessionStorage.setItem('nexocommerce.carritoPendiente.v1', JSON.stringify({ productoId: 7, cantidad: 3, configuracion: {}, en: Date.now() }))
+    abrir()
+    await waitFor(() => expect(addItem).toHaveBeenCalledTimes(1))
+    expect(addItem.mock.calls[0][1]).toBe(3)
+    expect(sessionStorage.getItem('nexocommerce.carritoPendiente.v1')).toBeNull()
   })
 
   it('con sesión agrega el producto', async () => {

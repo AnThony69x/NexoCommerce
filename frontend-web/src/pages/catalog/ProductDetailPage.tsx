@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSeo } from '../../hooks/useSeo'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import BackButton from '../../components/common/BackButton'
+import Dialog from '../../components/common/Dialog'
 import ProductGallery from '../../components/catalog/ProductGallery'
 import ProductCustomization from '../../components/catalog/ProductCustomization'
 import ProductInfo from '../../components/catalog/ProductInfo'
@@ -20,8 +21,9 @@ import { STOCK_CARRITO_SIN_LIMITE } from '../../contexts/CartContext'
 import { obtenerProducto } from '../../services/productsRepository'
 import { imagenProducto } from '../../utils/imagenProducto'
 import { useAuth } from '../../hooks/useAuth'
-import type { CartItemConfiguration } from '../../contexts/CartContext'
-import type { ProductoTipo } from '../../types/product'
+import type { CartItemConfiguration, CartProduct } from '../../contexts/CartContext'
+import type { ProductDetalle, ProductoTipo } from '../../types/product'
+import { borrarPendiente, guardarPendiente, leerPendiente } from '../../utils/carritoPendiente'
 
 const MAIN = 'min-h-screen bg-stone-50 px-4 py-6 pb-28 sm:px-6 sm:py-8 lg:px-8 lg:pb-14'
 const CONTENEDOR = 'mx-auto w-full max-w-[90rem]'
@@ -51,21 +53,36 @@ function EsqueletoDetalle() {
   )
 }
 
+/** Lo que el carrito necesita saber del producto que se agrega. */
+function productoParaCarrito(product: ProductDetalle): Omit<CartProduct, 'cantidad'> {
+  return {
+    id: String(product.id),
+    nombre: product.nombre,
+    imagen: imagenProducto(product.imagenes[0]?.url),
+    precioUnitario: product.precio,
+    categoría: product.categoria.nombre ?? product.tipo,
+    stock: product.stock ?? STOCK_CARRITO_SIN_LIMITE,
+  }
+}
+
 export default function ProductDetailPage() {
   const { addItem, totalItems, error: errorCarrito } = useCart()
   const { user } = useAuth()
-  const navigate = useNavigate()
+  const [pedirIngreso, setPedirIngreso] = useState(false)
   // Unidades agregadas en la última compra: el aviso solo sale si el carrito realmente creció.
   const [agregadas, setAgregadas] = useState<number | null>(null)
   const unidadesAntes = useRef<number | null>(null)
   const location = useLocation()
-  const [configuracion, setConfiguracion] = useState<CartItemConfiguration>({})
+  const { id } = useParams()
+  // Si se vuelve del ingreso, la configuración elegida (plantilla, comentario) se recupera de lo guardado.
+  const [configuracion, setConfiguracion] = useState<CartItemConfiguration>(
+    () => leerPendiente(Number(id ?? ''))?.configuracion ?? {},
+  )
   useEffect(() => {
     if (unidadesAntes.current === null || totalItems <= unidadesAntes.current) return
     setAgregadas(totalItems - unidadesAntes.current)
     unidadesAntes.current = null
   }, [totalItems])
-  const { id } = useParams()
   const idProducto = Number(id ?? '')
   const {
     data: product,
@@ -73,6 +90,16 @@ export default function ProductDetailPage() {
     error,
     recargar,
   } = useAsync(() => obtenerProducto(idProducto), [id])
+
+  // Al volver del ingreso se agrega solo lo que la persona había elegido, sin que pulse otra vez.
+  useEffect(() => {
+    if (!user || !product) return
+    const pendiente = leerPendiente(product.id)
+    if (!pendiente) return
+    borrarPendiente()
+    unidadesAntes.current = totalItems
+    void addItem(productoParaCarrito(product), pendiente.cantidad, pendiente.configuracion)
+  }, [user, product, totalItems, addItem])
 
   const stockProducto = product?.detalle?.stock
   useSeo(
@@ -184,23 +211,13 @@ export default function ProductDetailPage() {
               onAddToCart={(quantity) => {
                 // Sin sesión no hay carrito: se pide ingresar y se vuelve a este producto.
                 if (!user) {
-                  navigate('/login', { state: { from: location.pathname + location.search } })
+                  guardarPendiente({ productoId: product.id, cantidad: quantity, configuracion })
+                  setPedirIngreso(true)
                   return
                 }
                 unidadesAntes.current = totalItems
                 setAgregadas(null)
-                return addItem(
-                  {
-                    id: String(product.id),
-                    nombre: product.nombre,
-                    imagen: imagenProducto(product.imagenes[0]?.url),
-                    precioUnitario: product.precio,
-                    categoría: etiquetaCategoria,
-                    stock: product.stock ?? STOCK_CARRITO_SIN_LIMITE,
-                  },
-                  quantity,
-                  configuracion,
-                )
+                return addItem(productoParaCarrito(product), quantity, configuracion)
               }}
             >
               <ProductCustomization
@@ -212,6 +229,24 @@ export default function ProductDetailPage() {
             </ProductInfo>
             {errorCarrito && (
               <AlertaError titulo="No pudimos agregar el producto" mensaje={errorCarrito} className="mt-4" />
+            )}
+            {pedirIngreso && (
+              <Dialog titulo="Inicia sesión para agregar al carrito" onCerrar={() => setPedirIngreso(false)}>
+                <p className="text-base leading-7 text-brown-soft">
+                  Guardamos tu selección de <strong className="text-brown">{product.nombre}</strong>. Al ingresar volverás aquí y se agregará a tu carrito.
+                </p>
+                <div className="mt-6 flex flex-wrap justify-end gap-2">
+                  <Boton variante="fantasma" onClick={() => setPedirIngreso(false)}>
+                    Seguir viendo
+                  </Boton>
+                  <Boton variante="secundario" to="/registro" estado={{ from: location.pathname + location.search }}>
+                    Crear cuenta
+                  </Boton>
+                  <Boton to="/login" estado={{ from: location.pathname + location.search }} animado>
+                    Iniciar sesión
+                  </Boton>
+                </div>
+              </Dialog>
             )}
           </div>
         </section>
