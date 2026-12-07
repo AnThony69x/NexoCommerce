@@ -149,3 +149,9 @@ Los exportadores de la sesión tienen una reescritura incompleta. Se conservaron
 `backend/historical/nexocommerce-deploy-export-20261207T030200Z.sh` conserva la exportación previa, con SHA-256 `4d86957a0b86d275bdd6cabf32928df17ec2d71696a4d3c72b5c83d7131472d9`. `backend/scripts/nexocommerce-deploy.sh` es la versión corregida actualmente desplegada, aplicada manualmente en Backend 1 el 2026-12-06 a las 23:15:39 Ecuador (2026-12-07 04:15:39 UTC), con SHA-256 `81deb4593f463ccf83a61689eb93dff8fcc1fe1b50fc1b5e667b7dfbb5a4efb1`. Cambian solo los dos formatos `printf` de las líneas 76 y 250 de la copia histórica. La prueba aislada valida los formatos, no equivale a despliegue o rollback real. Se reportaron exitosos pausa/reactivación del timer, `flock`, pending ausente, respaldo, sustitución atómica, `bash -n`, SHA y health check `{"status":"up"}`. La ejecución automática posterior fue validada el 2026-12-06 a las 23:17:50 Ecuador, con Result=success y ExecMainStatus=0. El despliegue de un nuevo commit y rollback real siguen pendientes. Ver la guía conservada en `backend/proposed/APPLY-BACKEND-PRINTF-FIX.md`.
 
 Hallazgos adicionales: **Alto** — estado/transacción backend no protege todas las interrupciones y `state` se usa para lock antes de validarse; rollback no demuestra éxito antes de cerrar el pending. **Medio** — errores HTTP/API/rate limit no se distinguen; con `set -e` el timer puede reintentar sin un marker de fallo. **Medio** — frontend no mantiene journal de transacción alrededor del switch a `current`, y un cambio de `main` durante build deja preparación. **Bajo** — los dos scripts comparten supuestos de ruta y requieren instalación con permisos correctos. Ningún script se ejecutó en una VM.
+
+## Validación experimental
+
+Consultar [VALIDATION.md](./VALIDATION.md) para los resultados
+de las pruebas de conectividad, PostgreSQL v4.3.2, SFTP,
+PHP-FPM, concurrencia, caché multimedia y CI/CD.
