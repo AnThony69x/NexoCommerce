@@ -1,3 +1,4 @@
+import { mensajeDeError } from '../../utils/validaciones'
 import AdminResourceState from '../../components/admin/AdminResourceState'
 import AdminDialog from '../../components/admin/AdminDialog'
 import { useRef, useState } from 'react'
@@ -58,8 +59,6 @@ export default function AdminPublicationsPage() {
       }
       setMostrarFormulario(false)
       setEditando(undefined)
-    } catch (error) {
-      setMensaje({ tipo: 'error', texto: error instanceof Error ? error.message : 'No se pudo guardar la publicación.' })
     } finally {
       guardandoRef.current = false
       setGuardando(false)
@@ -72,7 +71,7 @@ export default function AdminPublicationsPage() {
       setConfirmando(undefined)
       setMensaje({ tipo: 'exito', texto: `Publicación ${item.activo ? 'desactivada' : 'activada'}.` })
     } catch (error) {
-      throw error instanceof Error ? error : new Error('No se pudo cambiar el estado de la publicación.')
+      throw new Error(mensajeDeError(error, 'No se pudo cambiar el estado de la publicación.'), { cause: error })
     }
   }
 
@@ -103,7 +102,6 @@ export default function AdminPublicationsPage() {
 
       {mostrarFormulario && (
         <AdminDialog titulo={editando ? 'Editar publicación' : 'Crear publicación'} onCerrar={cerrarFormulario} ocupado={guardando}>
-          <AdminFeedback mensaje={mensaje} />
           <AdminResourceState recurso={recursoCategorias} nombre="Categorías" />
           <AdminResourceState recurso={recursoProductos} nombre="Productos relacionados" />
           <fieldset disabled={guardando || !recursoCategorias.data || !recursoProductos.data} className="min-w-0">

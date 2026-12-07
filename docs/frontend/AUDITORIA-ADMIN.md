@@ -134,3 +134,29 @@ El núcleo de Anthony está en frontend-web/validaciones, HEAD 7b29c0d. El check
 ## Segunda revisión del PR #27
 
 La segunda revisión de ebf137b reprodujo 200 pruebas en 23 archivos, build y lint con seis advertencias existentes. El check remoto corresponde a push. El agrupamiento 422 y el mínimo Unicode de contraseña quedaron corregidos. Siguen abiertos la confianza en mensajes 4xx y 422, la resolución de 401 sin verificar el origen ni la base individual y el recorte previo de tabulaciones y saltos del teléfono.
+
+## Revisión de 0f091a1 del PR #27
+
+Node 24.21.0 y npm 11.19.0. Pasaron instalación desde lock, 203 pruebas en 23 archivos y build. Lint conservó seis advertencias y cero errores. Diez comprobaciones locales adicionales confirmaron los casos de teléfono y la diferencia entre el mensaje general seguro y el texto 422 que aún llega al campo y al resumen. El interceptor también conserva el mensaje crudo 4xx para consumidores existentes que leen ApiError.message. Sigue pendiente el P1 de seguridad. El check remoto del núcleo pasó por push. Los PR #28 y #29 siguen abiertos, con checks verdes y sin aprobación formal de Anthony.
+
+## Adopción V1 y sincronización del PR #31
+
+El PR #31 fue revisado en 250a31b y se integró en 09c9aaa tras 260 pruebas independientes y CI combinado exitoso. La rama frontend-web/filtros no aparece en el remoto ni tiene PR localizable. No hay cambios de Anthony adoptados en Login o Registro. En Zona B se adoptó el núcleo en edición de perfil y cambio de contraseña. Se verificaron cinco anchos, validación local, 422 inducido con foco y conservación del dato, y edición y cambio de contraseña reales con restauración.
+
+### Verificación de cierre de V1
+
+Nueva consulta de cierre: frontend-web/filtros sigue sin referencia remota ni PR. El #32 está en verde y pendiente de revisión cruzada. Chromium volvió a verificar las pantallas existentes de Login y Registro en cinco anchos, con foco y aria-invalid al enviar vacías por teclado. Registro ficticio respondió 201. Perfil y Cambio de contraseña pasaron sus recorridos reales, con 422 de perfil inducido. Lector de pantalla pendiente.
+
+### Revisión del PR #33 y validación de V1
+
+El #32 se integró en 5e5f98a con aprobación formal de Anthony. El #33 e2d21f8 pasó 294 pruebas independientes, lint y build. Su CI por pull_request probó la base anterior 09c9aaa. Chromium confirmó que Login conserva los símbolos del correo complejo, pero borra espacios interiores. Registro borra símbolos válidos de ese correo, descarta teléfonos fijos e internacionales y reduce el ejemplo +593991234567 a 99123 al introducirlo completo. Los cambios de identidad y pérdida de teléfonos contractualmente válidos impiden integrar el #33. Los términos abren /terminos por teclado sin marcar la casilla.
+
+## Cierre preventivo de V1
+
+Chromium con Laravel y PostgreSQL locales verificó Login ADMIN y CLIENT, credenciales incorrectas (401), registro con y sin celular (201), correo duplicado (422), foco y conservación del correo, teléfonos fijo e internacional en Perfil, y cambio con restauración de contraseña. La expiración se comprobó con una respuesta 401 inducida. Axe detectó contraste 4,49:1 en el layout de acceso. Tras oscurecer el texto, Login y Registro quedaron sin avisos en la vista móvil comprobada. Perfil conservó avisos de contraste y de elementos del layout público en la comprobación automatizada.
+
+Orca 51.2 está disponible. Para la comprobación manual, iniciar Orca y Chromium gráfico, recorrer Login, Registro y Perfil con Tab y Mayús+Tab, provocar errores de campo y verificar que se anuncian etiqueta, estado, ayuda y error. Confirmar que el foco queda en el primer campo inválido y que la alerta general se anuncia una vez.
+
+### Seguimiento de accesibilidad de Perfil
+
+Axe reprodujo 4,49:1 en los enlaces Pedidos y Notificaciones de la navegación de cuenta. Se oscureció el texto en AccountNav. Los avisos restantes en el layout público corresponden al nombre accesible del enlace de Nathalia Angulo en el pie y a un elemento flotante fuera de las regiones semánticas. Corresponden a Zona A.

@@ -10,6 +10,7 @@ use App\Dominio\Publicaciones\Excepciones\PublicacionNoEncontradaException;
 use App\Dominio\Publicaciones\Repositorios\PublicacionRepositorioInterface;
 use App\Infraestructura\Persistencia\Eloquent\Modelos\PublicacionModelo;
 use DateTimeImmutable;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\DB;

@@ -92,7 +92,7 @@ it('muestra los datos operativos y recarga tras guardar una sola vez', async () 
 it('distingue el fallo de carga del 404 tras reintentar', async () => {
   vi.mocked(obtenerPedidoAdmin).mockRejectedValueOnce(new Error('Sin conexión')).mockRejectedValueOnce(new ApiError(404, 'No existe'))
   abrir()
-  await screen.findByText('Sin conexión')
+  await screen.findByText('No se pudo cargar el pedido.')
   fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
   expect(await screen.findByText('Pedido no encontrado')).toBeTruthy()
 })
@@ -106,7 +106,7 @@ it('recarga después de un conflicto de pago y bloquea la preparación', async (
   fireEvent.click(await screen.findByRole('button', { name: 'Iniciar preparación' }))
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Iniciar preparación' }))
   expect(await screen.findByText('Pendiente de revisión')).toBeTruthy()
-  expect(screen.getByText('El pago cambió.')).toBeTruthy()
+  expect(screen.getByText('El pago todavía no está aprobado.')).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Iniciar preparación' })).toBeNull()
 })
 

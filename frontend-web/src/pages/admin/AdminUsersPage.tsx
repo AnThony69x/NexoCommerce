@@ -1,3 +1,4 @@
+import { mensajeDeError } from '../../utils/validaciones'
 import AdminResourceState from '../../components/admin/AdminResourceState'
 import AdminDialog from '../../components/admin/AdminDialog'
 import { useMemo, useState } from 'react'
@@ -12,11 +13,10 @@ import { useAuth } from '../../hooks/useAuth'
 import type { AdminFeedbackMessage, AdminUser } from '../../types/admin'
 
 const claseInput =
-  'rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-800 outline-none focus:border-stone-500'
+  'rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-800 max-w-full focus-visible:ring-2 focus-visible:ring-stone-600'
 
 export default function AdminUsersPage() {
   const recurso = useAdminResource('usuarios')
-  const usuarios = recurso.data ?? []
   const { alternarUsuario } = useAdmin()
   const { user } = useAuth()
   const [busqueda, setBusqueda] = useState('')
@@ -27,7 +27,7 @@ export default function AdminUsersPage() {
 
   const filtrados = useMemo(() => {
     const texto = busqueda.trim().toLowerCase()
-    return usuarios.filter((item) => {
+    return (recurso.data ?? []).filter((item) => {
       const coincideTexto =
         texto === '' ||
         item.nombre_completo.toLowerCase().includes(texto) ||
@@ -35,16 +35,21 @@ export default function AdminUsersPage() {
       const coincideRol = filtroRol === 'todos' || item.rol === filtroRol
       return coincideTexto && coincideRol
     })
-  }, [usuarios, busqueda, filtroRol])
+  }, [recurso.data, busqueda, filtroRol])
 
   async function confirmarCambio(item: AdminUser) {
+    setMensaje(null)
     try {
       const ok = await alternarUsuario(item.id)
-      if (!ok) throw new Error('No se puede desactivar la cuenta actual.')
+      if (!ok) {
+        setConfirmando(undefined)
+        setMensaje({ tipo: 'error', texto: 'La cuenta ya no está disponible para esta acción.' })
+        return
+      }
       setConfirmando(undefined)
       setMensaje({ tipo: 'exito', texto: `Usuario ${item.activo ? 'desactivado' : 'activado'}.` })
     } catch (error) {
-      throw error instanceof Error ? error : new Error('No se pudo cambiar el estado del usuario.')
+      throw new Error(mensajeDeError(error, 'No se pudo cambiar el estado del usuario.'), { cause: error })
     }
   }
 
@@ -124,7 +129,7 @@ export default function AdminUsersPage() {
                   <button
                     type="button"
                     onClick={() => setConfirmando(item)}
-                    disabled={item.id === String(user?.id)}
+                    disabled={!user || item.id === String(user.id)}
                     className="inline-flex min-h-9 items-center rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 border-stone-300 text-stone-700 hover:bg-stone-100 focus-visible:ring-stone-400 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
                   >
                     {item.activo ? 'Desactivar' : 'Activar'}
@@ -141,7 +146,7 @@ export default function AdminUsersPage() {
           <dl className="mt-3 grid gap-2 text-sm text-stone-700 sm:grid-cols-2">
             <div>
               <dt className="font-medium">Correo</dt>
-              <dd>{detalle.correo}</dd>
+              <dd className="break-all">{detalle.correo}</dd>
             </div>
             <div>
               <dt className="font-medium">Teléfono</dt>
@@ -169,7 +174,7 @@ export default function AdminUsersPage() {
       <AdminConfirmModal
         abierto={confirmando !== undefined}
         titulo={`${confirmando?.activo ? 'Desactivar' : 'Activar'} usuario`}
-        descripcion={`¿Confirmas cambiar el estado de "${confirmando?.nombre_completo}"? No se permite desactivar al administrador principal.`}
+        descripcion={`¿Confirmas cambiar el estado de "${confirmando?.nombre_completo}"? No se puede desactivar la cuenta en uso ni el último administrador activo.`}
         textoConfirmar={confirmando?.activo ? 'Desactivar' : 'Activar'}
         onCancelar={() => setConfirmando(undefined)}
         onConfirmar={() => {

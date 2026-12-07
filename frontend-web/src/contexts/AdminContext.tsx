@@ -35,7 +35,7 @@ function crearAdmin(idSesion?: number | string) {
       recursos.actualizar('pedidos', (actuales) => actuales.map((pedido) => pedido.id === id ? { ...pedido, estado: confirmado } : pedido))
       await Promise.all([recursos.invalidar('pedidos'), recursos.invalidar('pagos'), recursos.invalidar('produccion'), recursos.invalidar('dashboard')])
     },
-    cambiarEstadoPago: (id: string, estado: 'APROBADO' | 'RECHAZADO') => guardar(() => api.verificarPago(id, estado), 'pagos'),
+    cambiarEstadoPago: (id: string, estado: 'APROBADO' | 'RECHAZADO', comentario?: string) => guardar(() => api.verificarPago(id, estado, comentario), 'pagos'),
     alternarUsuario: async (id: string) => {
       const usuario = recursos.leer('usuarios').data?.find((item) => item.id === id)
       if (!usuario || id === String(idSesion)) return false

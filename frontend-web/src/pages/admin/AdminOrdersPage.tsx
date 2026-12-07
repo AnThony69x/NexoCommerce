@@ -16,14 +16,13 @@ const formatoEntrega = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', t
 
 export default function AdminOrdersPage() {
   const recurso = useAdminResource('pedidos')
-  const pedidos = recurso.data ?? []
 
   const [filtroEstado, setFiltroEstado] = useAdminQueryFilter('estado', ['PENDIENTE', 'EN_PREPARACION', 'LISTO', 'ENTREGADO', 'CANCELADO'], 'todos')
   const [busqueda, setBusqueda] = useState('')
 
   const filtrados = useMemo(() => {
     const texto = busqueda.trim().toLowerCase()
-    return pedidos.filter((item) => {
+    return (recurso.data ?? []).filter((item) => {
       const coincideEstado =
         filtroEstado === 'todos' || item.estado === filtroEstado
       const coincideTexto =
@@ -32,7 +31,7 @@ export default function AdminOrdersPage() {
         item.clienteNombre.toLowerCase().includes(texto)
       return coincideEstado && coincideTexto
     })
-  }, [pedidos, filtroEstado, busqueda])
+  }, [recurso.data, filtroEstado, busqueda])
 
   return (
     <AdminResourceState recurso={recurso} nombre="Pedidos">

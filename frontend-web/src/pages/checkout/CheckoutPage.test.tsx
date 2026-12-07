@@ -6,6 +6,8 @@ import CheckoutPage from './CheckoutPage'
 
 const crearPedido = vi.fn()
 const registrarPago = vi.fn()
+const consultarPago = vi.fn()
+const pagoPendiente = { id: 2, pedido_id: 9, estado: 'PENDIENTE', metodo: 'PASARELA', comprobante: null }
 
 vi.mock('../../hooks/useAuth', () => ({
   useAuth: () => ({ user: { nombre_completo: 'Ana Pérez', correo: 'ana@correo.com', telefono: '' } }),
@@ -20,7 +22,11 @@ vi.mock('../../hooks/useCart', () => ({
   }),
 }))
 vi.mock('../../services/ordersService', () => ({ crearPedido: (...a: unknown[]) => crearPedido(...a) }))
-vi.mock('../../services/paymentsService', () => ({ registrarPago: (...a: unknown[]) => registrarPago(...a) }))
+vi.mock('../../services/paymentsService', async importOriginal => ({
+  ...await importOriginal<typeof import('../../services/paymentsService')>(),
+  registrarPagoConConsulta: (...a: unknown[]) => registrarPago(...a),
+  consultarPagoPedido: (...a: unknown[]) => consultarPago(...a),
+}))
 
 function fechaValida() {
   const d = new Date()
@@ -46,6 +52,7 @@ describe('CheckoutPage', () => {
   beforeEach(() => {
     crearPedido.mockReset()
     registrarPago.mockReset()
+    consultarPago.mockReset()
   })
 
   it('no envía el pedido si falta la referencia de pago y lo explica junto al campo', async () => {
@@ -58,15 +65,15 @@ describe('CheckoutPage', () => {
   })
 
   it('envía el teléfono normalizado y muestra la confirmación', async () => {
-    crearPedido.mockResolvedValue({ id: 9, numero: '#9', subtotal: 16, total: 16 })
-    registrarPago.mockResolvedValue(undefined)
+    crearPedido.mockResolvedValue({ id: '9', numero: '#9', subtotal: 16, total: 16 })
+    registrarPago.mockResolvedValue({ pago: pagoPendiente })
     abrir()
     llenar()
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar pedido' }))
     await waitFor(() => expect(crearPedido).toHaveBeenCalledTimes(1))
     expect(crearPedido.mock.calls[0][0]).toMatchObject({ clienteTelefono: '0991234567', direccion: '' })
     await waitFor(() => expect(registrarPago).toHaveBeenCalledTimes(1))
-    expect(registrarPago.mock.calls[0][0]).toMatchObject({ pedidoId: 9, metodo: 'PASARELA', referencia: 'REF-12345' })
+    expect(registrarPago.mock.calls[0][0]).toMatchObject({ pedidoId: '9', metodo: 'PASARELA', referencia: 'REF-12345' })
   })
 
   it('pega el error 422 a su campo y no filtra el texto técnico del servidor', async () => {
@@ -89,5 +96,32 @@ describe('CheckoutPage', () => {
     llenar()
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar pedido' }))
     expect(await screen.findByText(/El precio cambió/)).toBeTruthy()
+  })
+
+  it('ante una creación incierta dirige a Mis pedidos y evita otro envío', async () => {
+    crearPedido.mockRejectedValue(new ApiError(0, 'Red interrumpida'))
+    abrir()
+    llenar()
+    const boton = screen.getByRole<HTMLButtonElement>('button', { name: 'Confirmar pedido' })
+    fireEvent.click(boton)
+    expect(await screen.findByRole('link', { name: 'Ver mis pedidos' })).toBeTruthy()
+    expect(boton.disabled).toBe(true)
+    fireEvent.click(boton)
+    expect(crearPedido).toHaveBeenCalledTimes(1)
+    expect(registrarPago).not.toHaveBeenCalled()
+  })
+
+  it('consulta el pago antes de reintentar y muestra el estado encontrado sin reenviar', async () => {
+    crearPedido.mockResolvedValue({ id: '9', numero: '#9', subtotal: 16, total: 16 })
+    registrarPago.mockRejectedValue(new ApiError(0, 'Red interrumpida'))
+    consultarPago.mockResolvedValue({ ...pagoPendiente, estado: 'APROBADO' })
+    abrir()
+    llenar()
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar pedido' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Reintentar registro del pago' }))
+    expect(await screen.findByText('El pago está aprobado.')).toBeTruthy()
+    expect(consultarPago).toHaveBeenCalledExactlyOnceWith('9')
+    expect(registrarPago).toHaveBeenCalledTimes(1)
+    expect(crearPedido).toHaveBeenCalledTimes(1)
   })
 })
