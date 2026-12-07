@@ -3,26 +3,26 @@ type AdminStatusBadgeProps = {
   etiqueta?: string
 }
 
-function clasePorEstado(estado: string): string {
+function clasePorEstado(estado: string): { clase: string; punto: string } {
   switch (estado) {
     case 'ACTIVO':
     case 'APROBADO':
     case 'ENTREGADO':
     case 'ADMIN':
-      return 'bg-emerald-100 text-emerald-800'
+      return { clase: 'bg-emerald-100 text-emerald-800', punto: 'bg-emerald-600' }
     case 'PENDIENTE':
-      return 'bg-amber-100 text-amber-800'
+      return { clase: 'bg-amber-100 text-amber-800', punto: 'bg-amber-600' }
     case 'EN_PREPARACION':
-      return 'bg-sky-100 text-sky-800'
+      return { clase: 'bg-sky-100 text-sky-800', punto: 'bg-sky-600' }
     case 'LISTO':
-      return 'bg-violet-100 text-violet-800'
+      return { clase: 'bg-violet-100 text-violet-800', punto: 'bg-violet-600' }
     case 'RECHAZADO':
     case 'INACTIVO':
-      return 'bg-rose-100 text-rose-800'
+      return { clase: 'bg-rose-100 text-rose-800', punto: 'bg-rose-600' }
     case 'CLIENTE':
-      return 'bg-stone-200 text-stone-700'
+      return { clase: 'bg-stone-200 text-stone-700', punto: 'bg-stone-500' }
     default:
-      return 'bg-stone-200 text-stone-700'
+      return { clase: 'bg-stone-200 text-stone-700', punto: 'bg-stone-500' }
   }
 }
 
@@ -36,10 +36,11 @@ function etiquetaLegible(estado: string): string {
 }
 
 export default function AdminStatusBadge({ estado, etiqueta }: AdminStatusBadgeProps) {
+  const { clase, punto } = clasePorEstado(estado)
   return (
-    <span
-      className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${clasePorEstado(estado)}`}
-    >
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${clase}`}>
+      {/* El punto refuerza el color con una forma: el estado no depende solo del tono. */}
+      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${punto}`} />
       {etiqueta ?? etiquetaLegible(estado)}
     </span>
   )
