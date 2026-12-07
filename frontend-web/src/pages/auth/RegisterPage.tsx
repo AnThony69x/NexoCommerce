@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import AuthLayout from '../../components/auth/AuthLayout'
 import AuthTabs from '../../components/auth/AuthTabs'
@@ -9,22 +9,21 @@ import AlertaError from '../../components/formularios/AlertaError'
 import {
   aplicarErroresServidor,
   mensajeDeError,
-  PREFIJO_TELEFONO_EC,
   escrituraNombre,
   escrituraTelefonoEcuador,
   normalizarCorreo,
   normalizarEspacios,
-  telefonoEcuadorParaApi,
   validarConfirmacionPassword,
   validarCorreo,
   validarNombrePersona,
   validarPasswordNueva,
-  validarTelefonoEcuador,
 } from '../../utils/validaciones'
+import { paisesTelefono, telefonoRegistro } from './telefonoRegistro'
 
 type RegisterFormData = {
   fullName: string
   email: string
+  phoneCountry: string
   phone: string
   password: string
   confirmPassword: string
@@ -38,19 +37,29 @@ export default function RegisterPage() {
   const [registerError, setRegisterError] = useState<{ mensaje: string; errores: string[]; enfocar: boolean }>()
   const [enviando, setEnviando] = useState(false)
   const {
+    control,
     register,
     getValues,
     handleSubmit,
     setError,
     setFocus,
     formState: { errors },
-  } = useForm<RegisterFormData>({ mode: 'onTouched' })
+  } = useForm<RegisterFormData>({ mode: 'onTouched', defaultValues: { phoneCountry: 'EC' } })
+  const paisTelefono = useWatch({ control, name: 'phoneCountry' })
 
   const campoNombre = register('fullName', { validate: (valor) => validarNombrePersona(valor, 'El nombre completo') })
   const campoCorreo = register('email', { validate: (valor) => validarCorreo(valor) })
-  const campoTelefono = register('phone', { validate: (valor) => validarTelefonoEcuador(valor, { obligatorio: false }) })
+  const campoTelefono = register('phone', {
+    validate: (valor, datos) => telefonoRegistro(valor, datos.phoneCountry).error ?? true,
+  })
 
   async function handleRegister(data: RegisterFormData) {
+    const telefono = telefonoRegistro(data.phone, data.phoneCountry)
+    if (telefono.error) {
+      setError('phone', { type: 'validate', message: telefono.error }, { shouldFocus: true })
+      return
+    }
+
     setRegisterError(undefined)
     setEnviando(true)
     try {
@@ -58,7 +67,7 @@ export default function RegisterPage() {
       await registrar({
         nombre_completo: normalizarEspacios(data.fullName),
         correo: normalizarCorreo(data.email),
-        telefono: data.phone ? telefonoEcuadorParaApi(data.phone) : null,
+        telefono: telefono.numero ?? null,
         password: data.password,
       })
       setRegisterError(undefined)
@@ -158,46 +167,48 @@ export default function RegisterPage() {
           )}
         </label>
 
-        <label className="flex flex-col gap-2 text-sm text-stone-600">
-          <span>Teléfono (opcional)</span>
-          <span className="flex">
-            <span
-              aria-hidden="true"
-              className="inline-flex min-h-11 items-center rounded-l-lg border border-r-0 border-stone-300 bg-stone-50 px-3 font-medium text-stone-700"
+        <div className="flex flex-col gap-2 text-sm text-stone-600">
+          <label htmlFor="register-phone">Teléfono (opcional)</label>
+          <div className="flex flex-wrap gap-2 sm:flex-nowrap">
+            <select
+              aria-label="País y prefijo telefónico"
+              autoComplete="off"
+              {...register('phoneCountry', { deps: 'phone' })}
+              className="min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-stone-700 focus:border-stone-500 sm:w-2/5"
             >
-              {PREFIJO_TELEFONO_EC}
-            </span>
+              {paisesTelefono.map(({ codigo, prefijo, nombre }) => (
+                <option key={codigo} value={codigo}>{nombre} ({prefijo})</option>
+              ))}
+            </select>
             <input
               id="register-phone"
               type="tel"
-              inputMode="numeric"
-              placeholder="991234567"
+              inputMode={paisTelefono === 'EC' ? 'numeric' : 'tel'}
+              placeholder={paisTelefono === 'EC' ? '991234567' : 'Número de teléfono'}
               autoComplete="tel-national"
               aria-invalid={!!errors.phone}
-              aria-describedby={
-                errors.phone ? 'register-error-phone' : 'register-help-phone'
-              }
+              aria-describedby={errors.phone ? 'register-error-phone' : 'register-help-phone'}
               {...campoTelefono}
               onChange={(event) => {
-                event.target.value = escrituraTelefonoEcuador(getValues('phone') ?? '', event.target.value)
+                if (getValues('phoneCountry') === 'EC') {
+                  event.target.value = escrituraTelefonoEcuador(getValues('phone') ?? '', event.target.value)
+                }
                 void campoTelefono.onChange(event)
               }}
-              className="min-h-11 w-full rounded-r-lg border border-stone-300 bg-white px-3 text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-500 aria-invalid:border-rose-700"
+              className="min-h-11 min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-3 text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-500 aria-invalid:border-rose-700"
             />
-          </span>
+          </div>
           <span id="register-help-phone" className="text-xs text-stone-600">
-            Móvil sin el 0 inicial: 9 dígitos que empiezan con 9.
+            {paisTelefono === 'EC'
+              ? 'Móvil sin el 0 inicial: 9 dígitos que empiezan con 9.'
+              : 'Escribe el número nacional o pega el número con su prefijo internacional.'}
           </span>
           {errors.phone && (
-            <span
-              id="register-error-phone"
-              role="alert"
-              className="text-xs text-rose-700"
-            >
+            <span id="register-error-phone" role="alert" className="text-xs text-rose-700">
               {errors.phone.message}
             </span>
           )}
-        </label>
+        </div>
 
         <label className="flex flex-col gap-2 text-sm text-stone-600">
           <span>Contraseña</span>
