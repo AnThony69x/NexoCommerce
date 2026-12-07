@@ -12,6 +12,8 @@ import { useAuth } from '../../hooks/useAuth'
 import { useCart } from '../../hooks/useCart'
 import { crearPedido } from '../../services/ordersService'
 import { registrarPago } from '../../services/paymentsService'
+import Boton from '../../components/ui-tienda/Boton'
+import TituloPagina from '../../components/ui-tienda/TituloPagina'
 import { ApiError } from '../../types/api'
 import {
   deliveryFormDefaultValues,
@@ -139,7 +141,7 @@ export default function CheckoutPage() {
       <div className="mx-auto max-w-6xl space-y-8">
         <BackButton fallback="/carrito" />
         <section>
-          <h1 className="text-3xl font-semibold text-stone-800">Checkout</h1>
+          <TituloPagina>Finalizar compra</TituloPagina>
         </section>
 
         <FormProvider {...methods}>
@@ -166,18 +168,14 @@ export default function CheckoutPage() {
               {errorPedido && (
                 <p
                   role="alert"
-                  className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700"
+                  className="rounded-xl border border-rose-700/30 bg-rose-50 p-3 text-sm text-rose-800"
                 >
                   {errorPedido}
                 </p>
               )}
-              <button
-                type="submit"
-                disabled={creando || items.length === 0}
-                className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-stone-800 px-5 py-3 text-sm font-medium text-white hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
-              >
+              <Boton type="submit" tamano="lg" animado={!creando} disabled={creando || items.length === 0} className="mt-6 w-full">
                 {creando ? 'Confirmando…' : 'Confirmar pedido'}
-              </button>
+              </Boton>
             </aside>
           </form>
         </FormProvider>

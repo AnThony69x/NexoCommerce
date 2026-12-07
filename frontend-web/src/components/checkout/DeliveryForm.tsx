@@ -18,8 +18,8 @@ export default function DeliveryForm() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-stone-200 bg-white p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-stone-800">Datos de la cuenta</h2>
+      <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 className="font-display text-xl font-semibold text-brown">Datos de la cuenta</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-2 text-sm text-stone-600 sm:col-span-2">
             <span>Nombre completo</span>
@@ -53,8 +53,8 @@ export default function DeliveryForm() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-stone-200 bg-white p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-stone-800">
+      <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 className="font-display text-xl font-semibold text-brown">
           Información de entrega
         </h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -97,8 +97,8 @@ export default function DeliveryForm() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-stone-200 bg-white p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-stone-800">
+      <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 className="font-display text-xl font-semibold text-brown">
           Fecha de entrega
         </h2>
         <label className="mt-5 flex max-w-xs flex-col gap-2 text-sm text-stone-600">

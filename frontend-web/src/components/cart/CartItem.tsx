@@ -1,11 +1,16 @@
 import { formatPrice } from '../../utils/formatPrice'
 import type { CartProduct } from '../../contexts/CartContext'
 import { useCart } from '../../hooks/useCart'
+import ImagenSuave from '../ui-tienda/ImagenSuave'
+import TarjetaSuperficie from '../ui-tienda/TarjetaSuperficie'
 
 type CartItemProps = {
   producto: CartProduct
   onEliminar: () => void
 }
+
+const BOTON_CANTIDAD =
+  'flex h-10 w-10 items-center justify-center rounded-full border border-stone-300 text-lg text-brown transition-colors hover:border-rose-brand hover:text-rose-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-stone-300 disabled:hover:text-brown'
 
 export default function CartItem({ producto, onEliminar }: CartItemProps) {
   const { increaseQuantity, decreaseQuantity } = useCart()
@@ -14,19 +19,23 @@ export default function CartItem({ producto, onEliminar }: CartItemProps) {
   const enTope = stock !== null && cantidad >= stock
 
   return (
-    <article className="grid gap-4 rounded-xl border border-stone-200 bg-white p-4 sm:grid-cols-[112px_1fr_auto] sm:items-center">
-      <img
+    <TarjetaSuperficie como="article" className="grid gap-4 !p-4 sm:grid-cols-[112px_1fr_auto] sm:items-center">
+      <ImagenSuave
         loading="lazy"
+        decoding="async"
         src={imagen}
         alt={nombre}
-        className="aspect-square w-28 rounded-lg object-cover"
+        width={224}
+        height={224}
+        envoltura="w-28 overflow-hidden rounded-xl"
+        className="aspect-square w-28 rounded-xl object-cover"
       />
 
       <div>
-        <h3 className="font-semibold text-stone-800">{nombre}</h3>
-        <p className="mt-1 text-sm text-stone-500">{categoría}</p>
+        <h3 className="font-display text-lg font-semibold text-brown">{nombre}</h3>
+        <p className="mt-1 text-sm text-brown-soft">{categoría}</p>
         {producto.configuracion?.nombre && (
-          <p className="mt-2 text-sm text-stone-600">
+          <p className="mt-2 text-sm text-brown-soft">
             Diseño: {producto.configuracion.nombre}
             {producto.configuracion.costo_adicional > 0 && (
               <span> (+{formatPrice(producto.configuracion.costo_adicional)})</span>
@@ -34,14 +43,14 @@ export default function CartItem({ producto, onEliminar }: CartItemProps) {
           </p>
         )}
         {producto.comentario && (
-          <p className="mt-2 whitespace-pre-wrap text-sm text-stone-600">
+          <p className="mt-2 whitespace-pre-wrap text-sm text-brown-soft">
             Indicaciones: {producto.comentario}
           </p>
         )}
-        <p className="mt-3 text-sm text-stone-600">
+        <p className="mt-3 text-sm text-brown-soft">
           Precio unitario: {formatPrice(precioUnitario)}
         </p>
-        <p className="mt-1 text-xs text-stone-500">
+        <p className="mt-1 text-sm text-brown-soft">
           {stock === null ? 'Disponibilidad confirmada por la tienda' : `Disponibles: ${stock}`}
         </p>
       </div>
@@ -53,11 +62,11 @@ export default function CartItem({ producto, onEliminar }: CartItemProps) {
             aria-label={`Disminuir cantidad de ${nombre}`}
             onClick={() => decreaseQuantity(id)}
             disabled={cantidad <= 1}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-stone-300 text-stone-700 hover:border-stone-500 disabled:opacity-50"
+            className={BOTON_CANTIDAD}
           >
             -
           </button>
-          <span className="min-w-6 text-center text-sm font-medium text-stone-700">
+          <span className="min-w-8 text-center text-base font-semibold text-brown">
             {cantidad}
           </span>
           <button
@@ -65,22 +74,22 @@ export default function CartItem({ producto, onEliminar }: CartItemProps) {
             aria-label={`Aumentar cantidad de ${nombre}`}
             onClick={() => increaseQuantity(id)}
             disabled={enTope}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-stone-300 text-stone-700 hover:border-stone-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className={BOTON_CANTIDAD}
           >
             +
           </button>
         </div>
-        <p className="mt-3 text-sm font-semibold text-stone-800">
-          Subtotal: {formatPrice(subtotal)}
+        <p className="mt-3 text-base font-semibold text-brown">
+          Subtotal: <span className="text-rose-brand-ink">{formatPrice(subtotal)}</span>
         </p>
         <button
           type="button"
           onClick={onEliminar}
-          className="mt-2 text-sm text-rose-700 hover:text-rose-800"
+          className="mt-1 inline-flex min-h-10 items-center rounded-full px-3 text-sm font-medium text-rose-700 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-700/40"
         >
           Eliminar
         </button>
       </div>
-    </article>
+    </TarjetaSuperficie>
   )
 }

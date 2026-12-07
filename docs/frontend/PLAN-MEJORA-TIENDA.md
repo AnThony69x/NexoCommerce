@@ -44,7 +44,7 @@ El compañero planteó, con razón, que el sistema de validaciones y errores se 
 - [ ] **V8** — Guía de adopción para la zona B
 - [ ] *(zona B)* Corrección del cambio de contraseña del perfil y PR del CI para `feat/desarrollo`
 - [ ] **Fase 0** — Completar tokens y componentes base
-- [ ] **Fase 1** — Unificar pantallas viejas (héroes, carrito, checkout, info, 404)
+- [x] **Fase 1** — Unificar pantallas viejas (héroes, carrito, checkout, info, 404)
 - [ ] **Fase 2** — Rediseño del Detalle de producto
 - [ ] **Fase 3** — Pulido de Catálogo y tarjetas
 - [ ] **Fase 4** — Navegación y móvil
@@ -175,15 +175,17 @@ Prioridad alta · esfuerzo: 1 sesión · resuelve P2 (base) y P1 (base)
 ### Fase 1 — Unificar las pantallas "viejas"
 Prioridad alta · esfuerzo: 2 a 3 sesiones · resuelve P1, P2 y P6
 
-- [ ] **Héroes de sección:** `components/bakery/BakeryHero.tsx`, `components/details/DetailsHero.tsx`, `components/sublimation/SublimationHero.tsx` con `TituloPagina` y la misma composición.
-- [ ] **`components/catalog/CategoryCatalog.tsx`:** quitar la banda blanca entre los chips y los productos, y cambiar el chip carmesí por el color de marca.
-- [ ] **Carrito:** `pages/cart/CartPage.tsx`, `components/cart/CartSummary.tsx`, `components/cart/CartItem.tsx` con `Boton` y `TarjetaSuperficie`; carrito vacío con `EstadoVacio` y el ícono animado de carrito.
-- [ ] **Checkout:** `pages/checkout/CheckoutPage.tsx`, `components/checkout/*` (formulario de entrega, resumen, selector de pago, confirmación) con los mismos componentes.
-- [ ] **Páginas informativas:** `pages/info/PaginaInfo.tsx` y `pages/info/ContactoPage.tsx`; el bloque de Contacto sin datos usa `EstadoVacio` en vez del texto "Muy pronto…".
-- [ ] **`pages/NotFoundPage.tsx`** con `EstadoVacio` y botón principal.
-- [ ] **`components/common/FloatingCartButton.tsx`** al color de marca.
+- [x] **Héroes de sección:** `components/bakery/BakeryHero.tsx`, `components/details/DetailsHero.tsx`, `components/sublimation/SublimationHero.tsx` con `TituloPagina` y la misma composición.
+- [x] **`components/catalog/CategoryCatalog.tsx`:** quitar la banda blanca entre los chips y los productos, y cambiar el chip carmesí por el color de marca.
+- [x] **Carrito:** `pages/cart/CartPage.tsx`, `components/cart/CartSummary.tsx`, `components/cart/CartItem.tsx` con `Boton` y `TarjetaSuperficie`; carrito vacío con `EstadoVacio` y el ícono animado de carrito.
+- [x] **Checkout:** `pages/checkout/CheckoutPage.tsx`, `components/checkout/*` (formulario de entrega, resumen, selector de pago, confirmación) con los mismos componentes.
+- [x] **Páginas informativas:** `pages/info/PaginaInfo.tsx` y `pages/info/ContactoPage.tsx`; el bloque de Contacto sin datos usa `EstadoVacio` en vez del texto "Muy pronto…".
+- [x] **`pages/NotFoundPage.tsx`** con `EstadoVacio` y botón principal.
+- [x] **`components/common/FloatingCartButton.tsx`** al color de marca.
 
 **Criterio de terminado:** ninguna pantalla de tienda tiene un `<h1>` en Inter ni un botón principal oscuro.
+
+**Hecho en la Fase 1 (componentes creados en `components/ui-tienda/`):** `TituloPagina`, `TarjetaSuperficie`, `EstadoVacio` y `EncabezadoPagina`. `Boton` ganó la prop `estado`. Quedan para la Fase 0 `Insignia`, `EncabezadoSeccion` y `Migas`. Las pantallas de checkout solo cambiaron de aspecto; sus validaciones van en la Fase V (V7).
 
 ### Fase 2 — Rediseño del Detalle de producto
 Prioridad alta · esfuerzo: 2 sesiones · resuelve P3

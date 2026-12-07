@@ -23,8 +23,8 @@ export default function PaymentMethodSelector({
 }: PaymentMethodSelectorProps) {
 
   return (
-    <section className="rounded-xl border border-stone-200 bg-white p-5 sm:p-6">
-      <h2 className="text-lg font-semibold text-stone-800">Método de pago</h2>
+    <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+      <h2 className="font-display text-xl font-semibold text-brown">Método de pago</h2>
 
       <fieldset className="mt-5 space-y-3 text-sm text-stone-600">
         <legend className="sr-only">Selecciona un método de pago</legend>

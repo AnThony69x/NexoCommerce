@@ -28,6 +28,8 @@ type Props = {
   /** Elevación al pasar el mouse, "presión" al hacer clic y, en el principal, un halo pulsante. Se apaga con movimiento reducido. */
   animado?: boolean
   to?: string
+  /** Estado de navegación que se pasa al enlace (solo con `to`). */
+  estado?: unknown
 } & ComponentProps<'button'>
 
 /** Botón de la tienda. Con `to` se muestra como enlace de React Router; sin él, como `<button>`. */
@@ -36,6 +38,7 @@ export default function Boton({
   tamano = 'md',
   animado = false,
   to,
+  estado,
   className = '',
   children,
   ...resto
@@ -58,7 +61,7 @@ export default function Boton({
 
   if (to) {
     return (
-      <EnlaceAnimado to={to} className={clases} {...gestos}>
+      <EnlaceAnimado to={to} state={estado} className={clases} {...gestos}>
         {halo}
         {children}
       </EnlaceAnimado>

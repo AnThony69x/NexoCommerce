@@ -1,7 +1,10 @@
 import { formatPrice } from '../../utils/formatPrice'
-import { Link } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useCart } from '../../hooks/useCart'
+import { ArrowRightIcon } from '../icons/arrow-right'
+import Boton from '../ui-tienda/Boton'
+import IconoAnimado from '../ui-tienda/IconoAnimado'
+import TarjetaSuperficie from '../ui-tienda/TarjetaSuperficie'
 
 export default function CartSummary() {
   const { items, subtotal, total } = useCart()
@@ -10,11 +13,11 @@ export default function CartSummary() {
   const shippingCost = items.length > 0 ? total - subtotal : 0
 
   return (
-    <section className="rounded-xl border border-stone-200 bg-white p-5 sm:p-6">
-      <h2 className="text-lg font-semibold text-stone-800">
+    <TarjetaSuperficie como="section">
+      <h2 className="font-display text-xl font-semibold text-brown">
         Resumen del pedido
       </h2>
-      <div className="mt-5 space-y-3 border-b border-stone-200 pb-5 text-sm text-stone-600">
+      <div className="mt-5 space-y-3 border-b border-stone-200 pb-5 text-base text-brown-soft">
         <div className="flex justify-between gap-4">
           <span>Subtotal</span>
           <span>{formatPrice(subtotal)}</span>
@@ -24,18 +27,21 @@ export default function CartSummary() {
           <span>{formatPrice(shippingCost)}</span>
         </div>
       </div>
-      <div className="flex justify-between gap-4 pt-5 text-base font-semibold text-stone-800">
-        <span>Total</span>
-        <span>{formatPrice(total)}</span>
+      <div className="flex items-baseline justify-between gap-4 pt-5 text-brown">
+        <span className="text-base font-semibold">Total</span>
+        <span className="font-display text-3xl font-semibold text-rose-brand-ink">{formatPrice(total)}</span>
       </div>
 
-      <Link
+      <Boton
         to={isAuthenticated ? '/checkout' : '/login'}
-        state={isAuthenticated ? undefined : { from: '/checkout' }}
-        className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-stone-800 px-5 py-3 text-sm font-medium text-white hover:bg-stone-700"
+        estado={isAuthenticated ? undefined : { from: '/checkout' }}
+        tamano="lg"
+        animado
+        className="mt-6 w-full"
       >
         Ir al checkout
-      </Link>
-    </section>
+        <IconoAnimado Icono={ArrowRightIcon} size={18} />
+      </Boton>
+    </TarjetaSuperficie>
   )
 }
