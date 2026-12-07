@@ -1,5 +1,7 @@
 # Auditoría de pagos por transferencia bancaria
 
+La sección V7.2 actualiza el estado de los hallazgos y pruebas históricas de V7. Las correcciones funcionales verificadas están publicadas en V7.1 y siguen pendientes de integración.
+
 Estado: avance V7. Base examinada: `fdef48ab2d56ce54b19bca35ef8fdc4742b5cc9d`. V6 se consideró como entrega pendiente, por separado de los comportamientos de la base. Las conclusiones de código y las pruebas funcionales se distinguen en este documento.
 
 ## Resumen
@@ -223,3 +225,98 @@ Se usó el checkout real con carrito ficticio, datos de retiro y un PNG sintéti
 | Motivo de rechazo | La revisión administrativa por API guardó el comentario. La cuenta en Chromium mostró el rechazo y la opción de registrar otro pago. El motivo seguía ausente en la pantalla pese a estar presente en el recurso autorizado. |
 
 Pendiente de verificación adicional: matriz completa de formatos válidos, carrera de cupos de producción y recorrido del diálogo de revisión administrativo en Chromium. Las acciones administrativas de estos escenarios se ejercitaron por HTTP. La recuperación del pedido sin pago y la reconciliación tras respuesta perdida ya están reproducidas como brechas del frontend. Las propuestas B y E indican cómo cubrirlas.
+
+## V7.2 — Estado de implementación e integración
+
+La auditoría original y sus ejecuciones se conservan como evidencia histórica. La recuperación y la visualización del motivo ya se corrigieron en [V7.1](https://github.com/AnThony69x/NexoCommerce/commit/4d746c302cafc9b3706411aee3091d7d9db32db5), con 383 pruebas de Vitest aprobadas y [CI por push satisfactorio](https://github.com/AnThony69x/NexoCommerce/actions/runs/47768881638). La corrección sigue en su rama funcional, pendiente de integración.
+
+| Hallazgo de V7 | Estado tras V7.1 |
+|---|---|
+| Pedido pendiente sin pago irrecuperable en cuenta | Corregido en V7.1. El cliente puede registrar el primer pago sobre el pedido propio existente, con su importe y sin otro descuento de inventario. |
+| Motivo de rechazo invisible | Corregido en V7.1. Se lee el comentario del comprobante rechazado y se muestra como texto, con reintento disponible cuando corresponde. |
+| Pérdida de respuesta de un pago | Mitigada en V7.1. El cliente consulta el estado real y evita repetir si ya existe pago activo. Si la lectura tampoco responde, el resultado permanece incierto. |
+| Pérdida de respuesta al crear el pedido | Mitigada en V7.1. Checkout dirige a Mis pedidos y evita reenviar desde la sesión actual. La identificación y repetición inequívocas requieren idempotencia en backend. |
+| Falta de destino bancario y aceptación de archivos truncados | Pendientes de decisión y cambios de backend. La matriz V7.2 amplía la evidencia sobre archivos. |
+
+### Compatibilidad V6 y V7.1
+
+Combinación local temporal de `4d746c3` sobre desarrollo `7466a2d` con V6 `717651a`. Hubo tres conflictos en `useOrderPaymentRetry.ts`, sus pruebas y `MiPedidoDetallePage.tsx`. Se usó la lógica de V7.1 como implementación única y se conservaron de V6 el filtro de IDs válidos, los mensajes seguros, el foco del campo inválido y el bloqueo del formulario durante el envío. La regresión de rechazo posterior y conservación de la referencia ante 422 se adaptó al contrato de V7.1. Los cambios administrativos de V6 entraron en la combinación sin conflicto y checkout conservó la resincronización de V7.1.
+
+La primera ejecución dio 385 casos aprobados y un fallo de prueba por esperar el mensaje interno de un pedido ajeno. Se ajustó el caso al mensaje seguro de V6, conservando la comprobación de que la consulta de pago y el formulario quedan bloqueados. La comprobación final de la combinación dio **387 pruebas aprobadas en 57 archivos**, TypeScript y build correctos, y lint con cuatro avisos en archivos administrativos y cero errores. Chromium verificó aprobación y rechazo desde el diálogo de V6 con persistencia del comentario, y lectura del motivo, estados y registro del primer pago desde la cuenta de V7.1. El merge temporal se descartó después de verificarlo. Para una integración futura, reproducir esta resolución y su regresión, con una sola copia del hook.
+
+### Estado de integraciones consultado
+
+| Entrega | GitHub y disposición |
+|---|---|
+| [#41](https://github.com/AnThony69x/NexoCommerce/pull/41) y [#42](https://github.com/AnThony69x/NexoCommerce/pull/42) | Abiertos, dos checks en verde por PR y sin revisión formal registrada. |
+| [#43](https://github.com/AnThony69x/NexoCommerce/pull/43) | Abierto, dos checks en verde y sin revisión formal. Sigue bloqueado por el TypeError de reactivación de Publicaciones. |
+| V4 `f0f407b` | Sin PR. Cuatro commits propios y 14 de desarrollo por incorporar. |
+| V5 `78b9d89` y V6 `717651a` | Sin PR. Cada rama tiene un commit propio y siete de desarrollo por incorporar. V6 requiere la resolución descrita al combinarse con V7.1. |
+| V7 y V7.1 | Ramas de auditoría y recuperación publicadas, sin PR. V7.1 tiene CI satisfactorio. |
+| Entregas de Anthony | Desarrollo en `7466a2d`. [#47](https://github.com/AnThony69x/NexoCommerce/pull/47) incorporó pruebas de tienda y checkout, y [#48](https://github.com/AnThony69x/NexoCommerce/pull/48) incorporó el reparto por especialidad. Ambos están fusionados, con aprobación y checks verdes. La revisión de los commits recientes incluye también el cambio visual de beneficios y la auditoría visual. |
+
+## Configuración de cuentas e instrucciones bancarias
+
+### Capacidades existentes
+
+| Capa | Capacidad verificada |
+|---|---|
+| API pública | `GET /api/v1/tienda/configuracion` usa `ConfiguracionTiendaController::mostrar` y `ConfiguracionTiendaResource`. Devuelve identidad visual, contactos, dirección y estado. |
+| API administrativa | `PUT /api/v1/admin/tienda/configuracion` está en el grupo ADMIN. `ActualizarConfiguracionTiendaRequest`, el DTO, el caso de uso y el recurso manejan la configuración visible de la tienda. Carecen de campos bancarios. |
+| Persistencia | `ConfiguracionTiendaModelo`, `ConfiguracionTiendaRepositorioEloquent` y la migración `0001_01_02_000004_esquema_03_tienda.php` usan `03_tienda.sql`. Hay una configuración activa por instalación y una regla de horas de revisión de comprobante. Ese plazo corresponde a revisión y no define el vencimiento de una transferencia. El esquema de pagos tampoco conserva cuentas o instantáneas. |
+| Servidor | La revisión de código, configuración, migraciones y contratos versionados no encontró una fuente bancaria consumida por el flujo. Los mecanismos de configuración de Laravel pueden alojar una lista en una primera etapa con autorización. El cliente solo podría leerla mediante un contrato acordado. |
+| Frontend | `AdminStoreConfigPage`, `StoreConfigForm` y `adminService` editan la configuración actual. `CheckoutPage`, `PaymentMethodSelector`, `OrderConfirmation` y `MiPedidoDetallePage` reutilizan los servicios actuales de pedido, pago y comprobante. El contrato vigente proporciona monto y estado. Banco, beneficiario, cuenta e instrucciones carecen de representación. |
+
+La infraestructura de lectura, formularios y permisos es reutilizable. Los contratos actuales carecen de un canal estructurado para publicar instrucciones y de un vínculo histórico con un pedido. Los campos de contacto y marca se usan para otros fines y conservarían su significado.
+
+### Alternativas para revisión
+
+| Alternativa | Operación y cambios | Ventajas | Costes y controles |
+|---|---|---|---|
+| **A. Configuración fija en backend** | Lista estructurada con identificador estable, banco, titular, tipo, número como cadena, identificación opcional, texto de instrucciones, estado y orden. Cambios mediante configuración de entorno respaldada por despliegue. Definir una lectura autorizada y una clave de versión o instantánea al crear el pedido. | Superficie operativa pequeña y sin editor nuevo. Acceso de escritura limitado a quienes administran el despliegue. | Cada modificación depende de despliegue y validación operativa. Una lista de entorno mutable por sí sola no conserva instrucciones históricas. El dato que llega al navegador debe limitarse a lo necesario para transferir. |
+| **B. Cuentas administrables** | Tabla con ID, estado, orden y versiones inmutables. Permisos de finanzas o ADMIN según decisión. Pantalla para alta, edición y desactivación, con auditoría de actor y fecha. Extender los contratos existentes o definir los recursos en SDD antes de nombrar endpoints. | Rotación y varias cuentas sin despliegue. Historial, control de permisos y trazabilidad operativa. | Mayor coste de implementación, soporte y pruebas. Requiere control contra ediciones concurrentes, confirmación y auditoría de cambios sensibles. Desactivar debe impedir nuevas selecciones conservando la versión asociada a pedidos históricos. |
+
+Propuesta de persistencia común. Guardar una versión inmutable o instantánea de datos de transferencia asociados al pedido cuando se confirme la selección. Una edición crea otra versión, incluyendo titular, instrucciones y cuenta. Una desactivación retira la versión de nuevas selecciones. Un pedido antiguo sigue mostrando su versión y puede recibir un aviso si producto define una cuenta retirada que ya no debe aceptar abonos. Esa excepción exige una reasignación explícita y auditable. Para pedidos previos a la funcionalidad se necesita decidir una migración o un flujo guiado de selección. Mantener entre servidor y navegador solo los datos necesarios para transferir. Evitar cuentas, identificación y documentos en logs, eventos, analítica y cachés públicas. Nunca almacenar credenciales bancarias en esta funcionalidad.
+
+### Integración funcional compartida
+
+1. Acordar cuándo se selecciona la cuenta y cuándo se crea el pedido. Si la transferencia se hace tras crear el pedido, mostrar el importe persistido y su referencia al confirmar. La política de reserva y plazos sigue siendo una decisión de producto.
+2. Mantener una única lectura y representación tipada de instrucciones. Checkout consulta opciones habilitadas para pedidos nuevos. La confirmación y Mis pedidos cargan la misma información persistida y autorizada para ese pedido. El frontend separa estado de consulta, ausencia de instrucciones y opciones activas.
+3. Mostrar importe exacto y moneda del pedido, banco, titular, tipo y número de cuenta, identificación solo cuando sea necesaria, instrucciones y número de pedido. Etiquetar por separado la posible referencia de transacción bancaria. La referencia del pedido sirve para identificar la compra y `referencia_pasarela` sigue reservada a PASARELA.
+4. Reusar el selector de archivo y la recuperación de V7.1 con `GET /pedidos/{id}/pago`, `POST /multimedia` y `POST /pagos`. Mostrar el estado devuelto por la API. Anthony define layout, copiado de datos, accesibilidad, avisos y estados. Coordinar esos componentes mixtos antes de modificar su presentación.
+
+Pruebas propuestas. Múltiples cuentas y orden estable, rol autorizado para editar, ausencia de datos privados en API pública, cambio de titular o cuenta después de crear el pedido, desactivación y conservación histórica, pedido previo a la funcionalidad, fallo de lectura y coherencia entre confirmación y reanudación. Producto debe acordar número de cuentas, beneficiarios admitidos, visibilidad de identificación y canal operativo para cambios urgentes.
+
+## Idempotencia de creación y registro
+
+- **Clave y alcance.** Proponer una clave opaca aleatoria por intención y operación en `POST /api/v1/pedidos` y `POST /api/v1/pagos`, enviada en un encabezado acordado. El servidor delimita por usuario autenticado y operación. El cliente conserva la clave localmente mientras el resultado sea incierto. Una edición material de un intento ya confirmado o un nuevo intento tras rechazo recibe otra clave.
+- **Huella de la intención.** Persistir SHA-256 de la representación canónica de los campos aceptados y normalizados. Para pago incluir ID de pedido, método, importe y referencia o ID multimedia según contrato. Para pedido vincular la clave a la operación contra el carrito usado al iniciar. Al repetir una clave ya confirmada, consultar primero su registro para poder recuperar un pedido aunque el carrito se haya vaciado con el commit original. Una clave con payload distinto recibe un conflicto explícito propuesto, con código y estado a acordar.
+- **Concurrencia y transacción.** Una restricción única por usuario, operación y clave hace que una solicitud sea propietaria de la ejecución. La mutación y el resultado persistido se confirman atómicamente con el pedido o pago. Una repetición concurrente debe esperar el desenlace o responder con un estado de procesamiento reintentable definido en el contrato. No se ejecuta una segunda mutación. Rollback revierte también el marcador de éxito. Mantener las reglas y bloqueos de stock, cupo y pago activo existentes.
+- **Resultado y vigencia.** Conservar código HTTP, ID y respuesta original mínima no sensible o una representación estable equivalente acordada. La repetición con la misma identidad y huella devuelve el resultado confirmado. Acordar TTL, estado de errores no persistidos y tratamiento de claves vencidas. El sistema debe evitar que purgar una clave convierta un reenvío tardío en otro pedido. Puede conservar un marcador con vigencia mayor y exigir una intención explícitamente nueva.
+- **Carga del comprobante.** Hoy `POST /multimedia` precede a `POST /pagos`. Conservar el ID de carga confirmado para repetir el pago con el mismo payload. Si también se pierde la respuesta de carga, acordar idempotencia de multimedia o una operación de carga y registro asociada. Mantener separado el control de bytes repetidos y la conciliación de dos abonos bancarios reales.
+- **Regresiones.** Misma clave y payload en paralelo, misma clave con payload distinto, distintos usuarios y operaciones, pérdida de respuesta tras commit, desconexión antes de ejecutar, reinicio de proceso, rollback, vencimiento, reenvío después de vaciar carrito, archivo ya asociado y ausencia de duplicados en pagos, pedidos, eventos, avisos y stock.
+
+La propuesta requiere autorización y cambios de SDD, OpenAPI, Laravel y PostgreSQL. La consulta de V7.1 sigue siendo una mitigación para los recursos que el cliente ya puede identificar. El backend es quien puede garantizar una sola mutación.
+
+## Comprobantes — matriz y validación
+
+V7.2 ejecutó la matriz en Laravel local mediante `POST /api/v1/multimedia`, destino `comprobantes`, con imágenes generadas por Chromium y un PDF sintético con tabla de referencias, catálogo, árbol de páginas y cierre.
+
+| Caso | Esperado en propuesta | HTTP obtenido | Evaluación |
+|---|---|---|---|
+| JPEG, PNG, WebP y PDF válidos | Aceptar | 201 en cada formato | Aprobados. |
+| Texto declarado PNG, archivo ausente, archivo vacío y PDF que excede 5 MiB | Rechazar | 422 en cada caso | Aprobados. |
+| PNG cortado a 33 bytes y PDF con cabecera sin estructura | Rechazar | 201 en ambos | Defectos previos reproducidos. |
+| JPEG cortado a 32 bytes y WebP cortado a 24 bytes | Rechazar | 201 en ambos | Defectos de integridad adicionales comprobados. |
+| PNG declarado JPEG y nombrado con extensión JPG | Exigir coherencia o normalizar explícitamente | 201, MIME persistido `image/png` | Discrepancia observada. Decisión contractual sobre rechazo o corrección de nombre. |
+
+Causa. `SubirMultimediaRequest::rules` valida obligatoriedad, archivo, tipo inferido con `mimes` y tamaño. `after` acota PDF al destino de comprobantes. `MultimediaController::store` toma la extensión del nombre del cliente y el MIME detectado. `SubirArchivoMultimedia::execute` almacena el binario y calcula SHA-256. `getimagesizefromstring` se usa para dimensiones y permite continuar aunque no las obtenga. La combinación reconoce cabeceras sin comprobar decodificación completa ni estructura del PDF. Prioridad P2 funcional y dependencia del backend.
+
+Propuesta. Mantener tamaño y MIME como filtros. Validar decodificación completa de JPEG, PNG y WebP con límites de píxeles, memoria y tiempo. Tratar truncamiento y errores de decodificación como inválidos. Validar PDF con parser mantenido, límites de páginas y recursos, y comprobar estructura y lectura efectiva sin ejecutar contenido activo. Acordar cómo tratar PDF cifrados, adjuntos incrustados y documentos que el parser puede reparar. Ejecutar antes de guardar o en cuarentena con promoción tras éxito. Derivar la extensión almacenada del formato validado o rechazar discrepancias conforme al contrato, y conservar los controles de descarga autorizada. Probar archivos válidos, signos de truncamiento, mezcla de tipo/extensión, archivos grandes, bytes vacíos y ausencia de persistencia al rechazar. El estado de legibilidad del archivo no acredita un movimiento bancario.
+
+### Cierre de pruebas V7.2
+
+- **Aprobadas.** Carrera de cupos mediante dos procesos Laravel y dos clientes ficticios. Con capacidad máxima 1, ambos carritos devolvieron 201. Los pedidos devolvieron un 201 `PENDIENTE` y un 400 `PED_SIN_CAPACIDAD`. PostgreSQL confirmó un único pedido de torta. Ambos diálogos administrativos se aprobaron en Chromium, con persistencia verificada por API. También pasó el recorrido combinado de motivo de rechazo, estado aprobado sin reintento y primer pago sobre un pedido pendiente sin pago.
+- **Fallidas según el resultado esperado.** Cuatro comprobantes truncados obtuvieron 201. La discrepancia extensión/MIME obtuvo 201 y requiere decidir si se rechaza o se normaliza. La matriz distingue esos resultados de los formatos válidos.
+- **Omitidas.** Los cuatro PHPUnit de concurrencia del historial siguen omitidos por falta de `pcntl` en Windows. La carrera HTTP de cupo es evidencia independiente. La combinación temporal no ejecuta CI remoto.
+- **Pendientes.** Validar límites y política de PDF con backend, aprobar contratos bancarios e idempotencia, decidir manejo de cuentas retiradas y ejecutar las regresiones del contrato que se apruebe. No se hicieron pagos reales.
