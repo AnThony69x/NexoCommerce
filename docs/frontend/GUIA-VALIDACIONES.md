@@ -85,7 +85,32 @@ No hace falta tratarlo en cada pantalla: usa `mensajeDeError(falla)`.
 
 El backend exige `password_nueva_confirmation` (regla `confirmed`). El servicio debe enviarla junto con `password_nueva`.
 
-## 7. Lista de comprobación para adoptar una pantalla
+## 7. Filtros de escritura (que no se pueda teclear lo imposible)
+
+Validar al enviar no basta si el campo deja teclear `32432` como nombre o `dafsfasdf` como teléfono. `utils/validaciones/filtros.ts` bloquea **la tecla** que no corresponde. Regla de diseño: **solo se bloquea lo que se teclea; lo que se pega, se borra o se autocompleta se conserva tal cual**, y el validador decide al enviar. Así nunca se cambia en silencio la dirección o el nombre de alguien (acordado en la revisión del PR de Login y Registro).
+
+| Filtro | Al teclear permite | Al pegar |
+|---|---|---|
+| `escrituraNombre` | letras (con tildes y ñ), espacio, `'`, `.` y `-`; empieza con letra | se conserva; el validador explica |
+| **Correo** (login y registro) | **no se filtra**: se conserva tal cual y lo valida `validarCorreo` (errores al salir del campo y luego en vivo) | se conserva; al enviar se normaliza a minúsculas y sin espacios en los extremos. Un filtro puede quitar un carácter válido (el apóstrofo de `o'brien@…`) y registrar otra dirección |
+| `escrituraTelefonoEcuador` | dígitos; el primero 9; hasta 9 | con `+593`, `593`, `0` inicial o separadores deja los 9 dígitos; si no es un móvil de Ecuador se conserva y lo rechaza el validador |
+
+```tsx
+const campo = register('nombre', { validate: (v) => validarNombrePersona(v) })
+<input
+  {...campo}
+  onChange={(e) => {
+    e.target.value = escrituraNombre(getValues('nombre') ?? '', e.target.value)
+    void campo.onChange(e)
+  }}
+/>
+```
+
+- **No pongas `maxLength` en estos campos:** el navegador recorta lo que se pega antes de que el filtro lo vea (por ejemplo `+593991234567` quedaría en 5 dígitos). El límite lo aplica el filtro al teclear y lo explica el validador al pegar.
+- **Normaliza al enviar,** no al escribir: `normalizarCorreo` (minúsculas y sin espacios en los extremos), `normalizarEspacios` para el nombre y `telefonoEcuadorParaApi` para el teléfono (`+593` más 9 dígitos, cumple el CHECK de la BD).
+- **El teléfono de Registro** es solo móvil de Ecuador por decisión de producto. Los formularios que deban admitir fijos o internacionales (Perfil) usan `validarTelefono`, no estos filtros.
+
+## 8. Lista de comprobación para adoptar una pantalla
 
 - [ ] Cada campo usa `CampoFormulario` y un validador (no reglas escritas a mano).
 - [ ] Los textos están en español, dicen qué corregir y no solo "inválido".

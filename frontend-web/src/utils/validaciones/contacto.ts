@@ -51,3 +51,21 @@ export function validarTelefono(valor: string, opciones: { obligatorio?: boolean
   if (digitos > 15) return 'El teléfono no puede superar 15 dígitos.'
   return true
 }
+
+export const PREFIJO_TELEFONO_EC = '+593'
+
+/**
+ * Móvil de Ecuador escrito sin el prefijo ni el 0 inicial: 9 dígitos que empiezan con 9
+ * (por ejemplo 991234567). Con `obligatorio: false` acepta vacío.
+ */
+export function validarTelefonoEcuador(valor: string, opciones: { obligatorio?: boolean } = {}): Resultado {
+  const { obligatorio = true } = opciones
+  if (!valor) return obligatorio ? 'El teléfono es obligatorio.' : true
+  if (!/^9\d{8}$/.test(valor)) return 'Escribe 9 dígitos que empiecen con 9, sin el 0 inicial. Ejemplo: 991234567.'
+  return true
+}
+
+/** Valor para enviar al backend: `+593` más los 9 dígitos (cumple `^\+?[0-9]{7,15}$` de la BD). */
+export function telefonoEcuadorParaApi(valor: string): string {
+  return `${PREFIJO_TELEFONO_EC}${valor}`
+}

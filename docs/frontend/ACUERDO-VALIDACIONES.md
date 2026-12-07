@@ -124,6 +124,10 @@ Pasos:
 - **Errores 422:** varios errores hacia el mismo control se juntan en un solo mensaje, y los alias simultáneos no se pisan.
 - **Cédula y RUC:** heurística histórica (módulo 10 y 11) sin contrato de persistencia; no se usa para bloquear.
 
+- **Teléfono por formulario:** el **Registro** admite solo un celular ecuatoriano, **opcional**: prefijo `+593` fijo y 9 dígitos que empiezan con 9, sin el 0 inicial (se envía como `+593…`). El **Perfil** admite además fijos e internacionales (`validarTelefono`, 7 a 15 dígitos). Es una decisión de producto, no una incompatibilidad con el backend.
+- **Correo:** no se filtra al escribir, ni en Login ni en Registro. Se conserva lo escrito o pegado, se valida (errores al salir del campo y luego en vivo; los espacios interiores y los caracteres no admitidos se rechazan, no se eliminan) y se normaliza solo al enviar, sin quitar caracteres válidos.
+- **Filtros de escritura:** solo para nombre y teléfono de Registro; bloquean la tecla, nunca alteran lo pegado.
+
 ## 10. Puntos acordados
 
 - [x] Una sola ubicación del núcleo: `utils/validaciones/` y `components/formularios/`.
