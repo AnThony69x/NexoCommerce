@@ -1,11 +1,22 @@
-# Flujo de trabajo del frontend (zona A y zona B)
+# Flujo de trabajo del frontend (UI/UX y lógica)
 
-Acordado entre las dos zonas para trabajar en paralelo, con menos rondas de revisión dentro de los PR. Complementa a `README-tienda.md` y `README-admin.md`.
+Acordado entre las dos personas para trabajar en paralelo, con menos rondas de revisión dentro de los PR. Complementa a `README-tienda.md` y `README-admin.md`.
 
-## 1. Zonas y ramas
+## 1. Reparto por especialidad y ramas
 
-- **Zona A (tienda del cliente)** y **zona B (administración y cuenta)** trabajan cada una en su zona y en ramas independientes `frontend-web/<tema>`, creadas desde `feat/desarrollo`. El nombre debe empezar por `frontend-web/` para que el CI corra en cada push.
-- Si algo **compartido** (`index.html`, `index.css`, `AppRouter.tsx`, `package.json`, `components/common/`, `services/api.ts`, `utils/validaciones/`) o un archivo **de la zona del otro** necesita cambiar, **se coordina antes de implementarlo**: se avisa, se acuerda quién lo hace y se hace en una rama aparte, con el cambio mínimo.
+> **Vigente desde el 2026-12-07.** Hasta esa fecha el trabajo se repartió por zonas (A: tienda del cliente; B: administración y cuenta). Para la etapa final se reparte por especialidad, sobre todo el frontend. Los PR abiertos no cambian y no se pierde ningún avance.
+
+| Persona | Responsabilidad | Incluye |
+|---|---|---|
+| **UI/UX y parte visual** | La capa visual de **toda** la aplicación (tienda y administración) | Diseño responsivo, componentes visuales, estilos, animaciones, accesibilidad visual, consistencia de interfaces, Lighthouse y rendimiento visual |
+| **Lógica de negocio e integración** | Todo lo funcional | Validaciones, contratos de la API, servicios y hooks, estados y permisos, formularios, manejo de errores, pruebas funcionales, integración con el backend, WebSockets, infraestructura y CI/CD |
+
+**Frontera entre ambas:** UI/UX edita JSX, clases, estilos, animaciones y accesibilidad visual; no toca hooks, servicios, validaciones, manejadores de envío ni contratos. Lógica no edita estilos ni la estructura visual. Cuando un componente mezcle ambas cosas se separa **de forma progresiva** en un hook (lógica) y un componente visual (presentación), y **se acuerda antes** quién lo separa, para no modificar el mismo archivo a la vez.
+
+**Orden de trabajo en el panel administrativo:** la parte visual del panel empieza cuando los PR funcionales de administración (V1 a V4) estén integrados, para no generar conflictos sobre los mismos archivos.
+
+- Ambas personas trabajan en ramas independientes `frontend-web/<tema>`, creadas desde `feat/desarrollo`. El nombre debe empezar por `frontend-web/` para que el CI corra en cada push.
+- Si algo **compartido** (`index.html`, `index.css`, `AppRouter.tsx`, `package.json`, `components/common/`, `services/api.ts`, `utils/validaciones/`) o un archivo **cuya lógica o cuya capa visual es del otro** necesita cambiar, **se coordina antes de implementarlo**: se avisa, se acuerda quién lo hace y se hace en una rama aparte, con el cambio mínimo.
 - `feat/desarrollo` es la rama de integración. A `main` solo llega código terminado, con CI en verde y la revisión del otro.
 
 ## 2. Pasos de cada cambio
