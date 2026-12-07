@@ -1,3 +1,4 @@
+import { mensajeDeError } from '../../utils/validaciones'
 import AdminResourceState from '../../components/admin/AdminResourceState'
 import AdminDialog from '../../components/admin/AdminDialog'
 import { useRef, useState } from 'react'
@@ -47,13 +48,6 @@ export default function AdminProductionPage() {
   }
 
   async function guardar(dato: Omit<AdminProductionConfig, 'id'>) {
-    if (dato.capacidad_ocupada > dato.capacidad_maxima) {
-      setMensaje({
-        tipo: 'error',
-        texto: 'La capacidad ocupada no puede superar la máxima.',
-      })
-      return
-    }
     if (guardandoRef.current) return
     guardandoRef.current = true
     setGuardando(true)
@@ -68,8 +62,6 @@ export default function AdminProductionPage() {
       }
       setMostrarFormulario(false)
       setEditando(undefined)
-    } catch (error) {
-      setMensaje({ tipo: 'error', texto: error instanceof Error ? error.message : 'No se pudo guardar la configuración.' })
     } finally {
       guardandoRef.current = false
       setGuardando(false)
@@ -82,7 +74,7 @@ export default function AdminProductionPage() {
       setConfirmando(undefined)
       setMensaje({ tipo: 'exito', texto: `Configuración ${item.activo ? 'desactivada' : 'activada'}.` })
     } catch (error) {
-      throw error instanceof Error ? error : new Error('No se pudo cambiar el estado de la configuración.')
+      throw new Error(mensajeDeError(error, 'No se pudo cambiar el estado de la configuración.'), { cause: error })
     }
   }
 
@@ -112,7 +104,6 @@ export default function AdminProductionPage() {
 
       {mostrarFormulario && (
         <AdminDialog titulo={editando ? 'Editar configuración de capacidad' : 'Crear configuración de capacidad'} onCerrar={cerrarFormulario} ocupado={guardando}>
-          <AdminFeedback mensaje={mensaje} />
           <AdminResourceState recurso={recursoCategorias} nombre="Categorías" />
           <fieldset disabled={guardando || !recursoCategorias.data} className="min-w-0">
             <ProductionForm
