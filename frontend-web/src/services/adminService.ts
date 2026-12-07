@@ -360,8 +360,8 @@ export async function obtenerDashboardAdmin() {
   } satisfies AdminDashboard
 }
 
-export async function verificarPago(id: string, estado: 'APROBADO' | 'RECHAZADO') {
-  await apiClient.patch(`/admin/pagos/${id}/verificar`, { estado })
+export async function verificarPago(id: string, estado: 'APROBADO' | 'RECHAZADO', comentario?: string) {
+  await apiClient.patch(`/admin/pagos/${id}/verificar`, { estado, ...(comentario ? { comentario_revision: comentario } : {}) })
 }
 
 export async function listarUsuariosAdmin() {

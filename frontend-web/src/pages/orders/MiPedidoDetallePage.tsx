@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useRef } from 'react'
 import AccountNav from '../../components/account/AccountNav'
 import AccountStatusBadge from '../../components/account/AccountStatusBadge'
 import BackButton from '../../components/common/BackButton'
@@ -7,9 +7,9 @@ import AdminEmptyState from '../../components/admin/AdminEmptyState'
 import { ApiErrorState, LoadingState } from '../../components/common/RequestState'
 import { useAsync } from '../../hooks/useAsync'
 import { obtenerMiPedido } from '../../services/ordersService'
-import { registrarPago } from '../../services/paymentsService'
+import { useOrderPaymentRetry } from '../../hooks/useOrderPaymentRetry'
+import { mensajeDeError } from '../../utils/validaciones'
 import PaymentMethodSelector from '../../components/checkout/PaymentMethodSelector'
-import type { PaymentMethod } from '../../types/checkout'
 import { formatPrice } from '../../utils/formatPrice'
 
 const ETIQUETA_PAGO: Record<string, string> = {
@@ -19,48 +19,25 @@ const ETIQUETA_PAGO: Record<string, string> = {
 
 export default function MiPedidoDetallePage() {
   const { id } = useParams<{ id: string }>()
-  const [metodoNuevoPago, setMetodoNuevoPago] = useState<PaymentMethod>('PASARELA')
-  const [referenciaNuevoPago, setReferenciaNuevoPago] = useState('')
-  const [comprobanteNuevoPago, setComprobanteNuevoPago] = useState<File | null>(null)
-  const [enviandoPago, setEnviandoPago] = useState(false)
-  const [errorPago, setErrorPago] = useState<string | undefined>(undefined)
-  const [mensajePago, setMensajePago] = useState<string | undefined>(undefined)
-  const {
-    data: pedido,
-    loading,
-    error,
-    recargar,
-  } = useAsync(() => obtenerMiPedido(id ?? ''), [id])
+  return <DetallePedido key={id} id={id} />
+}
 
-  async function registrarPagoDeNuevo() {
-    if (!id || !pedido || enviandoPago) return
-    if (metodoNuevoPago === 'TRANSFERENCIA' && !comprobanteNuevoPago) {
-      setErrorPago('Selecciona el comprobante de transferencia.')
-      return
-    }
-    if (metodoNuevoPago === 'PASARELA' && !referenciaNuevoPago.trim()) {
-      setErrorPago('Ingresa la referencia de pago.')
-      return
-    }
-    setEnviandoPago(true)
-    setErrorPago(undefined)
-    setMensajePago(undefined)
+function DetallePedido({ id }: { id?: string }) {
+  const { data: pedido, loading, error, recargar } = useAsync(async () => {
+    if (!id || !/^[1-9]\d*$/.test(id)) return null
     try {
-      await registrarPago({
-        pedidoId: id,
-        monto: pedido.total,
-        metodo: metodoNuevoPago,
-        referencia: referenciaNuevoPago,
-        comprobante: comprobanteNuevoPago,
-      })
-      setMensajePago('Nuevo pago registrado y pendiente de revisión.')
-      await recargar()
-    } catch (error) {
-      setErrorPago(error instanceof Error ? error.message : 'No se pudo registrar el pago.')
-    } finally {
-      setEnviandoPago(false)
+      return await obtenerMiPedido(id)
+    } catch (causa) {
+      throw new Error(mensajeDeError(causa, 'No se pudo cargar el pedido.'), { cause: causa })
     }
-  }
+  }, [id])
+  const pago = useOrderPaymentRetry(id, pedido, recargar)
+  const selector = useRef<HTMLFieldSetElement>(null)
+  useEffect(() => {
+    if (pago.campos.referencia || pago.campos.comprobante) {
+      selector.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    }
+  }, [pago.campos])
 
   if (loading) {
     return (
@@ -151,26 +128,30 @@ export default function MiPedidoDetallePage() {
             </p>
             <p className="mt-1 text-sm text-stone-600">
               Estado del pago: {pedido.pago_estado ?? 'PENDIENTE'}.
-              {pedido.pago_estado === 'RECHAZADO' && ' Puedes registrar un nuevo pago.'}
+              {pago.habilitado && ' Puedes registrar un nuevo pago.'}
             </p>
           </div>
         </section>
 
-        {pedido.pago_estado === 'RECHAZADO' && (
+        {pago.mensaje && <p role="status" className="text-sm text-emerald-800">{pago.mensaje}</p>}
+        {pago.habilitado && !pago.registrado && (
           <section className="space-y-4 rounded-2xl border border-amber-200 bg-amber-50/60 p-5 sm:p-6">
             <h2 className="text-lg font-semibold text-stone-800">Registrar otro pago</h2>
+            <fieldset ref={selector} disabled={pago.enviando} className="min-w-0">
             <PaymentMethodSelector
-              paymentMethod={metodoNuevoPago}
-              onPaymentMethodChange={setMetodoNuevoPago}
-              referenciaPasarela={referenciaNuevoPago}
-              onReferenciaChange={setReferenciaNuevoPago}
-              comprobante={comprobanteNuevoPago}
-              onComprobanteChange={setComprobanteNuevoPago}
-              error={errorPago}
+              paymentMethod={pago.metodo}
+              onPaymentMethodChange={pago.cambiarMetodo}
+              referenciaPasarela={pago.referencia}
+              onReferenciaChange={pago.setReferencia}
+              comprobante={pago.comprobante}
+              onComprobanteChange={pago.setComprobante}
+              error={pago.error}
+              errorReferencia={pago.campos.referencia}
+              errorComprobante={pago.campos.comprobante}
             />
-            {mensajePago && <p role="status" className="text-sm text-emerald-800">{mensajePago}</p>}
-            <button type="button" onClick={() => void registrarPagoDeNuevo()} disabled={enviandoPago} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-stone-800 px-5 py-3 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-60">
-              {enviandoPago ? 'Registrando…' : 'Registrar pago'}
+            </fieldset>
+            <button type="button" onClick={() => void pago.enviar()} disabled={pago.enviando} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-stone-800 px-5 py-3 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-60">
+              {pago.enviando ? 'Registrando…' : 'Registrar pago'}
             </button>
           </section>
         )}

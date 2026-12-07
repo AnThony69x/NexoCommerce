@@ -5,14 +5,15 @@ import AdminDialog from '../../components/admin/AdminDialog'
 import { ComprobantePrivado } from '../../components/admin/ComprobanteDialog'
 import { formatPrice } from '../../utils/formatPrice'
 import { useMemo, useState, type ReactNode } from 'react'
-import AdminConfirmModal from '../../components/admin/AdminConfirmModal'
+import PaymentReviewDialog from '../../components/admin/PaymentReviewDialog'
+import { useAdminPaymentReview } from '../../hooks/useAdminPaymentReview'
 import AdminEmptyState from '../../components/admin/AdminEmptyState'
 import AdminFeedback from '../../components/admin/AdminFeedback'
 import AdminSectionHeader from '../../components/admin/AdminSectionHeader'
 import AdminStatusBadge from '../../components/admin/AdminStatusBadge'
 import AdminTable from '../../components/admin/AdminTable'
-import { useAdmin, useAdminResource } from '../../contexts/AdminContext'
-import type { AdminFeedbackMessage, AdminPayment } from '../../types/admin'
+import { useAdminResource } from '../../contexts/AdminContext'
+import type { AdminPayment } from '../../types/admin'
 
 const claseInput =
   'rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-800 outline-none focus:border-stone-500'
@@ -20,39 +21,24 @@ const claseInput =
 export default function AdminPaymentsPage() {
   const recurso = useAdminResource('pagos')
   const pagos = recurso.data ?? []
-  const { cambiarEstadoPago } = useAdmin()
+  const revision = useAdminPaymentReview(pagos, recurso.recargar)
   const [filtroEstado, setFiltroEstado] = useAdminQueryFilter('estado', ['PENDIENTE', 'APROBADO', 'RECHAZADO'], 'todos')
   const [filtroMetodo, setFiltroMetodo] = useState('todos')
-  const [confirmando, setConfirmando] = useState<
-    { pago: AdminPayment; estado: 'APROBADO' | 'RECHAZADO' } | undefined
-  >(undefined)
   const [pagoSeleccionadoId, setPagoSeleccionadoId] = useState<string>()
   const detalle = pagos.find((pago) => pago.id === pagoSeleccionadoId)
   const revisores = useAdminResource('usuarios', Boolean(detalle?.revisorId))
   const usuarios = revisores.data ?? []
-  const [mensaje, setMensaje] = useState<AdminFeedbackMessage | null>(null)
   const filtrados = useMemo(
     () =>
-      pagos.filter((item) => {
+      (recurso.data ?? []).filter((item) => {
         const coincideEstado =
           filtroEstado === 'todos' || item.estado === filtroEstado
         const coincideMetodo =
           filtroMetodo === 'todos' || item.metodo === filtroMetodo
         return coincideEstado && coincideMetodo
       }),
-    [pagos, filtroEstado, filtroMetodo],
+    [recurso.data, filtroEstado, filtroMetodo],
   )
-
-  async function confirmarCambio() {
-    if (!confirmando) return
-    try {
-      await cambiarEstadoPago(confirmando.pago.id, confirmando.estado)
-      setMensaje({ tipo: 'exito', texto: `Pago ${confirmando.estado.toLowerCase()}.` })
-      setConfirmando(undefined)
-    } catch (error) {
-      throw error instanceof Error ? error : new Error('No se pudo verificar el pago.')
-    }
-  }
 
   return (
     <AdminResourceState recurso={recurso} nombre="Pagos">
@@ -62,7 +48,7 @@ export default function AdminPaymentsPage() {
         descripcion="Revisa los pagos registrados y verifica las transferencias pendientes."
       />
 
-      <AdminFeedback mensaje={mensaje} />
+      <AdminFeedback mensaje={revision.mensaje} />
 
       <div className="flex flex-wrap gap-2">
         <select
@@ -127,12 +113,12 @@ export default function AdminPaymentsPage() {
                   }} className="font-medium text-stone-800 hover:underline">
                     Ver detalle
                   </button>
-                  {item.estado === 'PENDIENTE' && (
+                  {item.estado === 'PENDIENTE' && (!item.pedidoEstado || item.pedidoEstado === 'PENDIENTE') && (
                     <>
                       <button
                         type="button"
                         onClick={() =>
-                          setConfirmando({ pago: item, estado: 'APROBADO' })
+                          revision.abrir(item, 'APROBADO')
                         }
                         className="font-medium text-emerald-700 hover:underline"
                       >
@@ -141,7 +127,7 @@ export default function AdminPaymentsPage() {
                       <button
                         type="button"
                         onClick={() =>
-                          setConfirmando({ pago: item, estado: 'RECHAZADO' })
+                          revision.abrir(item, 'RECHAZADO')
                         }
                         className="font-medium text-rose-700 hover:underline"
                       >
@@ -163,14 +149,7 @@ export default function AdminPaymentsPage() {
           onCerrar={() => setPagoSeleccionadoId(undefined)} />
       )}
 
-      <AdminConfirmModal
-        abierto={confirmando !== undefined}
-        titulo={`${confirmando?.estado === 'APROBADO' ? 'Aprobar' : 'Rechazar'} pago`}
-        descripcion={`¿Confirmas cambiar el pago de ${confirmando?.pago.pedidoNumero} a ${confirmando?.estado}?`}
-        textoConfirmar={confirmando?.estado === 'APROBADO' ? 'Aprobar' : 'Rechazar'}
-        onCancelar={() => setConfirmando(undefined)}
-        onConfirmar={confirmarCambio}
-      />
+      {revision.confirmando && <PaymentReviewDialog revision={revision} />}
     </div>
     </AdminResourceState>
   )
