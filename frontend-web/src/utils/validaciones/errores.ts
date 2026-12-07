@@ -1,5 +1,5 @@
 import { ApiError } from '../../types/api'
-import { MENSAJES_CAMPO, MENSAJES_CODIGO, MENSAJE_CAMPO_GENERICO } from './mensajes'
+import { MENSAJES_CAMPO, MENSAJES_CODIGO, MENSAJE_CAMPO_GENERICO, buscarMensaje } from './mensajes'
 
 export const MENSAJES_ESTADO: Record<number, string> = {
   0: 'No pudimos conectar con el servidor. Revisa tu conexión a internet e inténtalo de nuevo.',
@@ -19,15 +19,18 @@ export const MENSAJES_ESTADO: Record<number, string> = {
 export function mensajeDeError(error: unknown, porDefecto = 'No se pudo completar la acción. Inténtalo de nuevo.'): string {
   if (error instanceof ApiError) {
     // Solo textos del catálogo: por código de negocio, por estado o el genérico. Nunca el texto del servidor.
-    if (error.codigoError && MENSAJES_CODIGO[error.codigoError]) return MENSAJES_CODIGO[error.codigoError]
-    return MENSAJES_ESTADO[error.status] ?? (error.status >= 500 ? MENSAJES_ESTADO[500] : porDefecto)
+    return (
+      buscarMensaje(MENSAJES_CODIGO, error.codigoError) ??
+      buscarMensaje(MENSAJES_ESTADO, error.status) ??
+      (error.status >= 500 ? MENSAJES_ESTADO[500] : porDefecto)
+    )
   }
   return porDefecto
 }
 
 /** Mensaje de campo del catálogo (por su texto exacto) o el genérico. */
 function mensajeCampoSeguro(mensaje: string): string {
-  return MENSAJES_CAMPO[mensaje] ?? MENSAJE_CAMPO_GENERICO
+  return buscarMensaje(MENSAJES_CAMPO, mensaje) ?? MENSAJE_CAMPO_GENERICO
 }
 
 /**

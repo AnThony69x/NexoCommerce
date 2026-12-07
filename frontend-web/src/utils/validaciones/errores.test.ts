@@ -35,6 +35,15 @@ describe('mensajeDeError', () => {
     expect(mensajeDeError(new ApiError(409, 'Detalle interno', undefined, 'CODIGO_NUEVO'))).toContain('conflicto')
   })
 
+  it.each(['constructor', '__proto__', 'toString', 'hasOwnProperty'])(
+    'un codigo_error como "%s" no devuelve propiedades del prototipo',
+    (codigo) => {
+      const texto = mensajeDeError(new ApiError(400, 'x', undefined, codigo), 'Por defecto')
+      expect(typeof texto).toBe('string')
+      expect(texto).toBe('Por defecto')
+    },
+  )
+
   it('maneja errores que no son de la API', () => {
     expect(mensajeDeError(new Error('Falló algo'))).toBe('No se pudo completar la acción. Inténtalo de nuevo.')
     expect(mensajeDeError('???', 'Por defecto')).toBe('Por defecto')
@@ -65,6 +74,10 @@ describe('erroresDeServidor', () => {
   it('reemplaza los mensajes técnicos o sin traducir del servidor', () => {
     const e = new ApiError(422, 'x', { a: ['The a field is required.', 'SQLSTATE[23505] duplicado'] })
     expect(erroresDeServidor(e)).toEqual({ a: [G, G] })
+  })
+
+  it.each(['constructor', '__proto__', 'toString'])('un mensaje de campo "%s" se reemplaza por el genérico', (mensaje) => {
+    expect(erroresDeServidor(new ApiError(422, 'x', { a: [mensaje] }))).toEqual({ a: [G] })
   })
 
   it('solo lee errores de campo en 422', () => {
