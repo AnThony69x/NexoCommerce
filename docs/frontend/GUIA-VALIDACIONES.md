@@ -48,7 +48,7 @@ import { validarTelefono } from '../../utils/validaciones'
 | Referencia de pago | `validarReferenciaPago` | 4 a 255 |
 | Cantidad / monto | `validarCantidad(v, stock)` / `validarMonto`; `limitarCantidad(n, stock)` para selectores con − y + | `limitarCantidad` corrige el valor (mín. 1, tope del stock, 0 = agotado) |
 | Fecha de entrega | `validarFechaEntrega` y `fechaMinimaEntrega()` (para el `min` del input) | 3 días de anticipación: regla **solo del frontend** |
-| Imagen / comprobante | `validarImagenDiseno` / `validarComprobante` | tipo, extensión y 5 MB |
+| Imagen / comprobante | `validarImagen(archivo, 'La portada')` (mensaje con el nombre del campo), `validarImagenDiseno` (diseño del cliente) y `validarComprobante` | tipo, extensión y 5 MB |
 | Cédula / RUC | `validarCedulaEcuador` / `validarRucEcuador` | **solo frontend**: el backend no guarda el dato todavía; es una heurística, no para bloquear sin permitir corregir |
 
 ## 4. Errores de la API
