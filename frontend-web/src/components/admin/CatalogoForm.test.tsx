@@ -70,4 +70,26 @@ describe('Formularios del catálogo administrativo', () => {
     expect(nombre.value).toBe('Producto ficticio')
   })
 
+  it('cambia los campos por tipo y asocia el 422 de la especialización visible', async () => {
+    const guardar = vi.fn().mockRejectedValue(new ApiError(422, 'Texto interno', {
+      'sublimacion.tipo_material': ['Texto interno'],
+    }))
+    render(<ProductForm categorias={[categoria]} onGuardar={guardar} onCancelar={vi.fn()} />)
+    expect(screen.getByLabelText(/Porciones/)).toBeTruthy()
+    fireEvent.change(screen.getByLabelText(/Tipo/), { target: { value: 'DETALLE' } })
+    expect(screen.queryByLabelText(/Porciones/)).toBeNull()
+    expect(screen.getByLabelText(/Stock/)).toBeTruthy()
+    fireEvent.change(screen.getByLabelText(/Tipo/), { target: { value: 'SUBLIMACION' } })
+    expect(screen.queryByLabelText(/Stock/)).toBeNull()
+    const material = screen.getByLabelText(/Tipo de material/) as HTMLInputElement
+    fireEvent.change(material, { target: { value: 'Cerámica' } })
+    fireEvent.change(screen.getByLabelText(/Nombre/), { target: { value: 'Taza ficticia' } })
+    fireEvent.change(screen.getByLabelText(/Precio base/), { target: { value: '12.00' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar producto' }))
+    await waitFor(() => expect(document.activeElement).toBe(material))
+    expect(material.getAttribute('aria-invalid')).toBe('true')
+    expect(material.value).toBe('Cerámica')
+    expect(screen.queryByText('Texto interno')).toBeNull()
+  })
+
 })

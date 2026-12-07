@@ -11,7 +11,7 @@ La Zona B mantiene los listados, las altas, las ediciones y las acciones de acti
 
 La línea base inicial tuvo 260 pruebas aprobadas. Con el PR #33 integrado y las tres pruebas nuevas, pasaron 289 pruebas, lint con cero errores y siete advertencias preexistentes, y build. Chromium contra Laravel y PostgreSQL locales verificó alta, edición y desactivación de ambos recursos con datos ficticios. En ambos formularios comprobó foco y atributos de error y ausencia de desbordamiento de página a 320, 375, 768, 1024 y 1440 px.
 
-Evidencias locales en `/home/mintriago123/Imágenes/NexoCommerce/Zona-B/V2/`.
+Evidencias locales en `NexoCommerce/Zona-B/V2/` dentro del directorio de imágenes local.
 
 ## Seguimiento
 
