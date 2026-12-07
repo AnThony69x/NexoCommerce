@@ -1,4 +1,5 @@
 import AdminResourceState from '../../components/admin/AdminResourceState'
+import { mensajeDeError } from '../../utils/validaciones'
 import AdminDialog from '../../components/admin/AdminDialog'
 import { useRef, useMemo, useState } from 'react'
 import AdminConfirmModal from '../../components/admin/AdminConfirmModal'
@@ -13,7 +14,7 @@ import type { AdminCategory, AdminFeedbackMessage } from '../../types/admin'
 
 export default function AdminCategoriesPage() {
   const recurso = useAdminResource('categorias')
-  const categorias = recurso.data ?? []
+  const categorias = useMemo(() => recurso.data ?? [], [recurso.data])
   const { crearCategoria, actualizarCategoria, alternarCategoria } = useAdmin()
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [editando, setEditando] = useState<AdminCategory | undefined>(undefined)
@@ -53,8 +54,6 @@ export default function AdminCategoriesPage() {
       }
       setMostrarFormulario(false)
       setEditando(undefined)
-    } catch (error) {
-      setMensaje({ tipo: 'error', texto: error instanceof Error ? error.message : 'No se pudo guardar la categoría.' })
     } finally {
       guardandoRef.current = false
       setGuardando(false)
@@ -67,7 +66,7 @@ export default function AdminCategoriesPage() {
       setConfirmando(undefined)
       setMensaje({ tipo: 'exito', texto: `Categoría ${item.activo ? 'desactivada' : 'activada'}.` })
     } catch (error) {
-      throw error instanceof Error ? error : new Error('No se pudo cambiar el estado de la categoría.')
+      throw new Error(mensajeDeError(error, 'No se pudo cambiar el estado de la categoría.'), { cause: error })
     }
   }
 
@@ -141,7 +140,6 @@ export default function AdminCategoriesPage() {
 
       {mostrarFormulario && (
         <AdminDialog titulo={editando ? 'Editar categoría' : 'Crear categoría'} onCerrar={cerrarFormulario} ocupado={guardando}>
-          <AdminFeedback mensaje={mensaje} />
           <fieldset disabled={guardando} className="min-w-0">
             <CategoryForm
               inicial={editando}
