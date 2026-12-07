@@ -104,7 +104,8 @@ NexoCommerce/
 │
 ├── .gitignore
 ├── README.md
-└── docker-compose.yml
+├── docker-compose.yml
+└── docker-compose.local.yml  Postgres 17 solo para desarrollo local (ver "Desarrollo local")
 ```
 
 ## Características principales

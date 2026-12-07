@@ -2,6 +2,8 @@
 
 Guía de trabajo para mejorar el frontend de NexoCommerce entre dos personas sin pisarse. Esta es la guía de la **zona A** y se trabaja en la rama `frontend-web/tienda`. La otra persona trabaja la zona **B — Panel admin y cuenta** en la rama `frontend-web/admin` (su guía: `docs/frontend/README-admin.md`).
 
+> **Reparto vigente desde el 2026-12-07:** el frontend se divide ahora por especialidad (UI/UX y parte visual de todo el frontend; lógica de negocio e integración), no por zona. Esta guía se conserva como referencia de lo que cubría esta zona; el reparto actual y la frontera entre ambos está en [`FLUJO-DE-TRABAJO.md`](FLUJO-DE-TRABAJO.md).
+
 > **Flujo de trabajo acordado entre las dos zonas** (ramas independientes, revisión preventiva con GitHub Compare, hallazgos P0 a P3 y quién integra): [`FLUJO-DE-TRABAJO.md`](FLUJO-DE-TRABAJO.md).
 
 > **Plan detallado de mejora por fases (evaluación y tareas): [`PLAN-MEJORA-TIENDA.md`](PLAN-MEJORA-TIENDA.md).**
