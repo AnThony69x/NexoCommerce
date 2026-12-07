@@ -166,16 +166,6 @@ export default function AdminLayout() {
               </p>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setConfirmarSalida(true)}
-            aria-label="Cerrar sesión"
-            title="Cerrar sesión"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-rose-300/40 text-rose-200 transition-colors hover:bg-rose-500/15 hover:text-white focus-visible:outline-2 focus-visible:outline-rose-300 motion-reduce:transition-none"
-          >
-            <IconoAnimado Icono={LogoutIcon} size={18} continuo={false} />
-          </button>
           <Link
             to="/"
             className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-white/25 px-3 py-2 text-center text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-amber-300"
@@ -184,7 +174,6 @@ export default function AdminLayout() {
             <span className="hidden sm:inline">Ver la tienda</span>
             <span className="sm:hidden">Tienda</span>
           </Link>
-          </div>
         </div>
         {/* Franja con el color del área actual, para orientarse de un vistazo. */}
         <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-1 ${seccion?.tono.barra ?? 'bg-rose-500'}`} />
