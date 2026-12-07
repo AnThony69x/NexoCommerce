@@ -17,3 +17,7 @@ Evidencias locales en `/home/mintriago123/Imágenes/NexoCommerce/Zona-B/V2/`.
 
 - P2. Ampliar la cobertura automatizada de reintentos de red y cambios concurrentes. Comprobar la reactivación y las cargas de imágenes en el recorrido funcional.
 - P2. Completar la comprobación de contraste y la navegación completa con lector de pantalla.
+
+## Seguimiento de la revisión preventiva
+
+Se sustituyó `watch` por `useWatch` en Producto y se estabilizaron las dependencias de los listados. Chromium verificó reactivación de registros ficticios y restauración de su estado, carga real de una imagen, y un fallo de red inducido con dos envíos simultáneos. Solo se hizo una solicitud, el estado de guardado persistió hasta la respuesta y los valores quedaron disponibles para reintentar. Se corrigió el contraste del texto «Sin imagen» observado por axe.

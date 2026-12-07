@@ -55,8 +55,6 @@ export default function CategoryForm({
   })
 
   async function guardar(valores: CategoryFormValues) {
-    if (enviando.current) return
-    enviando.current = true
     setAviso(undefined)
     try {
       await onGuardar({
@@ -82,8 +80,6 @@ export default function CategoryForm({
       if (!primero || errores.length) {
         setAviso({ mensaje: mensajeDeError(error, 'No se pudo guardar la categoría.'), errores, enfocar: !primero })
       }
-    } finally {
-      enviando.current = false
     }
   }
 
@@ -91,7 +87,14 @@ export default function CategoryForm({
     <form
       noValidate
       aria-busy={isSubmitting}
-      onSubmit={(evento) => { void handleSubmit(guardar, () => setAviso(undefined))(evento) }}
+      onSubmit={(evento) => {
+        evento.preventDefault()
+        if (enviando.current) return
+        enviando.current = true
+        void handleSubmit(guardar, () => setAviso(undefined))(evento).finally(() => {
+          enviando.current = false
+        })
+      }}
       className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5"
     >
       {aviso && <AlertaError {...aviso} />}
@@ -136,6 +139,7 @@ export default function CategoryForm({
         <button
           type="button"
           onClick={onCancelar}
+          disabled={isSubmitting}
           className="inline-flex min-h-10 items-center rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:border-stone-500"
         >
           Cancelar

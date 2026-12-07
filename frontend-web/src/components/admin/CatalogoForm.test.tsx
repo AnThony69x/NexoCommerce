@@ -51,4 +51,23 @@ describe('Formularios del catálogo administrativo', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Guardar producto' }))
     await waitFor(() => expect(guardar).toHaveBeenCalledWith(expect.objectContaining({ precio_base: 2.12, stock: 0 })))
   })
+  it('mantiene el estado de guardado ante dos envíos y conserva los valores al fallar la red', async () => {
+    let fallar!: (error: ApiError) => void
+    const guardar = vi.fn(() => new Promise<void>((_, reject) => { fallar = reject }))
+    render(<ProductForm categorias={[categoria]} onGuardar={guardar} onCancelar={vi.fn()} />)
+    const nombre = screen.getByLabelText(/Nombre/) as HTMLInputElement
+    fireEvent.change(nombre, { target: { value: 'Producto ficticio' } })
+    fireEvent.change(screen.getByLabelText(/Tipo/), { target: { value: 'DETALLE' } })
+    fireEvent.change(screen.getByLabelText(/Precio base/), { target: { value: '12.00' } })
+    fireEvent.change(screen.getByLabelText(/Stock/), { target: { value: '1' } })
+    const formulario = nombre.form!
+    fireEvent.submit(formulario)
+    fireEvent.submit(formulario)
+    await waitFor(() => expect(guardar).toHaveBeenCalledTimes(1))
+    expect(formulario.getAttribute('aria-busy')).toBe('true')
+    fallar(new ApiError(0, 'error interno'))
+    await screen.findByText(/No pudimos conectar/)
+    expect(nombre.value).toBe('Producto ficticio')
+  })
+
 })

@@ -217,7 +217,7 @@ export default function AdminProductsPage() {
                       className="h-12 w-12 rounded-lg border border-stone-200 object-cover"
                     />
                   ) : (
-                    <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-stone-100 text-[10px] text-stone-400">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-stone-100 text-[10px] text-stone-600">
                       Sin imagen
                     </span>
                   )
