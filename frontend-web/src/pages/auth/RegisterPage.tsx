@@ -5,8 +5,10 @@ import AuthLayout from '../../components/auth/AuthLayout'
 import AuthTabs from '../../components/auth/AuthTabs'
 import PasswordInput from '../../components/common/PasswordInput'
 import { useAuth } from '../../hooks/useAuth'
-import { ApiError } from '../../types/api'
+import AlertaError from '../../components/formularios/AlertaError'
 import {
+  aplicarErroresServidor,
+  mensajeDeError,
   PREFIJO_TELEFONO_EC,
   escrituraNombre,
   escrituraTelefonoEcuador,
@@ -33,12 +35,14 @@ export default function RegisterPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const { registrar } = useAuth()
-  const [registerError, setRegisterError] = useState('')
+  const [registerError, setRegisterError] = useState<{ mensaje: string; errores: string[]; enfocar: boolean }>()
   const [enviando, setEnviando] = useState(false)
   const {
     register,
     getValues,
     handleSubmit,
+    setError,
+    setFocus,
     formState: { errors },
   } = useForm<RegisterFormData>({ mode: 'onTouched' })
 
@@ -47,6 +51,7 @@ export default function RegisterPage() {
   const campoTelefono = register('phone', { validate: (valor) => validarTelefonoEcuador(valor, { obligatorio: false }) })
 
   async function handleRegister(data: RegisterFormData) {
+    setRegisterError(undefined)
     setEnviando(true)
     try {
       // El registro público siempre crea CLIENTE.
@@ -56,18 +61,23 @@ export default function RegisterPage() {
         telefono: data.phone ? telefonoEcuadorParaApi(data.phone) : null,
         password: data.password,
       })
-      setRegisterError('')
+      setRegisterError(undefined)
       // Conserva el destino original (ej. /checkout): quien llegó al registro
       // bloqueado vuelve a su flujo en vez de caer siempre en el inicio.
       const destino =
         (location.state as { from?: string } | null)?.from ?? '/'
       navigate(destino, { replace: true })
     } catch (error) {
-      setRegisterError(
-        error instanceof ApiError
-          ? error.message
-          : 'No se pudo crear la cuenta. Intenta nuevamente.',
-      )
+      const campos = new Set<keyof RegisterFormData>()
+      const errores = aplicarErroresServidor<keyof RegisterFormData>((campo, detalle) => {
+        campos.add(campo)
+        setError(campo, detalle)
+      }, error, { nombre_completo: 'fullName', correo: 'email', email: 'email', telefono: 'phone', password: 'password', password_confirmation: 'confirmPassword' })
+      const primero = (['fullName', 'email', 'phone', 'password', 'confirmPassword'] as const).find((campo) => campos.has(campo))
+      if (primero) requestAnimationFrame(() => setFocus(primero))
+      if (!primero || errores.length) {
+        setRegisterError({ mensaje: mensajeDeError(error, 'No se pudo crear la cuenta. Intenta nuevamente.'), errores, enfocar: !primero })
+      }
     } finally {
       setEnviando(false)
     }
@@ -87,14 +97,7 @@ export default function RegisterPage() {
 
       <AuthTabs variante="registro" />
 
-      {registerError && (
-        <p
-          role="alert"
-          className="mt-6 rounded-lg bg-rose-50 p-3 text-sm text-rose-700"
-        >
-          {registerError}
-        </p>
-      )}
+      {registerError && <AlertaError {...registerError} className="mt-6" />}
 
       <form
         onSubmit={handleSubmit(handleRegister)}
