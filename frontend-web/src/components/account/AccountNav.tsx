@@ -25,7 +25,7 @@ export default function AccountNav() {
                 `inline-block whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/40 ${
                   isActive
                     ? 'border-rose-brand-dark text-rose-brand-dark'
-                    : 'border-transparent text-stone-500 hover:border-stone-300 hover:text-stone-800'
+                    : 'border-transparent text-stone-600 hover:border-stone-300 hover:text-stone-800'
                 }`
               }
             >
