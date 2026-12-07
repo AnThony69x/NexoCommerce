@@ -15,10 +15,10 @@ export default function AdminStatCard({
         aria-hidden="true"
         className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-rose-600 to-amber-500"
       />
-      <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
+      <p className="text-sm font-medium text-stone-700">
         {etiqueta}
       </p>
-      <p className="mt-2 text-2xl font-semibold text-stone-800">{valor}</p>
+      <p className="mt-2 text-3xl font-semibold tabular-nums text-stone-900">{valor}</p>
       {detalle && <p className="mt-1 text-xs text-stone-500">{detalle}</p>}
     </div>
   )
