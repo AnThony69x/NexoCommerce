@@ -45,20 +45,39 @@ export function erroresDeServidor(error: unknown): Record<string, string> {
 
 type SetError<T extends string> = (campo: T, error: { type: string; message: string }) => void
 
+/** Convierte los índices de una ruta en `*`: `items.0.cantidad` → `items.*.cantidad`. */
+function comodin(ruta: string): string {
+  return ruta.replace(/\.\d+(?=\.|$)/g, '.*')
+}
+
+/** Resuelve el campo del formulario para un error del backend, con o sin índices. */
+function campoDe<T extends string>(campoApi: string, mapa: Record<string, T | ((indices: number[]) => T)>): T | undefined {
+  const destino = mapa[campoApi] ?? mapa[comodin(campoApi)]
+  if (destino === undefined) return undefined
+  if (typeof destino !== 'function') return destino
+  const indices = [...campoApi.matchAll(/\.(\d+)(?=\.|$)/g)].map((m) => Number(m[1]))
+  return destino(indices)
+}
+
 /**
  * Pasa los errores de campo del backend (422) a React Hook Form.
- * `mapa` traduce el nombre del backend al del formulario
- * (ej.: `{ telefono_contacto: 'telefono' }`). Devuelve los que no tuvieron
- * campo en el formulario, para mostrarlos en el resumen de errores.
+ *
+ * `mapa` traduce el nombre del backend al del formulario. Admite:
+ *  - nombres simples: `{ telefono_contacto: 'telefono' }`;
+ *  - varios nombres hacia el mismo campo: `{ correo: 'email', email: 'email' }`;
+ *  - rutas anidadas con comodín: `{ 'items.*.cantidad': (i) => \`cantidad_${i[0]}\` }`
+ *    (el backend manda `items.0.cantidad`; la función recibe los índices `[0]`).
+ *
+ * Devuelve los mensajes que no tuvieron campo en el formulario, para mostrarlos en un resumen.
  */
 export function aplicarErroresServidor<T extends string>(
   setError: SetError<T>,
   error: unknown,
-  mapa: Record<string, T>,
+  mapa: Record<string, T | ((indices: number[]) => T)>,
 ): string[] {
   const huerfanos: string[] = []
   for (const [campoApi, mensaje] of Object.entries(erroresDeServidor(error))) {
-    const campo = mapa[campoApi]
+    const campo = campoDe(campoApi, mapa)
     if (campo) setError(campo, { type: 'server', message: mensaje })
     else huerfanos.push(mensaje)
   }
