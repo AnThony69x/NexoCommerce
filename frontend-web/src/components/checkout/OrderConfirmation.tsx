@@ -16,6 +16,8 @@ export type PedidoConfirmado = {
   envio: number
   total: number
   errorPago?: string
+  estadoPago?: string
+  avisoPago?: string
 }
 
 type OrderConfirmationProps = {
@@ -37,9 +39,11 @@ export default function OrderConfirmation({ pedido, onReintentarPago, reintentan
         <TituloPagina className="mt-3">Gracias por tu compra</TituloPagina>
         <p role={pedido.errorPago ? 'alert' : 'status'} className={`mt-4 text-sm leading-6 ${pedido.errorPago ? 'text-rose-700' : 'text-brown-soft'}`}>
           {pedido.errorPago
-            ? `El pedido se creó, pero no se pudo registrar el pago: ${pedido.errorPago}`
-            : 'El pedido se registró y el pago quedó pendiente de revisión.'}
+            ? `El pedido se creó, pero no se pudo confirmar el pago: ${pedido.errorPago}`
+            : pedido.estadoPago ?? 'El pedido se registró y el pago quedó pendiente de revisión.'}
         </p>
+
+        {pedido.avisoPago && <p role="alert" className="mt-2 text-sm text-rose-700">{pedido.avisoPago}</p>}
 
         <dl className="mx-auto mt-8 max-w-sm space-y-4 text-left text-sm text-brown-soft">
           <div className="flex justify-between gap-4 border-b border-stone-200 pb-3">
