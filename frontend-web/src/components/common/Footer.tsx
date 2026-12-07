@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import IconoVivo from '../icons/IconoVivo'
+import IconoVivo from '../ui-tienda/IconoAnimado'
 import { GithubIcon } from '../icons/github'
 import logo from '../../assets/logo.png'
 

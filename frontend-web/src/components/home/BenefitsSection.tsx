@@ -1,4 +1,4 @@
-import IconoVivo from '../icons/IconoVivo'
+import IconoVivo from '../ui-tienda/IconoAnimado'
 import { HandHeartIcon } from '../icons/hand-heart'
 import { PartyPopperIcon } from '../icons/party-popper'
 import { TruckIcon } from '../icons/truck'

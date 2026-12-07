@@ -12,7 +12,7 @@ import { listarCategorias } from '../../services/categoriesRepository'
 import { listarProductos } from '../../services/productsRepository'
 import type { Product } from '../../types/product'
 import { incluirCategoriasActivas } from '../../utils/categoryTree'
-import IconoVivo from '../../components/icons/IconoVivo'
+import IconoVivo from '../../components/ui-tienda/IconoAnimado'
 import { LayoutGridIcon } from '../../components/icons/layout-grid'
 
 type OrdenCatalogo = 'destacados' | 'precio-asc' | 'precio-desc'

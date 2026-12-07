@@ -1,4 +1,3 @@
-import placeholderGenerico from '../../assets/hero-placeholder.svg'
 import { useAsync } from '../../hooks/useAsync'
 import { listarCategorias } from '../../services/categoriesRepository'
 import {
@@ -26,6 +25,14 @@ function rutaDeCategoria(categoria: CategoryNode): string {
   return RUTAS_CATEGORIAS[categoria.nombre] ?? '/catalogo'
 }
 
+/** Columnas según cuántas categorías hay, para no dejar una tarjeta huérfana en la última fila. */
+function columnasPara(total: number): string {
+  if (total <= 1) return 'mx-auto max-w-md'
+  if (total === 2) return 'sm:grid-cols-2'
+  if (total === 4) return 'sm:grid-cols-2 lg:grid-cols-4'
+  return 'sm:grid-cols-2 lg:grid-cols-3'
+}
+
 export default function CategoriesSection({ productos }: { productos: Product[] }) {
   const {
     data: categorias,
@@ -46,7 +53,7 @@ export default function CategoriesSection({ productos }: { productos: Product[] 
         ) : error ? (
           <ApiErrorState mensaje={error} onReintentar={recargar} />
         ) : categorias && categorias.length > 0 ? (
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className={`grid gap-6 ${columnasPara(categorias.length)}`}>
             {categorias.map((categoria) => {
               const ids = new Set<number>()
               incluirCategoriasActivas(categoria, ids)
@@ -57,7 +64,8 @@ export default function CategoriesSection({ productos }: { productos: Product[] 
                   key={categoria.id}
                   title={categoria.nombre}
                   description={categoria.descripcion ?? ''}
-                  image={producto?.imagen ?? categoria.imagen?.url ?? placeholderGenerico}
+                  image={producto?.imagen ?? categoria.imagen?.url ?? undefined}
+                  vertical={categorias.length === 4}
                   href={rutaDeCategoria(categoria)}
                 />
               )

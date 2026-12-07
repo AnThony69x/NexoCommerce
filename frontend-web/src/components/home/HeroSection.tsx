@@ -5,7 +5,7 @@ import type { Product } from '../../types/product'
 import { formatPrice } from '../../utils/formatPrice'
 import { ArrowRightIcon } from '../icons/arrow-right'
 import { CreditCardIcon } from '../icons/credit-card'
-import IconoVivo from '../icons/IconoVivo'
+import IconoVivo from '../ui-tienda/IconoAnimado'
 import { TruckIcon } from '../icons/truck'
 import Boton from '../ui-tienda/Boton'
 

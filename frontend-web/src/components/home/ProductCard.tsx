@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { STOCK_CARRITO_SIN_LIMITE } from '../../contexts/CartContext'
 import { useCart } from '../../hooks/useCart'
 import { formatPrice } from '../../utils/formatPrice'
-import IconoVivo from '../icons/IconoVivo'
+import IconoVivo from '../ui-tienda/IconoAnimado'
 import { CartIcon } from '../icons/cart'
 
 const ICONO_CARRITO = <IconoVivo Icono={CartIcon} size={20} />

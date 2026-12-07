@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useCart } from '../../hooks/useCart'
-import IconoVivo from '../icons/IconoVivo'
+import IconoVivo from '../ui-tienda/IconoAnimado'
 import { CartIcon } from '../icons/cart'
 
 export default function FloatingCartButton() {
