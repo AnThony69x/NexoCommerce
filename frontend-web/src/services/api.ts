@@ -20,6 +20,7 @@
  * auth (decisión mock/real en sus repositorios). Pendientes: carrito, pedidos,
  * pagos y admin, que aún usan datos locales.
  */
+import { MENSAJES_CODIGO } from '../utils/validaciones/mensajes'
 import axios, { AxiosError } from 'axios'
 import { config } from '../config/app'
 import { cargarToken, limpiarToken } from '../storage/tokenStore'
@@ -119,18 +120,13 @@ apiClient.interceptors.response.use(
         window.dispatchEvent(new Event(SESION_EXPIRADA_EVENTO))
       }
 
-      // Política de mensajes seguros: muchas pantallas muestran `ApiError.message` tal cual, así que el
-      // texto que sale de aquí ya debe ser seguro. Solo se conserva el mensaje del backend cuando trae un
-      // `codigo_error` (error de negocio que el backend redacta a propósito); sin código, o en 5xx, se
-      // usa un texto propio. Los accesos fallidos usan el texto de su flujo.
+      // Política de mensajes seguros: muchas pantallas muestran `ApiError.message` tal cual, así que aquí
+      // nunca se copia el texto del servidor. Se usa el catálogo propio por `codigo_error`, el texto del
+      // flujo de acceso o el texto genérico del estado HTTP (ver utils/validaciones/mensajes.ts).
       const codigo = axiosError.response?.data?.codigo_error
-      const mensajeBackend = axiosError.response?.data?.message
       const message =
-        status < 500 && codigo && typeof mensajeBackend === 'string' && mensajeBackend
-          ? mensajeBackend
-          : accesoFallido
-            ? mensajeAccesoFallido(acceso)
-            : mensajePorEstado(status)
+        (codigo ? MENSAJES_CODIGO[codigo] : undefined) ??
+        (accesoFallido ? mensajeAccesoFallido(acceso) : mensajePorEstado(status))
 
       // En 422 el backend además envía `errors` (validación campo a campo);
       // en 400 puede enviar `codigo_error` (regla de negocio, p. ej.

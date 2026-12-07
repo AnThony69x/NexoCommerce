@@ -26,9 +26,13 @@ describe('mensajeDeError', () => {
     expect(mensajeDeError(new ApiError(400, 'Detalle interno'), 'Texto propio')).toBe('Texto propio')
   })
 
-  it('con código de negocio usa el texto propio o el mensaje curado del backend', () => {
-    expect(mensajeDeError(new ApiError(400, 'x', undefined, 'CAR_SIN_STOCK'))).toContain('stock')
-    expect(mensajeDeError(new ApiError(400, 'El pedido ya está pagado.', undefined, 'PAG_PEDIDO_NO_PENDIENTE'))).toBe('El pedido ya está pagado.')
+  it('con código de negocio usa el texto del catálogo, no el del servidor', () => {
+    expect(mensajeDeError(new ApiError(400, 'Stock insuficiente.', undefined, 'CAR_SIN_STOCK'))).toContain('stock')
+    expect(mensajeDeError(new ApiError(400, 'Texto interno', undefined, 'PAG_PEDIDO_NO_PENDIENTE'))).toBe('El pedido ya no está pendiente.')
+  })
+
+  it('con un código desconocido usa el texto del estado', () => {
+    expect(mensajeDeError(new ApiError(409, 'Detalle interno', undefined, 'CODIGO_NUEVO'))).toContain('conflicto')
   })
 
   it('maneja errores que no son de la API', () => {
@@ -37,22 +41,30 @@ describe('mensajeDeError', () => {
   })
 })
 
+const G = 'El valor ingresado no es válido.'
+const K = 'El archivo es obligatorio.'
+
 describe('erroresDeServidor', () => {
-  it('conserva todos los mensajes de cada campo y descarta los vacíos', () => {
-    const e = new ApiError(422, 'x', { correo: ['Ya existe', 'Otro'], nombre: [] })
-    expect(erroresDeServidor(e)).toEqual({ correo: ['Ya existe', 'Otro'] })
+  it('conserva los mensajes del catálogo, reemplaza el resto y descarta los vacíos', () => {
+    const e = new ApiError(422, 'x', { archivo: [K, 'Texto cualquiera'], nombre: [] })
+    expect(erroresDeServidor(e)).toEqual({ archivo: [K, G] })
+  })
+
+  it('traduce los mensajes propios del backend (por su texto exacto)', () => {
+    const e = new ApiError(422, 'x', { correo: ['El correo electronico ya esta registrado.'] })
+    expect(erroresDeServidor(e)).toEqual({ correo: ['Ya existe una cuenta con ese correo.'] })
   })
 
   it('ignora cuerpos con forma inesperada sin lanzar', () => {
     const raro = (errors: unknown) => new ApiError(422, 'x', errors as Record<string, string[]>)
     expect(erroresDeServidor(raro(null))).toEqual({})
     expect(erroresDeServidor(raro(['a']))).toEqual({})
-    expect(erroresDeServidor(raro({ a: null, b: 5, c: 'texto', d: [null, 'ok'] }))).toEqual({ c: ['texto'], d: ['ok'] })
+    expect(erroresDeServidor(raro({ a: null, b: 5, c: 'texto', d: [null, K] }))).toEqual({ c: [G], d: [K] })
   })
 
   it('reemplaza los mensajes técnicos o sin traducir del servidor', () => {
-    const e = new ApiError(422, 'x', { a: ['The a field is required.', 'SQLSTATE[23505] duplicado'], b: ['Ya existe una cuenta con ese correo.'] })
-    expect(erroresDeServidor(e)).toEqual({ a: ['El valor ingresado no es válido.', 'El valor ingresado no es válido.'], b: ['Ya existe una cuenta con ese correo.'] })
+    const e = new ApiError(422, 'x', { a: ['The a field is required.', 'SQLSTATE[23505] duplicado'] })
+    expect(erroresDeServidor(e)).toEqual({ a: [G, G] })
   })
 
   it('solo lee errores de campo en 422', () => {
@@ -69,46 +81,47 @@ describe('aplicarErroresServidor', () => {
   it('pasa cada error a su campo y devuelve los que no tienen campo', () => {
     const setError = vi.fn()
     const e = new ApiError(422, 'x', {
-      telefono_contacto: ['Teléfono inválido'],
-      fecha_entrega: ['Fecha inválida'],
-      otro_campo: ['Algo más'],
+      telefono_contacto: [K],
+      fecha_entrega: ['The fecha field is invalid.'],
+      otro_campo: [K],
     })
     const huerfanos = aplicarErroresServidor(setError, e, {
       telefono_contacto: 'telefono',
       fecha_entrega: 'fechaEntrega',
     })
-    expect(setError).toHaveBeenCalledWith('telefono', { type: 'server', message: 'Teléfono inválido' })
-    expect(setError).toHaveBeenCalledWith('fechaEntrega', { type: 'server', message: 'Fecha inválida' })
-    expect(huerfanos).toEqual(['Algo más'])
+    expect(setError).toHaveBeenCalledWith('telefono', { type: 'server', message: K })
+    expect(setError).toHaveBeenCalledWith('fechaEntrega', { type: 'server', message: G })
+    expect(huerfanos).toEqual([K])
   })
 
-  it('soporta varios nombres del backend hacia el mismo campo', () => {
+  it('junta los mensajes de varios nombres del backend hacia el mismo campo', () => {
     const setError = vi.fn()
-    aplicarErroresServidor(setError, new ApiError(422, 'x', { correo: ['Mal'] }), { correo: 'email', email: 'email' })
-    expect(setError).toHaveBeenCalledWith('email', { type: 'server', message: 'Mal' })
+    aplicarErroresServidor(setError, new ApiError(422, 'x', { correo: [K], email: ['Otro'] }), { correo: 'email', email: 'email' })
+    expect(setError).toHaveBeenCalledTimes(1)
+    expect(setError).toHaveBeenCalledWith('email', { type: 'server', message: `${K} ${G}` })
   })
 
   it('soporta rutas anidadas con comodín y recibe los índices', () => {
     const setError = vi.fn()
     const e = new ApiError(422, 'x', {
-      'items.0.cantidad': ['Muy alta'],
-      'items.2.cantidad': ['Stock insuficiente'],
-      'items.1.nombre': ['Sin mapa'],
+      'items.0.cantidad': [K],
+      'items.2.cantidad': ['Otro'],
+      'items.1.nombre': [K],
     })
     const huerfanos = aplicarErroresServidor(setError, e, {
       'items.*.cantidad': (i) => `cantidad_${i[0]}`,
     })
-    expect(setError).toHaveBeenCalledWith('cantidad_0', { type: 'server', message: 'Muy alta' })
-    expect(setError).toHaveBeenCalledWith('cantidad_2', { type: 'server', message: 'Stock insuficiente' })
-    expect(huerfanos).toEqual(['Sin mapa'])
+    expect(setError).toHaveBeenCalledWith('cantidad_0', { type: 'server', message: K })
+    expect(setError).toHaveBeenCalledWith('cantidad_2', { type: 'server', message: G })
+    expect(huerfanos).toEqual([K])
   })
 
   it('una ruta exacta tiene prioridad sobre el comodín', () => {
     const setError = vi.fn()
-    aplicarErroresServidor(setError, new ApiError(422, 'x', { 'items.0.cantidad': ['A'] }), {
+    aplicarErroresServidor(setError, new ApiError(422, 'x', { 'items.0.cantidad': [K] }), {
       'items.0.cantidad': 'primera',
       'items.*.cantidad': 'cualquiera',
     })
-    expect(setError).toHaveBeenCalledWith('primera', { type: 'server', message: 'A' })
+    expect(setError).toHaveBeenCalledWith('primera', { type: 'server', message: K })
   })
 })
