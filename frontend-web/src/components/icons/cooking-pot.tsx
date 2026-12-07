@@ -1,7 +1,7 @@
 "use client";
 
 import type { Variants } from "motion/react";
-import { motion, useAnimation } from "motion/react";
+import { m, useAnimation } from "motion/react";
 import type { HTMLAttributes } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useRef } from "react";
 
@@ -91,7 +91,7 @@ const CookingPotIcon = forwardRef<CookingPotIconHandle, CookingPotIconProps>(
           width={size}
           xmlns="http://www.w3.org/2000/svg"
         >
-          <motion.g
+          <m.g
             animate={controls}
             initial="normal"
             style={{ transformOrigin: "12px 16px" }}
@@ -99,8 +99,8 @@ const CookingPotIcon = forwardRef<CookingPotIconHandle, CookingPotIconProps>(
           >
             <path d="M2 12h20" />
             <path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" />
-          </motion.g>
-          <motion.g
+          </m.g>
+          <m.g
             animate={controls}
             initial="normal"
             style={{ transformOrigin: "18px 6px" }}
@@ -108,7 +108,7 @@ const CookingPotIcon = forwardRef<CookingPotIconHandle, CookingPotIconProps>(
           >
             <path d="m4 8 16-4" />
             <path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8" />
-          </motion.g>
+          </m.g>
         </svg>
       </div>
     );

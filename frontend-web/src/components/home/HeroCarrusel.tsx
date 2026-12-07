@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { m, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatPrice } from '../../utils/formatPrice'
@@ -94,7 +94,7 @@ export default function HeroCarrusel({ diapositivas }: { diapositivas: Diapositi
       }}
       onKeyDown={alPulsarTecla}
     >
-      <motion.div
+      <m.div
         className={`${MARCO} bg-rose-soft shadow-md`}
         drag={total > 1 ? 'x' : false}
         dragConstraints={{ left: 0, right: 0 }}
@@ -108,7 +108,7 @@ export default function HeroCarrusel({ diapositivas }: { diapositivas: Diapositi
           {diapositivas.map((d, i) => {
             const activa = i === indice
             return (
-              <motion.div
+              <m.div
                 key={d.id}
                 role="group"
                 aria-roledescription="diapositiva"
@@ -121,7 +121,7 @@ export default function HeroCarrusel({ diapositivas }: { diapositivas: Diapositi
                 transition={{ duration: sinMovimiento ? 0 : 0.9, ease: 'easeInOut' }}
               >
                 <Link to={`/productos/${d.id}`} className="group block h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-brand">
-                  <motion.div
+                  <m.div
                     className="h-full w-full"
                     initial={false}
                     animate={
@@ -141,8 +141,8 @@ export default function HeroCarrusel({ diapositivas }: { diapositivas: Diapositi
                       envoltura="h-full w-full"
                       className="h-full w-full object-cover"
                     />
-                  </motion.div>
-                  <motion.div
+                  </m.div>
+                  <m.div
                     className="absolute bottom-4 left-4 right-4 max-w-sm rounded-2xl bg-white/95 px-5 py-4 shadow-md backdrop-blur-sm sm:bottom-6 sm:left-6"
                     initial={false}
                     animate={activa ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
@@ -150,7 +150,7 @@ export default function HeroCarrusel({ diapositivas }: { diapositivas: Diapositi
                   >
                     <p className="text-xs font-medium uppercase tracking-[0.14em] text-brown-soft">{d.categoria}</p>
                     <p className="mt-1 font-display text-lg font-semibold leading-tight text-brown sm:text-xl">{d.nombre}</p>
-                    <p className="mt-1 flex items-center justify-between gap-3 text-sm text-brown-soft">
+                    <div className="mt-1 flex items-center justify-between gap-3 text-sm text-brown-soft">
                       <span>
                         Desde <span className="text-base font-semibold text-rose-brand-ink">{formatPrice(d.precio)}</span>
                       </span>
@@ -158,14 +158,14 @@ export default function HeroCarrusel({ diapositivas }: { diapositivas: Diapositi
                         Ver producto
                         <IconoAnimado Icono={ArrowRightIcon} size={16} />
                       </span>
-                    </p>
-                  </motion.div>
+                    </div>
+                  </m.div>
                 </Link>
-              </motion.div>
+              </m.div>
             )
           })}
         </div>
-      </motion.div>
+      </m.div>
 
       {total > 1 && (
         <div className="mt-4 flex items-center justify-between gap-4">
@@ -186,7 +186,7 @@ export default function HeroCarrusel({ diapositivas }: { diapositivas: Diapositi
                 >
                   {i === indice &&
                     (avanzando ? (
-                      <motion.span
+                      <m.span
                         key={`progreso-${indice}`}
                         className="absolute inset-y-0 left-0 rounded-full bg-rose-brand-dark"
                         initial={{ width: '0%' }}
