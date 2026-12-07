@@ -31,8 +31,8 @@ El compañero planteó, con razón, que el sistema de validaciones y errores se 
 - [x] **H1 — Hero**
 
 **Pendiente, en orden**
-- [ ] **H2** — Categorías del Inicio
-- [ ] **H3** — Destacados
+- [x] **H2** — Categorías del Inicio
+- [x] **H3** — Destacados
 - [ ] **H4** — Personalización
 - [ ] **H5** — Beneficios
 - [ ] Cierre de la Fase H (lint, test, build y PR a `feat/desarrollo`)
@@ -108,8 +108,8 @@ Se avanza en el orden en que se ve la página al hacer scroll. Solo se crea de l
   - Tarjeta flotante de nombre y precio más legible.
   - Entrada animada que respeta `prefers-reduced-motion`.
   - Revisar a 320, 390, 768 y 1440 px.
-- [ ] **H2 — Categorías** (`CategoriesSection.tsx`, `CategoryCard.tsx`): rejilla que se adapta al número de tarjetas (sin huérfanas) y fondo de marca cuando falta la imagen (arregla el texto encimado).
-- [ ] **H3 — Destacados** (`FeaturedProductsSection.tsx`, `ProductCard.tsx`): tarjetas con proporción más compacta, hover claro y precio destacado.
+- [x] **H2 — Categorías** (`CategoriesSection.tsx`, `CategoryCard.tsx`): rejilla que se adapta al número de tarjetas (sin huérfanas) y fondo de marca cuando falta la imagen (arregla el texto encimado).
+- [x] **H3 — Destacados** (`FeaturedProductsSection.tsx`, `ProductCard.tsx`): tarjetas con proporción más compacta, hover claro y precio destacado.
 - [ ] **H4 — Personalización** (`CustomizationSection.tsx`): coherencia con el nuevo botón y títulos.
 - [ ] **H5 — Beneficios** (`BenefitsSection.tsx`): íconos animados y textos de 12 px como mínimo.
 - [ ] Cierre: `npm run lint`, `npm run test`, `npm run build`, capturas finales y PR.

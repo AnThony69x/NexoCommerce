@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import CatalogProductCard from '../catalog/CatalogProductCard'
-import { ApiErrorState, LoadingState } from '../common/RequestState'
+import { ApiErrorState } from '../common/RequestState'
+import { ArrowRightIcon } from '../icons/arrow-right'
+import IconoVivo from '../ui-tienda/IconoAnimado'
 import type { Product } from '../../types/product'
 
 function badgeDeProducto(
@@ -12,6 +14,26 @@ function badgeDeProducto(
   if (esProductoDePortada) return 'Más pedido'
   if (sublimacion) return 'Personalizado'
   return undefined
+}
+
+/** Esqueleto de carga: ocupa el mismo espacio que las tarjetas para que la página no salte. */
+function EsqueletoDestacados() {
+  return (
+    <div
+      role="status"
+      aria-label="Cargando destacados"
+      className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+    >
+      {Array.from({ length: 4 }, (_, i) => (
+        <div key={i} className="motion-safe:animate-pulse">
+          <div className="aspect-square rounded-2xl bg-cream-soft" />
+          <div className="mt-4 h-3 w-1/3 rounded bg-cream-soft" />
+          <div className="mt-2 h-5 w-3/4 rounded bg-cream-soft" />
+          <div className="mt-2 h-4 w-1/4 rounded bg-cream-soft" />
+        </div>
+      ))}
+    </div>
+  )
 }
 
 type FeaturedProductsSectionProps = {
@@ -34,7 +56,7 @@ export default function FeaturedProductsSection({
       <div className="mx-auto">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-3 inline-block rounded-full bg-rose-soft px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-rose-brand-ink">
+            <p className="mb-3 inline-block rounded-full bg-rose-soft px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-rose-brand-ink">
               Favoritos de la semana
             </p>
             <h2 className="font-display text-3xl font-semibold tracking-tight text-brown sm:text-4xl">
@@ -43,16 +65,21 @@ export default function FeaturedProductsSection({
           </div>
           <Link
             to="/catalogo"
-            className="text-sm font-medium text-rose-brand-dark transition-colors hover:text-rose-brand"
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-rose-brand-dark transition-colors hover:text-rose-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/50"
           >
-            Ver todos los productos →
+            Ver todos los productos
+            <IconoVivo Icono={ArrowRightIcon} size={16} />
           </Link>
         </div>
 
         {loading ? (
-          <LoadingState mensaje="Cargando destacados…" />
+          <EsqueletoDestacados />
         ) : error ? (
           <ApiErrorState mensaje={error} onReintentar={recargar} />
+        ) : destacados.length === 0 ? (
+          <p role="status" className="rounded-2xl bg-white p-8 text-center text-sm text-brown-soft">
+            Estamos preparando nuestros favoritos. Mientras tanto, explora el catálogo completo.
+          </p>
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {destacados.map((producto) => (
