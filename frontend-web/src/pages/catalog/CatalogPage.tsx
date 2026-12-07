@@ -69,6 +69,7 @@ export default function CatalogPage() {
   const [soloDisponible, setSoloDisponible] = useState(false)
   const [orden, setOrden] = useState<OrdenCatalogo>('destacados')
   const [currentPage, setCurrentPage] = useState(1)
+  const [filtrosAbiertos, setFiltrosAbiertos] = useState(false)
 
   // Sincroniza la búsqueda que llega desde el header
   // (navigate('/catalogo?search=x')) estando ya en el catálogo: sin esto la
@@ -251,6 +252,17 @@ export default function CatalogPage() {
 
         {/* Sidebar + resultados */}
         <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
+          <button
+            type="button"
+            onClick={() => setFiltrosAbiertos((abierto) => !abierto)}
+            aria-expanded={filtrosAbiertos}
+            aria-controls="filtros-catalogo"
+            className="flex min-h-12 items-center justify-between rounded-2xl border border-stone-200 bg-white px-5 text-base font-semibold text-brown shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/40 lg:hidden"
+          >
+            Filtros
+            <span aria-hidden="true">{filtrosAbiertos ? '−' : '+'}</span>
+          </button>
+          <div id="filtros-catalogo" className={`${filtrosAbiertos ? 'block' : 'hidden'} lg:block`}>
           <CatalogFilters
             categorias={nombresCategorias}
             categoriasSeleccionadas={categoriasSeleccionadas}
@@ -272,6 +284,7 @@ export default function CatalogPage() {
               setCurrentPage(1)
             }}
           />
+          </div>
 
           <div>
             {loading ? (

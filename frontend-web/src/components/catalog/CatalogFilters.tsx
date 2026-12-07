@@ -51,7 +51,7 @@ export default function CatalogFilters({
   return (
     <aside
       aria-label="Filtros del catálogo"
-      className="h-fit rounded-2xl border border-stone-200 bg-white p-5 shadow-sm lg:sticky lg:top-6"
+      className="h-fit rounded-2xl border border-stone-200 bg-white p-5 shadow-sm lg:sticky lg:top-24"
     >
       {/* Categoría */}
       <fieldset disabled={categoriasCargando}>
