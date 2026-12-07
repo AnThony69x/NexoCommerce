@@ -63,7 +63,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
         <div className="flex items-center justify-between gap-4">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 rounded text-sm font-medium text-stone-500 transition-colors hover:text-rose-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/40"
+            className="inline-flex items-center gap-1.5 rounded text-sm font-medium text-stone-600 transition-colors hover:text-rose-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/40"
           >
             <span aria-hidden="true">←</span>
             Volver a la tienda
@@ -80,7 +80,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
               {children}
             </div>
 
-            <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-stone-500">
+            <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-stone-600">
               {BENEFICIOS.map((beneficio) => (
                 <li key={beneficio} className="inline-flex items-center gap-1.5">
                   <span aria-hidden="true" className="text-rose-brand-dark">

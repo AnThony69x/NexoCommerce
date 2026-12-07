@@ -17,6 +17,7 @@ export default function MisPedidosPage() {
 
   const lista = pedidos ?? []
   const totalGastado = lista.reduce((total, pedido) => total + pedido.total, 0)
+  const tieneDetalleCompleto = lista.length > 0 && lista.every((pedido) => pedido.detalles.length > 0)
   const articulos = lista.reduce(
     (total, pedido) =>
       total +
@@ -72,14 +73,16 @@ export default function MisPedidosPage() {
                   {lista.length}
                 </p>
               </div>
-              <div className="rounded-2xl border border-stone-200 bg-white p-5">
-                <p className="text-xs uppercase tracking-[0.14em] text-stone-500">
-                  Artículos
-                </p>
-                <p className="mt-2 text-2xl font-semibold text-stone-800">
-                  {articulos}
-                </p>
-              </div>
+              {tieneDetalleCompleto && (
+                <div className="rounded-2xl border border-stone-200 bg-white p-5">
+                  <p className="text-xs uppercase tracking-[0.14em] text-stone-500">
+                    Artículos
+                  </p>
+                  <p className="mt-2 text-2xl font-semibold text-stone-800">
+                    {articulos}
+                  </p>
+                </div>
+              )}
               <div className="rounded-2xl border border-stone-200 bg-white p-5">
                 <p className="text-xs uppercase tracking-[0.14em] text-stone-500">
                   Total comprado
@@ -108,8 +111,7 @@ export default function MisPedidosPage() {
                           {pedido.numero}
                         </p>
                         <p className="mt-1 text-sm text-stone-600">
-                          {articulosPedido}{' '}
-                          {articulosPedido === 1 ? 'artículo' : 'artículos'} ·
+                          {pedido.detalles.length > 0 && `${articulosPedido} ${articulosPedido === 1 ? 'artículo' : 'artículos'} · `}
                           entrega {pedido.fecha_entrega}
                         </p>
                       </div>

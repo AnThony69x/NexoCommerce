@@ -2,7 +2,7 @@
 
 Guía de trabajo para mejorar el frontend de NexoCommerce entre dos personas sin pisarse. Esta es la guía de la **zona B** y se trabaja en la rama `frontend-web/admin`. La otra persona trabaja la zona **A — Tienda del cliente** en la rama `frontend-web/tienda` (su guía: `docs/frontend/README-tienda.md`).
 
-> **Reparto vigente desde el 2026-12-07:** el frontend se divide ahora por especialidad (UI/UX y parte visual de todo el frontend; lógica de negocio e integración), no por zona. Esta guía se conserva como referencia de lo que cubría esta zona; el reparto actual y la frontera entre ambos está en [`FLUJO-DE-TRABAJO.md`](FLUJO-DE-TRABAJO.md).
+> **Reparto vigente desde el 2026-12-07.** Esta guía describe el alcance histórico de la zona B. El [flujo de trabajo acordado](FLUJO-DE-TRABAJO.md) define el reparto actual por especialidad: UI/UX y presentación para todo el frontend, y lógica de negocio e integración. También establece la revisión preventiva y la aprobación formal.
 
 ## 1. Objetivo y alcance
 

@@ -66,3 +66,28 @@ El núcleo de Anthony está en frontend-web/validaciones, HEAD 7b29c0d. El check
 ## Segunda revisión del PR #27
 
 La v2.1 permanece en el PR #27. Los comentarios de 2.000 se describen como regla frontend en la sección 9b, aunque la tabla aún atribuye el límite al servidor. Mantener correo opcional en tienda, máximo 150 en registro y tienda según contrato, y sin ese máximo en el FormRequest de login. Separar teléfonos por endpoint y validar caracteres antes de recortar. Usar reglas distintas para pago positivo y total esperado que admite cero.
+
+### Criterios tras revisar 0f091a1
+
+El acuerdo propuesto identifica los 2.000 caracteres como regla frontend y reconoce correo opcional según operación. Mantener el máximo de correo por contrato concreto. El teléfono ya valida antes de normalizar y las pruebas de contraseña conservan el máximo de 72 bytes y el login existente. Para 422, preservar las claves y usar mensajes de campo aptos para UI o un fallback seguro. Las reglas del núcleo siguen pendientes de adopción en Zona B.
+
+
+### Núcleo integrado
+
+86733de incorpora el catálogo seguro y los componentes compartidos. Su aplicación en pantallas de Zona B sigue pendiente. Conservar las claves de los 422 y mapearlas a campos de UI mediante aplicarErroresServidor, con fallback de texto y resumen para errores sin campo. Priorizar autenticación y perfil, catálogo y producción, configuración y multimedia, y finalmente pagos y pedidos. Verificar por operación obligatoriedad, límites de cantidades, montos y destino de archivos. El ejemplo de la guía de Zona A (aad4ea8) orienta la integración con React Hook Form.
+
+## Adopción V1 y sincronización del PR #31
+
+Perfil adopta CampoFormulario, AlertaError, normalización de nombre y teléfono, y mapeo 422. El teléfono opcional vacío se envía como null. Se conservan formatos nacionales, fijos e internacionales admitidos por el contrato sin imponer +593. El correo del perfil continúa de solo lectura. Contraseña actual solo requerida, nueva con mínimo Unicode y máximo 72 bytes y confirmación exacta en password_nueva_confirmation. El acuerdo vigente permite referencias de 1 a 255 y rechaza referencias vacías o con solo espacios. Login y Registro quedan pendientes de coordinación.
+
+### Verificación de cierre de V1
+
+La verificación funcional de Login y Registro corresponde a su implementación existente. Sus filas conservan el estado de adopción parcial hasta revisar los filtros y aplicar el núcleo donde corresponda. El cierre comprobó de nuevo el envío de null en teléfono opcional en pruebas de Perfil y la conservación del valor tras un 422.
+
+### Revisión del PR #33 y validación de V1
+
+Revisión de filtros #33: la conversión a minúsculas ya existe en autenticación. Borrar espacios interiores o truncar el correo al editar cambia el dato y debe sustituirse por validación. Registro debe aceptar los símbolos que permite su validador y respetar el teléfono opcional y los números nacionales e internacionales admitidos por la API. Perfil conserva la política existente y null para teléfono vacío.
+
+## Verificación de V1
+
+Login y Registro asocian el 422 a campos y enfocan el primero en orden visual. Registro verifica el celular ecuatoriano opcional. Perfil usa `validarTelefono` del núcleo y admite fijo e internacional, comprobados contra la API local. Cambio de contraseña conserva `password_nueva_confirmation`. La auditoría detalla los recorridos ejecutados y lo pendiente de lector de pantalla.

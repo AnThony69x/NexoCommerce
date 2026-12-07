@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import AccountNav from '../../components/account/AccountNav'
 import AccountStatusBadge from '../../components/account/AccountStatusBadge'
@@ -9,6 +10,7 @@ import { obtenerMiPedido } from '../../services/ordersService'
 import { consultarPagoPedido } from '../../services/paymentsService'
 import { useOrderPaymentRetry } from '../../hooks/useOrderPaymentRetry'
 import PaymentMethodSelector from '../../components/checkout/PaymentMethodSelector'
+import { mensajeDeError } from '../../utils/validaciones'
 import { formatPrice } from '../../utils/formatPrice'
 
 const ETIQUETA_PAGO: Record<string, string> = {
@@ -23,12 +25,23 @@ export default function MiPedidoDetallePage() {
 
 function DetallePedido({ id }: { id: string | undefined }) {
   const { data, loading, error, recargar } = useAsync(async () => {
-    const pedido = await obtenerMiPedido(id ?? '')
-    return pedido && id ? { pedido, pago: await consultarPagoPedido(id) } : null
+    if (!id || !/^[1-9]\d*$/.test(id)) return null
+    try {
+      const pedido = await obtenerMiPedido(id)
+      return pedido ? { pedido, pago: await consultarPagoPedido(id) } : null
+    } catch (causa) {
+      throw new Error(mensajeDeError(causa, 'No se pudo cargar el pedido.'), { cause: causa })
+    }
   }, [id])
   const pedido = data?.pedido ?? null
   const pago = data?.pago
   const registro = useOrderPaymentRetry(id, pedido, pago, recargar)
+  const selector = useRef<HTMLFieldSetElement>(null)
+  useEffect(() => {
+    if (!registro.enviando && (registro.campos.referencia || registro.campos.comprobante)) {
+      selector.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    }
+  }, [registro.campos, registro.enviando])
   const motivoRechazo = pago?.estado === 'RECHAZADO' ? pago.comprobante?.comentario_revision?.trim() : undefined
 
   if (loading) {
@@ -131,17 +144,19 @@ function DetallePedido({ id }: { id: string | undefined }) {
         {registro.habilitado && (
           <section className="space-y-4 rounded-2xl border border-amber-200 bg-amber-50/60 p-5 sm:p-6">
             <h2 className="text-lg font-semibold text-stone-800">{pago ? 'Registrar otro pago' : 'Registrar primer pago'}</h2>
-            <PaymentMethodSelector
-              paymentMethod={registro.metodo}
-              onPaymentMethodChange={registro.cambiarMetodo}
-              referenciaPasarela={registro.referencia}
-              onReferenciaChange={registro.setReferencia}
-              comprobante={registro.comprobante}
-              onComprobanteChange={registro.setComprobante}
-              error={registro.error}
-              errorReferencia={registro.campos.referencia}
-              errorComprobante={registro.campos.comprobante}
-            />
+            <fieldset ref={selector} disabled={registro.enviando} className="min-w-0">
+              <PaymentMethodSelector
+                paymentMethod={registro.metodo}
+                onPaymentMethodChange={registro.cambiarMetodo}
+                referenciaPasarela={registro.referencia}
+                onReferenciaChange={registro.setReferencia}
+                comprobante={registro.comprobante}
+                onComprobanteChange={registro.setComprobante}
+                error={registro.error}
+                errorReferencia={registro.campos.referencia}
+                errorComprobante={registro.campos.comprobante}
+              />
+            </fieldset>
             <button type="button" onClick={() => void registro.enviar()} disabled={registro.enviando} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-stone-800 px-5 py-3 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-60">
               {registro.enviando ? 'Registrando…' : 'Registrar pago'}
             </button>

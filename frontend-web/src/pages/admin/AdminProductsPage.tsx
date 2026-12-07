@@ -1,3 +1,4 @@
+import { mensajeDeError } from '../../utils/validaciones'
 import AdminResourceState from '../../components/admin/AdminResourceState'
 import { useAdminQueryFilter } from '../../hooks/useAdminQueryFilter'
 import { formatPrice } from '../../utils/formatPrice'
@@ -20,7 +21,7 @@ const claseInput =
 
 export default function AdminProductsPage() {
   const recurso = useAdminResource('productos')
-  const productos = recurso.data ?? []
+  const productos = useMemo(() => recurso.data ?? [], [recurso.data])
   const recursoCategorias = useAdminResource('categorias')
   const categorias = recursoCategorias.data ?? []
   const { crearProducto, actualizarProducto, alternarProducto } = useAdmin()
@@ -81,24 +82,20 @@ export default function AdminProductsPage() {
       setEditando(producto)
       setMostrarFormulario(true)
     } catch (error) {
-      setMensaje({ tipo: 'error', texto: error instanceof Error ? error.message : 'No se pudo cargar el producto.' })
+      setMensaje({ tipo: 'error', texto: mensajeDeError(error, 'No se pudo cargar el producto.') })
     }
   }
 
   async function guardar(dato: Omit<AdminProduct, 'id'>) {
-    try {
-      if (editando) {
-        await actualizarProducto(editando.id, dato)
-        setMensaje({ tipo: 'exito', texto: 'Producto actualizado.' })
-      } else {
-        await crearProducto(dato)
-        setMensaje({ tipo: 'exito', texto: 'Producto creado.' })
-      }
-      setMostrarFormulario(false)
-      setEditando(undefined)
-    } catch (error) {
-      setMensaje({ tipo: 'error', texto: error instanceof Error ? error.message : 'No se pudo guardar el producto.' })
+    if (editando) {
+      await actualizarProducto(editando.id, dato)
+      setMensaje({ tipo: 'exito', texto: 'Producto actualizado.' })
+    } else {
+      await crearProducto(dato)
+      setMensaje({ tipo: 'exito', texto: 'Producto creado.' })
     }
+    setMostrarFormulario(false)
+    setEditando(undefined)
   }
 
   async function confirmarCambio(item: AdminProduct) {
@@ -107,7 +104,7 @@ export default function AdminProductsPage() {
       setConfirmando(undefined)
       setMensaje({ tipo: 'exito', texto: `Producto ${item.activo ? 'desactivado' : 'activado'}.` })
     } catch (error) {
-      throw error instanceof Error ? error : new Error('No se pudo cambiar el estado del producto.')
+      throw new Error(mensajeDeError(error, 'No se pudo cambiar el estado del producto.'), { cause: error })
     }
   }
 
@@ -220,7 +217,7 @@ export default function AdminProductsPage() {
                       className="h-12 w-12 rounded-lg border border-stone-200 object-cover"
                     />
                   ) : (
-                    <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-stone-100 text-[10px] text-stone-400">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-stone-100 text-[10px] text-stone-600">
                       Sin imagen
                     </span>
                   )

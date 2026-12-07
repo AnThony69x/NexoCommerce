@@ -46,9 +46,9 @@ it('oculta motivo y formulario con un pago aprobado', async () => {
 })
 
 it('no consulta ni ofrece pago para un pedido ajeno', async () => {
-  vi.mocked(obtenerMiPedido).mockRejectedValue(new ApiError(403, 'Pedido ajeno'))
+  vi.mocked(obtenerMiPedido).mockRejectedValue(new ApiError(403, 'Texto interno', undefined, 'PED_AJENO'))
   abrir()
-  expect(await screen.findByText('Pedido ajeno')).toBeTruthy()
+  expect(await screen.findByText('No encontramos ese pedido.')).toBeTruthy()
   expect(consultarPagoPedido).not.toHaveBeenCalled()
   expect(screen.queryByRole('button', { name: 'Registrar pago' })).toBeNull()
 })

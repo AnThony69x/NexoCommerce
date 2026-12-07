@@ -13,12 +13,9 @@ export default function AdminStoreConfigPage() {
   const [mensaje, setMensaje] = useState<AdminFeedbackMessage | null>(null)
 
   async function guardar(dato: StoreConfiguration) {
-    try {
-      await actualizarTienda(dato)
-      setMensaje({ tipo: 'exito', texto: 'Configuración de tienda guardada.' })
-    } catch (error) {
-      setMensaje({ tipo: 'error', texto: error instanceof Error ? error.message : 'No se pudo guardar la configuración.' })
-    }
+    setMensaje(null)
+    await actualizarTienda(dato)
+    setMensaje({ tipo: 'exito', texto: 'Configuración de tienda guardada.' })
   }
 
   return (

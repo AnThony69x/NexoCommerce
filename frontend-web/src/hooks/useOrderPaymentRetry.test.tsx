@@ -62,3 +62,22 @@ it('conserva los datos ante un fallo de red en la consulta previa', async () => 
   expect(result.current.error).toBeTruthy()
   expect(pagos.registrarPagoConConsulta).not.toHaveBeenCalled()
 })
+
+it('conserva la referencia ante 422 y admite otro intento cuando cambia el pago rechazado', async () => {
+  const nuevoRechazo: pagos.PagoPedido = { ...rechazado, id: 4 }
+  vi.mocked(pagos.consultarPagoPedido).mockResolvedValueOnce(rechazado).mockResolvedValueOnce(nuevoRechazo)
+  vi.mocked(pagos.registrarPagoConConsulta)
+    .mockRejectedValueOnce(new ApiError(422, 'Interno', { referencia_pasarela: ['Interno'] }))
+    .mockResolvedValueOnce({ pago: activo })
+  const { result, rerender } = renderHook(({ pago }) => useOrderPaymentRetry('7', pedido, pago, vi.fn()), {
+    initialProps: { pago: rechazado },
+  })
+  act(() => result.current.setReferencia('R-1'))
+  await act(() => result.current.enviar())
+  expect(result.current.referencia).toBe('R-1')
+  expect(result.current.campos.referencia).toBeTruthy()
+  expect(result.current.campos.referencia).not.toContain('Interno')
+  rerender({ pago: nuevoRechazo })
+  await act(() => result.current.enviar())
+  expect(pagos.registrarPagoConConsulta).toHaveBeenLastCalledWith(expect.objectContaining({ referencia: 'R-1' }), 4)
+})
