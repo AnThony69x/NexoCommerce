@@ -85,7 +85,29 @@ No hace falta tratarlo en cada pantalla: usa `mensajeDeError(falla)`.
 
 El backend exige `password_nueva_confirmation` (regla `confirmed`). El servicio debe enviarla junto con `password_nueva`.
 
-## 7. Lista de comprobación para adoptar una pantalla
+## 7. Filtros de entrada (que no se pueda teclear lo imposible)
+
+Validar al enviar no basta si el campo deja escribir `32432` como nombre o `dafsfasdf` como teléfono. `utils/validaciones/filtros.ts` limpia lo que se escribe o se pega:
+
+| Filtro | Deja pasar | Límite |
+|---|---|---|
+| `filtrarNombre` | letras (con tildes y ñ), espacio, `'`, `.` y `-`; no empieza con espacio ni símbolo | 150 |
+| `filtrarTelefono` | dígitos, espacio, `( )` y `-`, con un `+` solo al inicio | 20 |
+| `filtrarCorreo` | minúsculas, letras, números y `. _ % + - @`, con una sola `@` | 150 |
+
+```tsx
+<input
+  {...register('nombre', { validate: (v) => validarNombrePersona(v) })}
+  onChange={(e) => {
+    e.target.value = filtrarNombre(e.target.value)
+    register('nombre').onChange(e)
+  }}
+/>
+```
+
+Los filtros **no reemplazan** a los validadores: al enviar, el validador sigue decidiendo (por ejemplo, un nombre de una sola letra pasa el filtro y no el validador). El filtro del correo es más estricto que el validador a propósito: bloquea símbolos que ningún correo real usa.
+
+## 8. Lista de comprobación para adoptar una pantalla
 
 - [ ] Cada campo usa `CampoFormulario` y un validador (no reglas escritas a mano).
 - [ ] Los textos están en español, dicen qué corregir y no solo "inválido".

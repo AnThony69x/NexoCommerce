@@ -7,9 +7,11 @@ import PasswordInput from '../../components/common/PasswordInput'
 import { useAuth } from '../../hooks/useAuth'
 import { ApiError } from '../../types/api'
 import {
-  reglaCorreoRequerido,
-  reglaPasswordLogin,
-} from '../../utils/validation'
+  CORREO_MAX,
+  filtrarCorreo,
+  validarCorreo,
+  validarPasswordLogin,
+} from '../../utils/validaciones'
 
 type LoginFormData = {
   email: string
@@ -31,6 +33,8 @@ export default function LoginPage() {
     handleSubmit,
     formState: { errors },
   } = useForm<LoginFormData>()
+
+  const campoCorreo = register('email', { validate: (valor) => validarCorreo(valor) })
 
   async function handleLogin(data: LoginFormData) {
     setEnviando(true)
@@ -90,7 +94,12 @@ export default function LoginPage() {
             autoComplete="email"
             aria-invalid={!!errors.email}
             aria-describedby={errors.email ? 'login-error-email' : undefined}
-            {...register('email', reglaCorreoRequerido())}
+            maxLength={CORREO_MAX}
+            {...campoCorreo}
+            onChange={(event) => {
+              event.target.value = filtrarCorreo(event.target.value)
+              void campoCorreo.onChange(event)
+            }}
             className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-500 aria-invalid:border-rose-700"
           />
           {errors.email && (
@@ -114,7 +123,7 @@ export default function LoginPage() {
             aria-describedby={
               errors.password ? 'login-error-password' : undefined
             }
-            {...register('password', reglaPasswordLogin())}
+            {...register('password', { validate: (valor) => validarPasswordLogin(valor) })}
           />
           {errors.password && (
             <span
