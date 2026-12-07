@@ -118,7 +118,7 @@ export default function AdminPaymentsPage() {
                 <AdminStatusBadge estado={item.estado} />
               </td>
               <td className="px-4 py-3 text-stone-600">{item.referencia || '—'}</td>
-              <td className="px-4 py-3 text-stone-600">{formatearFecha(item.fechaRegistro)}</td>
+              <td className="whitespace-nowrap px-4 py-3 text-stone-600">{formatearFecha(item.fechaRegistro)}</td>
               <td className="px-4 py-3">
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={(evento) => {

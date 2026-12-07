@@ -113,11 +113,11 @@ export default function AdminUsersPage() {
                 <AdminStatusBadge estado={item.activo ? 'ACTIVO' : 'INACTIVO'} />
               </td>
               <td className="px-4 py-3">
-                <div className="flex flex-wrap gap-2 text-sm">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => setDetalle(item)}
-                    className="font-medium text-stone-800 hover:underline"
+                    className="inline-flex min-h-9 items-center rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 border-stone-300 text-stone-800 hover:bg-stone-100 focus-visible:ring-stone-400"
                   >
                     Ver
                   </button>
@@ -125,7 +125,7 @@ export default function AdminUsersPage() {
                     type="button"
                     onClick={() => setConfirmando(item)}
                     disabled={item.id === String(user?.id)}
-                    className="font-medium text-stone-600 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex min-h-9 items-center rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 border-stone-300 text-stone-700 hover:bg-stone-100 focus-visible:ring-stone-400 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
                   >
                     {item.activo ? 'Desactivar' : 'Activar'}
                   </button>

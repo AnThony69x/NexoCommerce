@@ -8,6 +8,9 @@ import AdminStatusBadge from '../../components/admin/AdminStatusBadge'
 import AdminConfirmModal from '../../components/admin/AdminConfirmModal'
 import { useAdmin, useAdminResource } from '../../contexts/AdminContext'
 import type { AdminFeedbackMessage, AdminMedia } from '../../types/admin'
+import { FileTextIcon } from '../../components/icons/file-text'
+import { GalleryThumbnailsIcon } from '../../components/icons/gallery-thumbnails'
+import IconoAnimado from '../../components/ui-tienda/IconoAnimado'
 import { resolverUrlMultimedia } from '../../utils/multimedia'
 
 export default function AdminMediaPage() {
@@ -116,39 +119,24 @@ export default function AdminMediaPage() {
                     className="aspect-video w-full border-b border-stone-100 object-cover"
                   />
                 ) : (
-                  <div className="flex aspect-video w-full items-center justify-center border-b border-stone-100 bg-stone-50 text-xs text-stone-400">
-                    {item.tipoMime === 'application/pdf' ? 'PDF' : 'Sin vista previa'}
+                  <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 border-b border-stone-100 bg-violet-50 text-violet-700">
+                    <span aria-hidden="true"><IconoAnimado Icono={item.tipoMime === 'application/pdf' ? FileTextIcon : GalleryThumbnailsIcon} size={36} continuo={false} /></span>
+                    <span className="text-xs font-medium">{item.tipoMime === 'application/pdf' ? 'Documento PDF' : 'Sin vista previa'}</span>
                   </div>
                 )
               })()}
               <div className="p-5">
-              <h2 className="text-sm font-semibold text-stone-800">
+              <h2 className="text-sm font-semibold text-stone-800" title={item.tipoMime}>
                 {item.nombre}
               </h2>
-              <dl className="mt-3 space-y-1 text-sm text-stone-600">
-                <div className="flex justify-between gap-2"><dt>ID</dt><dd>#{item.id}</dd></div>
-                <div className="flex justify-between gap-2">
-                  <dt>MIME</dt>
-                  <dd>{item.tipoMime}</dd>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <dt>Tamaño</dt>
-                  <dd>{item.tamanoKb} KB</dd>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <dt>Dimensiones</dt>
-                  <dd>
-                    {item.ancho && item.alto
-                      ? `${item.ancho}x${item.alto}`
-                      : '—'}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <dt>Destino</dt>
-                  <dd>{item.destino}</dd>
-                </div>
-                {item.rutaArchivo && <div className="flex justify-between gap-2"><dt>Ruta</dt><dd className="max-w-40 truncate" title={item.rutaArchivo}>{item.rutaArchivo}</dd></div>}
-              </dl>
+              <p className="mt-2 text-sm text-stone-600">
+                #{item.id} · {item.tamanoKb} KB{item.ancho && item.alto ? ` · ${item.ancho}×${item.alto}` : ''}
+              </p>
+              <p className="mt-2">
+                <span className="inline-flex items-center rounded-full bg-violet-100 px-2.5 py-1 text-xs font-semibold text-violet-800" title={item.rutaArchivo ?? undefined}>
+                  {item.destino}
+                </span>
+              </p>
               <div className="mt-3 flex items-center justify-between">
                 <AdminStatusBadge estado={item.activo ? 'ACTIVO' : 'INACTIVO'} />
                 <button
