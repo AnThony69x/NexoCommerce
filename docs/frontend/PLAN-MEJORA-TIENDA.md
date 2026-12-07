@@ -41,7 +41,7 @@ El compañero planteó, con razón, que el sistema de validaciones y errores se 
 - [x] **V1 a V5** — Núcleo de validadores, manejo de errores, cambio del 401 en `api.ts`, componentes y pruebas (192 pruebas en verde)
 - [ ] **V6** — PR único del núcleo (rama `frontend-web/validaciones`) a `feat/desarrollo`, aprobado por la zona B
 - [~] **V7** — Aplicación de las validaciones en los formularios de la tienda (hecho en checkout, personalización y buscador del catálogo; falta confirmar `ProductInfo`/`CartItem` y la prueba con el backend real)
-- [ ] **V8** — Guía de adopción para la zona B
+- [x] **V8** — Guía de adopción para la zona B (`GUIA-VALIDACIONES.md`)
 - [ ] *(zona B)* Corrección del cambio de contraseña del perfil y PR del CI para `feat/desarrollo`
 - [x] **Fase 0** — Completar tokens y componentes base (hecho: `Insignia`, `EncabezadoSeccion` y la sección 8; los tokens nuevos de `index.css` no hicieron falta, porque las clases de Tailwind ya son consistentes y es un archivo compartido)
 - [x] **Fase 1** — Unificar pantallas viejas (héroes, carrito, checkout, info, 404)
@@ -152,7 +152,7 @@ Alcance: **todo lo que el usuario escribe o sube** y **todos los errores** (de v
 - [x] **V5 — Pruebas** de cada validador (cédulas y RUC válidos e inválidos, teléfonos, contraseñas con acentos y emojis), de `errores.ts`, del cambio de `api.ts` y de los dos componentes.
 - [ ] **V6 — PR único del núcleo** hacia `feat/desarrollo`, revisado y aprobado por la zona B antes de integrarlo. Va desde una **rama aparte, `frontend-web/validaciones`**, creada desde `feat/desarrollo` con solo los archivos del núcleo (si saliera de `frontend-web/tienda`, el PR arrastraría también todo el rediseño del Inicio).
 - [~] **V7 — Aplicación en la zona A** (hecho: `DeliveryForm`, `PaymentMethodSelector`, `CheckoutPage` con errores 422 por campo y teléfono normalizado, comentario y archivo de diseño en `ProductCustomization`, `CatalogSearch` con tope de 100 caracteres y el `Header` ya saneaba la búsqueda; `ProductInfo` y `CartItem` ya acotan la cantidad con − y +, sin campo de texto que validar; `PaymentMethodSelector` conserva la propiedad `error` porque también lo usa el detalle del pedido, de la zona de cuenta. Para que el núcleo sea idéntico al del PR #27 se copiaron sus archivos corregidos a esta rama): `DeliveryForm` (teléfono, dirección, fecha), `PaymentMethodSelector` (referencia y comprobante con error en línea), `CheckoutPage` (aviso de error, errores 422 por campo, teléfono normalizado antes de enviar), `ProductCustomization` (comentario con contador y archivo de diseño), `ProductInfo` y `CartItem` (mensajes de cantidad y stock), y los buscadores de `Header` y `CatalogSearch`.
-- [ ] **V8 — Guía de adopción** para la zona B (`docs/frontend/GUIA-VALIDACIONES.md`): cómo usar el núcleo en registro, login, perfil y panel, con ejemplos.
+- [x] **V8 — Guía de adopción** para la zona B (`docs/frontend/GUIA-VALIDACIONES.md`): cómo usar el núcleo en registro, login, perfil y panel, con ejemplos.
 
 **Criterio de terminado:** ningún formulario de la tienda acepta datos inválidos ni muestra un texto genérico o en inglés; todos los errores aparecen junto al campo, con el mismo aspecto; y el login distingue credenciales incorrectas de sesión expirada.
 
