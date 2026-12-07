@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { m, useReducedMotion } from 'motion/react'
 import { useMemo } from 'react'
 import logo from '../../assets/logo.png'
 import type { Product } from '../../types/product'
@@ -49,25 +49,25 @@ export default function HeroSection({ productos, cargando }: { productos: Produc
     <section className="relative overflow-hidden bg-cream px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-rose-soft/70 blur-3xl" />
       <div className="relative mx-auto grid w-full max-w-[90rem] items-center gap-12 lg:min-h-[640px] lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-        <motion.div variants={contenedor} initial={sinMovimiento ? false : 'hidden'} animate="visible">
-          <motion.p
+        <m.div variants={contenedor} initial={sinMovimiento ? false : 'hidden'} animate="visible">
+          <m.p
             variants={elemento}
             className="mb-6 inline-block rounded-full bg-rose-soft px-4 py-2 text-sm font-semibold uppercase tracking-[0.16em] text-rose-brand-ink"
           >
             Colección de repostería aesca
-          </motion.p>
-          <motion.h1
+          </m.p>
+          <m.h1
             variants={elemento}
             style={{ fontSize: 'clamp(2.5rem, 1.3rem + 3vw, 4.25rem)' }}
             className="max-w-2xl text-pretty font-display font-semibold leading-[1.05] tracking-tight text-brown"
           >
             Momentos dulces, hechos especialmente{' '}
             <span className="italic text-rose-brand-dark">para ti.</span>
-          </motion.h1>
-          <motion.p variants={elemento} className="mt-6 max-w-xl text-lg leading-8 text-brown-soft lg:text-xl lg:leading-9">
+          </m.h1>
+          <m.p variants={elemento} className="mt-6 max-w-xl text-lg leading-8 text-brown-soft lg:text-xl lg:leading-9">
             Repostería artesanal, regalos personalizados y detalles pensados para celebrar con intención.
-          </motion.p>
-          <motion.div variants={elemento} className="mt-9 flex flex-wrap gap-4">
+          </m.p>
+          <m.div variants={elemento} className="mt-9 flex flex-wrap gap-4">
             <Boton to="/reposteria" tamano="lg" animado>
               Explorar repostería
               <IconoVivo Icono={ArrowRightIcon} size={18} />
@@ -75,8 +75,8 @@ export default function HeroSection({ productos, cargando }: { productos: Produc
             <Boton to="/detalles" tamano="lg" variante="secundario" animado>
               Personalizar el mío
             </Boton>
-          </motion.div>
-          <motion.ul variants={elemento} className="mt-10 flex flex-col gap-3 text-base text-brown-soft sm:flex-row sm:flex-wrap sm:gap-x-8">
+          </m.div>
+          <m.ul variants={elemento} className="mt-10 flex flex-col gap-3 text-base text-brown-soft sm:flex-row sm:flex-wrap sm:gap-x-8">
             <li className="inline-flex items-center gap-2.5">
               <IconoVivo Icono={CreditCardIcon} size={22} className="text-rose-brand-dark" />
               Pagos con tarjeta o transferencia
@@ -85,16 +85,16 @@ export default function HeroSection({ productos, cargando }: { productos: Produc
               <IconoVivo Icono={TruckIcon} size={22} className="text-rose-brand-dark" />
               Envíos a toda Ecuador
             </li>
-          </motion.ul>
-        </motion.div>
+          </m.ul>
+        </m.div>
 
-        <motion.div
+        <m.div
           initial={sinMovimiento ? false : { opacity: 0, x: 24 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.7, ease: 'easeOut', delay: 0.2 }}
         >
           {cargando ? <HeroCarruselEsqueleto /> : diapositivas.length > 0 ? <HeroCarrusel diapositivas={diapositivas} /> : <PortadaDeMarca />}
-        </motion.div>
+        </m.div>
       </div>
     </section>
   )

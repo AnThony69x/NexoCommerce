@@ -252,7 +252,7 @@ Esfuerzo: 1 sesión
 
 - [x] Capturas a 320, 390, 768 y 1440 px de Inicio, Catálogo, Detalle, Carrito, Repostería, Detalles, Sublimación, Envíos, Preguntas, Contacto y 404: sin desbordes ni saltos de estilo entre pantallas. No se revisaron en navegador real el checkout, la confirmación del pedido ni el movimiento.
 - [x] Tests nuevos para los componentes de `ui-tienda` (10 pruebas en `uiTienda.test.tsx`) (con Vitest, como los existentes).
-- [x] `npm run lint` (0 errores, 7 avisos antiguos de `useMemo`), `npm run test` (217 pruebas) y `npm run build` sin errores.
+- [x] `npm run lint` (0 errores, 7 avisos antiguos de `useMemo`), `npm run test` (256 pruebas en el #30; 258 en `frontend-web/tienda-2`) y `npm run build` sin errores.
 - [ ] Actualizar este README (casillas y notas) y abrir el PR de `frontend-web/tienda` hacia `feat/desarrollo`.
 
 ## 5. Resumen de esfuerzo y orden
@@ -310,6 +310,17 @@ Ejemplos:
 ```
 
 Regla: si una pantalla necesita una variante nueva, se agrega aquí (archivo propio de la zona A) y no con clases sueltas.
+
+## 8b. Pendientes tras la revisión del #30 (no bloqueantes)
+
+Observaciones de la zona B al revisar el #30, que no impidieron integrarlo. Se resuelven en `frontend-web/tienda-2`.
+
+- [x] **Foco en el primer campo inválido** tras un 422 en el checkout (con prueba).
+- [ ] **Dimensiones de las imágenes de personalización:** hoy se valida tipo y 5 MB, no ancho ni alto. Falta definir la medida mínima o máxima.
+- [x] **Mínimo de la referencia de pago:** acordado con la zona B: de 1 a 255 caracteres, rechazando vacío o solo espacios; actualizado en el acuerdo.
+- [x] **Contraste del botón Volver** (`BackButton`, compartido con la zona B, aprobado por ellos): de `stone-500` (4,5) a `brown-soft` (5,4 sobre crema y 5,8 sobre blanco); mismas propiedades y comportamiento.
+- [x] **Datos del plan** actualizados (cantidad de pruebas).
+- [x] **Rama `frontend-web/tienda-2`:** SEO básico (Open Graph, descripción por página, datos estructurados `Product`, `robots.txt`) y carga diferida de animaciones (`LazyMotion`).
 
 ## 9. Riesgos
 

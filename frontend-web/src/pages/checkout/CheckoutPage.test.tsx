@@ -79,6 +79,7 @@ describe('CheckoutPage', () => {
     const campo = await screen.findByLabelText(/Teléfono/)
     await waitFor(() => expect(campo.getAttribute('aria-invalid')).toBe('true'))
     expect(screen.queryByText(/The telefono contacto/)).toBeNull()
+    expect(document.activeElement).toBe(campo)
     expect(screen.getAllByText('El valor ingresado no es válido.').length).toBeGreaterThan(0)
   })
 

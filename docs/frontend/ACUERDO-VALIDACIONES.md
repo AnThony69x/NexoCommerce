@@ -36,7 +36,7 @@ La columna **¿Quién la impone?** distingue lo que el servidor garantiza de lo 
 | Dirección | 5 a 255 caracteres, con al menos una letra, sin caracteres de control | Backend solo `max:255`; el resto es **solo frontend** |
 | Indicaciones / comentarios | Hasta 2000 caracteres, sin caracteres de control; contador visible | **Solo frontend** (el backend no impone el máximo) |
 | Búsqueda | Se limpia y se corta a 100 caracteres | **Solo frontend** |
-| Referencia de pago | 4 a 255; letras, números y `. _ - / # :` | Backend solo `max:255`; el resto es **solo frontend** |
+| Referencia de pago | 1 a 255, sin quedar vacía ni solo con espacios; letras, números y `. _ - / # :` | Backend: obligatoria con método PASARELA y `max:255`; el formato de caracteres es **solo frontend** |
 | Cantidad | Entero de 1 a 99 y, si hay stock, no más que el stock | Backend valida stock; el tope de 99 es **solo frontend** |
 | Monto | Dos decimales (`24.00`), mayor a cero | Backend: `^(0\|[1-9]\d{0,7})\.\d{2}$` |
 | Fecha de entrega | Válida y con al menos 3 días de anticipación | Backend acepta desde hoy; los 3 días son **solo frontend** |

@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { m, useReducedMotion } from 'motion/react'
 import type { ComponentProps } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -20,7 +20,7 @@ const VARIANTES: Record<Variante, string> = {
   fantasma: 'text-rose-brand-ink hover:bg-rose-soft',
 }
 
-const EnlaceAnimado = motion.create(Link)
+const EnlaceAnimado = m.create(Link)
 
 type Props = {
   variante?: Variante
@@ -51,7 +51,7 @@ export default function Boton({
     : {}
   const halo =
     conMovimiento && variante === 'principal' ? (
-      <motion.span
+      <m.span
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-rose-brand-dark/45"
         animate={{ scale: [1, 1.22], opacity: [0.5, 0] }}
@@ -68,9 +68,9 @@ export default function Boton({
     )
   }
   return (
-    <motion.button type="button" className={clases} {...gestos} {...(resto as object)}>
+    <m.button type="button" className={clases} {...gestos} {...(resto as object)}>
       {halo}
       {children}
-    </motion.button>
+    </m.button>
   )
 }

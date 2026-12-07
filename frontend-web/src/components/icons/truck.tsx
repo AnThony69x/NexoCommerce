@@ -1,7 +1,7 @@
 "use client";
 
 import type { Variants } from "motion/react";
-import { motion, useAnimation } from "motion/react";
+import { m, useAnimation } from "motion/react";
 import type { HTMLAttributes } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useRef } from "react";
 
@@ -117,7 +117,7 @@ const TruckIcon = forwardRef<TruckIconHandle, TruckIconProps>(
             { y: 11, width: 7, x: -1 },
             { y: 14, width: 4, x: 0 },
           ].map((line, i) => (
-            <motion.line
+            <m.line
               animate={controls}
               custom={i}
               initial="normal"
@@ -132,7 +132,7 @@ const TruckIcon = forwardRef<TruckIconHandle, TruckIconProps>(
             />
           ))}
 
-          <motion.g
+          <m.g
             animate={controls}
             initial="normal"
             variants={TRUCK_VARIANTS}
@@ -140,14 +140,14 @@ const TruckIcon = forwardRef<TruckIconHandle, TruckIconProps>(
             <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
             <path d="M15 18H9" />
             <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
-          </motion.g>
+          </m.g>
 
-          <motion.g
+          <m.g
             animate={controls}
             initial="normal"
             variants={TRUCK_VARIANTS}
           >
-            <motion.g
+            <m.g
               animate={controls}
               initial="normal"
               style={{ transformOrigin: "7px 18px" }}
@@ -156,15 +156,15 @@ const TruckIcon = forwardRef<TruckIconHandle, TruckIconProps>(
               <circle cx="7" cy="18" r="2" />
               <line strokeWidth="1.5" x1="7" x2="7" y1="16.5" y2="19.5" />
               <line strokeWidth="1.5" x1="5.5" x2="8.5" y1="18" y2="18" />
-            </motion.g>
-          </motion.g>
+            </m.g>
+          </m.g>
 
-          <motion.g
+          <m.g
             animate={controls}
             initial="normal"
             variants={TRUCK_VARIANTS}
           >
-            <motion.g
+            <m.g
               animate={controls}
               initial="normal"
               style={{ transformOrigin: "17px 18px" }}
@@ -173,8 +173,8 @@ const TruckIcon = forwardRef<TruckIconHandle, TruckIconProps>(
               <circle cx="17" cy="18" r="2" />
               <line strokeWidth="1.5" x1="17" x2="17" y1="16.5" y2="19.5" />
               <line strokeWidth="1.5" x1="15.5" x2="18.5" y1="18" y2="18" />
-            </motion.g>
-          </motion.g>
+            </m.g>
+          </m.g>
         </svg>
       </div>
     );
