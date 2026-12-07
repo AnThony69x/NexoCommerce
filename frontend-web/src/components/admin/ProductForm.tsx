@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import CampoFormulario, { CLASE_CONTROL } from '../formularios/CampoFormulario'
 import AlertaError from '../formularios/AlertaError'
 import { aplicarErroresServidor, mensajeDeError } from '../../utils/validaciones'
@@ -48,7 +48,7 @@ export default function ProductForm({
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     setError,
     setFocus,
     formState: { errors, isSubmitting },
@@ -70,7 +70,7 @@ export default function ProductForm({
   const [imagenes, setImagenes] = useState<string[]>(inicial?.imagenes ?? [])
   const multimedia = useAdminResource('multimedia').data ?? []
 
-  const tipoSeleccionado = watch('tipo')
+  const tipoSeleccionado = useWatch({ control, name: 'tipo' })
 
   const enviando = useRef(false)
   const [aviso, setAviso] = useState<{ mensaje: string; errores: string[]; enfocar: boolean }>()

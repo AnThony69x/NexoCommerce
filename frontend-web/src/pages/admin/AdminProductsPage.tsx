@@ -21,7 +21,7 @@ const claseInput =
 
 export default function AdminProductsPage() {
   const recurso = useAdminResource('productos')
-  const productos = recurso.data ?? []
+  const productos = useMemo(() => recurso.data ?? [], [recurso.data])
   const recursoCategorias = useAdminResource('categorias')
   const categorias = recursoCategorias.data ?? []
   const { crearProducto, actualizarProducto, alternarProducto } = useAdmin()

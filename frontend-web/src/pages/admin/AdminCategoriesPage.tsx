@@ -14,7 +14,7 @@ import type { AdminCategory, AdminFeedbackMessage } from '../../types/admin'
 
 export default function AdminCategoriesPage() {
   const recurso = useAdminResource('categorias')
-  const categorias = recurso.data ?? []
+  const categorias = useMemo(() => recurso.data ?? [], [recurso.data])
   const { crearCategoria, actualizarCategoria, alternarCategoria } = useAdmin()
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [editando, setEditando] = useState<AdminCategory | undefined>(undefined)
