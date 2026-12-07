@@ -119,7 +119,7 @@ export default function AdminLayout() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="min-h-screen bg-stone-100">
       {/* Barra oscura con la etiqueta ADMIN: no se parece en nada a la cabecera crema de la tienda. */}
       <header className="sticky top-0 z-20 bg-stone-900 px-4 py-3 text-white sm:px-6">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
