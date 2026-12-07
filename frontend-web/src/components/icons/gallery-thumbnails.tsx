@@ -1,7 +1,7 @@
 "use client";
 
 import type { Variants } from "motion/react";
-import { motion, useAnimation } from "motion/react";
+import { m, useAnimation } from "motion/react";
 import type { HTMLAttributes } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useRef } from "react";
 
@@ -82,7 +82,7 @@ const GalleryThumbnailsIcon = forwardRef<
       >
         <rect height="14" rx="2" width="18" x="3" y="3" />
         {["M4 21h1", "M9 21h1", "M14 21h1", "M19 21h1"].map((d, index) => (
-          <motion.path
+          <m.path
             animate={controls}
             custom={index + 1}
             d={d}

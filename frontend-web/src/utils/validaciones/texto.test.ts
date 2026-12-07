@@ -70,13 +70,13 @@ describe('sanearBusqueda', () => {
 })
 
 describe('validarReferenciaPago', () => {
-  it.each(['ABC-12345', 'TRX 2026/12/06 #88', 'REF:00123'])('acepta %s', (ref) => {
+  it.each(['ABC-12345', 'TRX 2026/12/06 #88', 'REF:00123', '7', 'a'])('acepta %s', (ref) => {
     expect(validarReferenciaPago(ref)).toBe(true)
   })
 
   it.each([
     ['', 'obligatoria'],
-    ['ab', 'al menos 4'],
+    ['   ', 'obligatoria'],
     ['<script>', 'solo puede tener'],
     ['x'.repeat(256), 'superar 255'],
   ])('rechaza "%s"', (ref, parte) => {

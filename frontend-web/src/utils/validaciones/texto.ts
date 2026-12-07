@@ -27,7 +27,6 @@ export const DIRECCION_MIN = 5
 export const DIRECCION_MAX = 255
 export const COMENTARIO_MAX = 2000
 export const BUSQUEDA_MAX = 100
-export const REFERENCIA_MIN = 4
 export const REFERENCIA_MAX = 255
 
 // Letras de cualquier idioma (tildes, ñ), marcas, espacio, apóstrofo, punto y guion.
@@ -69,11 +68,10 @@ export function sanearBusqueda(valor: string): string {
   return normalizarEspacios(limpiarControl(valor)).slice(0, BUSQUEDA_MAX)
 }
 
-/** Referencia de pago/transferencia: 4 a 255, letras, números y separadores comunes. */
+/** Referencia de pago/transferencia: 1 a 255 (como el backend), sin quedar vacía ni solo con espacios; letras, números y separadores comunes. */
 export function validarReferenciaPago(valor: string): Resultado {
   const texto = normalizarEspacios(valor ?? '')
   if (!texto) return 'La referencia de pago es obligatoria.'
-  if (texto.length < REFERENCIA_MIN) return `La referencia debe tener al menos ${REFERENCIA_MIN} caracteres.`
   if (texto.length > REFERENCIA_MAX) return `La referencia no puede superar ${REFERENCIA_MAX} caracteres.`
   if (!/^[\p{L}\p{N}][\p{L}\p{N} ._\-/#:]*$/u.test(texto)) {
     return 'La referencia solo puede tener letras, números, espacios y . _ - / # :'
