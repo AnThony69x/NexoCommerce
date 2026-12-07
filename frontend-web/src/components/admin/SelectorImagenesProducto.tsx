@@ -3,7 +3,7 @@ import type { ChangeEvent } from 'react'
 import { useState } from 'react'
 import { useAdmin, useAdminResource } from '../../contexts/AdminContext'
 import { resolverUrlMultimedia } from '../../utils/multimedia'
-import { mensajeDeError, validarImagenDiseno } from '../../utils/validaciones'
+import { mensajeDeError, validarImagen } from '../../utils/validaciones'
 
 type SelectorImagenesProductoProps = {
   seleccionadas: string[]
@@ -39,7 +39,7 @@ export default function SelectorImagenesProducto({
     const archivo = evento.target.files?.[0]
     evento.target.value = ''
     if (!archivo) return
-    const validacion = validarImagenDiseno(archivo)
+    const validacion = validarImagen(archivo, 'La imagen del producto')
     if (validacion !== true) {
       setErrorSubida(validacion)
       return
