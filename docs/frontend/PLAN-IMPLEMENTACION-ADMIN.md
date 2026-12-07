@@ -67,7 +67,7 @@ Pruebas por flujo Zona B: el submit inválido no emite solicitudes; 422 mapea ca
 
 Accesibilidad/visual: recorrido solo con teclado, foco visible, etiquetas y descripción asociada, primer error y resumen anunciados una sola vez de manera no intrusiva, modal/menú con foco y Escape, lector de pantalla, contraste sin depender del color, tabla a 320 px y zoom.
 
-En de83d6c hay scripts lint/test/build y workflow CI que ejecuta Node 24.21.0. No se ejecutaron en esta auditoría: el entorno actual carece de Node/npm y node_modules. Antes de declarar aceptación, instalar/activar el runtime local documentado; no exponer archivos de entorno ni usar credenciales de producción.
+Se completaron la referencia (52 pruebas) y la ejecución final (55 pruebas), lint y build. El entorno local y las comprobaciones de navegador se detallan en AUDITORIA-ADMIN.md. Queda pendiente adoptar el núcleo después de su integración.
 
 ## Commits y pull requests
 

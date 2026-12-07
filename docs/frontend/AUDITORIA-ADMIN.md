@@ -6,7 +6,7 @@ Fecha de revisión: 2026-12-06. Rama revisada: frontend-web/admin. Commit base a
 
 Se revisaron las guías frontend de Zona A y B, el acuerdo de validaciones, el plan de mejora de tienda, el README general, la documentación en docs/04-api/, el workflow frontend-ci.yml, las rutas y formularios de Zona B, tipos y servicios TypeScript, utilidades de validación, FormRequests de Laravel, esquemas SQL y migraciones.
 
-Se integró por fast-forward el commit de83d6c de origin/feat/desarrollo, que actualiza únicamente ACUERDO-VALIDACIONES.md a v2. La rama de Anthony origin/frontend-web/tienda también tiene una versión de trabajo de utilidades en src/utils/validaciones/; ese trabajo no está integrado en feat/desarrollo. La rama de Anthony no se fusionó.
+Se integró por fast-forward el commit de83d6c de origin/feat/desarrollo, que actualiza el acuerdo v2 y el plan de Zona A. La rama de Anthony origin/frontend-web/tienda también tiene una versión de trabajo de utilidades en src/utils/validaciones/; ese trabajo no está integrado en feat/desarrollo. La rama de Anthony no se fusionó.
 
 Inventario: 17 pantallas en alcance —11 administrativas, 4 de cuenta y 2 de autenticación— y 9 elementos form: 5 administrativos, 2 de registro/login y 2 en perfil. Hay además ingreso de archivos en Multimedia, reintento de pago en MiPedidoDetallePage, filtros, cambios de estado y selectores; esos flujos también reciben o modifican datos. Referencias de rutas: frontend-web/src/routes/AppRouter.tsx:116-163. Formularios: RegisterPage.tsx:87, LoginPage.tsx:79, PerfilPage.tsx:197 y 319, y los cinco componentes de components/admin/.
 
@@ -101,7 +101,7 @@ El frontend declara scripts lint, test (Vitest) y build en frontend-web/package.
 
 Riesgo de integración CI: frontend-ci.yml corre en push a frontend-web/**, pero el filtro pull_request solo incluye main e integration/**; feat/desarrollo no está entre los destinos. El push de una rama puede validar, pero un PR hacia feat/desarrollo no activa este workflow por evento pull_request. Se documenta sin modificar CI.
 
-No se ejecutaron pruebas en esta fase. En este entorno no están disponibles node, npm, PHP ni Composer; frontend-web/node_modules, frontend-web/.env y backend/.env no existen. backend/vendor sí existe. Las pruebas no se reportan como exitosas ni fallidas. No se tocó entorno desplegado ni se crearon secretos.
+En la base de83d6c, Node 24.21.0 y npm 11.19.0 permitieron instalar el lock, pasar lint con seis advertencias, 52 pruebas en 14 archivos y build. Tras los cambios pasaron 55 pruebas en 15 archivos, build y lint con las mismas advertencias. PostgreSQL 17.12 y PHP 8.5.13 en contenedores locales permitieron migrar, ejecutar bd:verificar, sembrar IntegrationDemoSeeder y comprobar salud, login ADMIN y CLIENT, dashboard, perfil y cambio de contraseña real. Chromium comprobó los cinco anchos solicitados y el menú móvil con teclado. La revisión manual con lector de pantalla y una medición formal de contraste quedan pendientes.
 
 ## Archivos compartidos que pueden requerir coordinación
 
