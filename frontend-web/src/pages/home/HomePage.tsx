@@ -23,6 +23,10 @@ export default function HomePage() {
     (producto) => producto.imagen && (producto.stock === null || producto.stock > 0),
   )
   const portada = productosConFoto[0]
+  const fotoDetalles = (
+    productosConFoto.find((item) => item.tipo === 'DETALLE' && item.id !== portada?.id) ??
+    productosConFoto.find((item) => item.tipo === 'DETALLE')
+  )?.imagen
 
   return (
     <main>
@@ -38,7 +42,7 @@ export default function HomePage() {
         recargar={recargar}
       />
 
-      <CustomizationSection />
+      <CustomizationSection imagen={fotoDetalles ?? undefined} />
 
       <BenefitsSection />
     </main>

@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
-import logo from '../../assets/logo.png'
 import { ArrowRightIcon } from '../icons/arrow-right'
+import { PartyPopperIcon } from '../icons/party-popper'
 import IconoVivo from '../ui-tienda/IconoAnimado'
 
 type CategoryCardProps = {
   title: string
   description: string
-  /** Sin imagen se muestra un fondo de marca con el logo (nunca un texto de relleno). */
+  /** Sin imagen se muestra un fondo de marca con un icono (nunca un texto de relleno). */
   image?: string
   href: string
   /** Proporción alta en pantallas grandes: se usa cuando hay 4 tarjetas en una fila. */
@@ -38,8 +38,8 @@ export default function CategoryCard({
           className={`${proporcion} w-full object-cover transition-transform duration-500 group-hover:scale-105`}
         />
       ) : (
-        <div className={`${proporcion} flex w-full items-start justify-center bg-rose-soft pt-[12%]`}>
-          <img src={logo} alt="" width={256} height={256} className="h-1/2 w-auto opacity-90" />
+        <div className={`${proporcion} flex w-full items-start justify-center bg-gradient-to-br from-rose-soft via-cream-rose to-sage pt-[18%] text-rose-brand-dark`}>
+          <IconoVivo Icono={PartyPopperIcon} size={72} />
         </div>
       )}
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brown/90 via-brown/55 to-transparent px-5 pb-5 pt-20 text-white">

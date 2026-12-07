@@ -33,8 +33,8 @@ El compañero planteó, con razón, que el sistema de validaciones y errores se 
 **Pendiente, en orden**
 - [x] **H2** — Categorías del Inicio
 - [x] **H3** — Destacados
-- [ ] **H4** — Personalización
-- [ ] **H5** — Beneficios
+- [x] **H4** — Personalización
+- [x] **H5** — Beneficios
 - [ ] Cierre de la Fase H (lint, test, build y PR a `feat/desarrollo`)
 - [ ] Acuerdo de validaciones firmado por las dos zonas
 - [ ] **Fase V** — Validaciones y manejo de errores (núcleo, componentes, aplicación, pruebas y guía)
@@ -110,8 +110,8 @@ Se avanza en el orden en que se ve la página al hacer scroll. Solo se crea de l
   - Revisar a 320, 390, 768 y 1440 px.
 - [x] **H2 — Categorías** (`CategoriesSection.tsx`, `CategoryCard.tsx`): rejilla que se adapta al número de tarjetas (sin huérfanas) y fondo de marca cuando falta la imagen (arregla el texto encimado).
 - [x] **H3 — Destacados** (`FeaturedProductsSection.tsx`, `ProductCard.tsx`): tarjetas con proporción más compacta, hover claro y precio destacado.
-- [ ] **H4 — Personalización** (`CustomizationSection.tsx`): coherencia con el nuevo botón y títulos.
-- [ ] **H5 — Beneficios** (`BenefitsSection.tsx`): íconos animados y textos de 12 px como mínimo.
+- [x] **H4 — Personalización** (`CustomizationSection.tsx`): coherencia con el nuevo botón y títulos.
+- [x] **H5 — Beneficios** (`BenefitsSection.tsx`): íconos animados y textos de 12 px como mínimo.
 - [ ] Cierre: `npm run lint`, `npm run test`, `npm run build`, capturas finales y PR.
 
 **Criterio de terminado:** el Inicio queda con un solo estilo de botón y de título, sin huecos ni texto encimado, y se ve bien de 320 a 1440 px.
