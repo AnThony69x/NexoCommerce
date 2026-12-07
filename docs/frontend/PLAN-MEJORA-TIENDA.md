@@ -47,7 +47,7 @@ El compañero planteó, con razón, que el sistema de validaciones y errores se 
 - [x] **Fase 1** — Unificar pantallas viejas (héroes, carrito, checkout, info, 404)
 - [x] **Fase 2** — Rediseño del Detalle de producto
 - [x] **Fase 3** — Pulido de Catálogo y tarjetas
-- [x] **Fase 4** — Navegación y móvil (hecho: hamburguesa y panel móvil, header pegado, filtros plegables, pie en 2 columnas; pendiente: safe-area del carrito flotante y revisión a 320 y 768 px)
+- [x] **Fase 4** — Navegación y móvil (hecho: hamburguesa y panel móvil, header pegado, filtros plegables, pie en 2 columnas; revisado a 320 y 768 px en Inicio, Catálogo, Detalle y Carrito. Safe-area: no hace falta, porque sin `viewport-fit=cover` el navegador ya respeta la barra inferior de iPhone, y cambiar el `viewport` de `index.html` (archivo compartido) no aporta nada hoy)
 - [ ] **Fase 6** — Accesibilidad y rendimiento
 - [x] **Fase 5** — Movimiento y microinteracciones
 - [ ] **Fase 7** — QA visual y cierre (PR final a `feat/desarrollo`)

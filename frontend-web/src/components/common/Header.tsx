@@ -18,7 +18,7 @@ import { sanearBusqueda } from '../../utils/validaciones/texto'
  * teclado.
  */
 const BOTON_ICONO =
-  'flex h-11 w-11 items-center justify-center rounded-full border border-stone-200 bg-white text-brown transition-colors hover:border-rose-brand hover:bg-rose-50 hover:text-rose-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/40'
+  'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-stone-200 bg-white text-brown transition-colors hover:border-rose-brand hover:bg-rose-50 hover:text-rose-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/40'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Inicio' },
