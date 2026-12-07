@@ -2,8 +2,7 @@ import { useFormContext } from 'react-hook-form'
 import type { DeliveryFormData } from '../../types/checkout'
 import { useAuth } from '../../hooks/useAuth'
 import CampoFormulario, { CLASE_CONTROL } from '../formularios/CampoFormulario'
-import { getMinimumDeliveryDate, validarFechaEntrega } from '../../utils/validation'
-import { DIRECCION_MAX, validarDireccion, validarTelefono } from '../../utils/validaciones'
+import { DIRECCION_MAX, fechaMinimaEntrega, validarDireccion, validarFechaEntrega, validarTelefono } from '../../utils/validaciones'
 
 const SECCION = 'rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6'
 
@@ -103,7 +102,7 @@ export default function DeliveryForm() {
             <input
               {...control}
               type="date"
-              min={getMinimumDeliveryDate()}
+              min={fechaMinimaEntrega()}
               {...register('fechaEntrega', { validate: validarFechaEntrega })}
               className={CLASE_CONTROL}
             />
