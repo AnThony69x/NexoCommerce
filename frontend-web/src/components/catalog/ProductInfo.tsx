@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { formatPrice } from '../../utils/formatPrice'
 import { limitarCantidad } from '../../utils/validaciones'
+import { CheckIcon } from '../icons/check'
 import { CreditCardIcon } from '../icons/credit-card'
 import { HandHeartIcon } from '../icons/hand-heart'
 import { TruckIcon } from '../icons/truck'
@@ -18,6 +19,9 @@ type ProductInfoProps = {
   stock: number | null
   descripción: string | null
   onAddToCart: (quantity: number) => void | Promise<void>
+  /** Unidades que se acaban de agregar al carrito; null = sin aviso. */
+  agregadas?: number | null
+  onCerrarAviso?: () => void
   /** Contenido entre la descripción y la compra (por ejemplo, la personalización). */
   children?: ReactNode
 }
@@ -39,6 +43,8 @@ export default function ProductInfo({
   requiereConfiguracion = false,
   descripción,
   onAddToCart,
+  agregadas = null,
+  onCerrarAviso,
   children,
 }: ProductInfoProps) {
   const [quantity, setQuantity] = useState(1)
@@ -129,6 +135,28 @@ export default function ProductInfo({
             {textoBoton}
           </Boton>
         </div>
+
+        {agregadas !== null && (
+          <div
+            role="status"
+            className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900"
+          >
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-700 text-white">
+                <IconoAnimado Icono={CheckIcon} size={16} continuo={false} />
+              </span>
+              {agregadas === 1 ? 'Agregaste 1 unidad al carrito' : `Agregaste ${agregadas} unidades al carrito`}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Boton to="/carrito" tamano="md" animado>
+                Ver carrito
+              </Boton>
+              <Boton variante="secundario" onClick={onCerrarAviso}>
+                Seguir comprando
+              </Boton>
+            </div>
+          </div>
+        )}
       </div>
 
       <ul className="flex flex-wrap gap-x-6 gap-y-3 border-t border-stone-200 pt-5">

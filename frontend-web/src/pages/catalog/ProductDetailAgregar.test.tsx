@@ -6,13 +6,14 @@ import type { ProductDetalle } from '../../types/product'
 import ProductDetailPage from './ProductDetailPage'
 
 const addItem = vi.fn()
+let totalItems = 0
 let sesion: { id: number; role: string } | null = null
 vi.mock('../../services/productsRepository', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../services/productsRepository')>()),
   obtenerProducto: vi.fn(),
   listarRelacionados: vi.fn().mockResolvedValue([]),
 }))
-vi.mock('../../hooks/useCart', () => ({ useCart: () => ({ addItem, error: null }) }))
+vi.mock('../../hooks/useCart', () => ({ useCart: () => ({ addItem, totalItems, error: null }) }))
 vi.mock('../../hooks/useAuth', () => ({ useAuth: () => ({ user: sesion }) }))
 vi.mock('../../services/personalizationService', () => ({
   listarPlantillas: vi.fn().mockResolvedValue([]),
@@ -45,6 +46,7 @@ describe('ProductDetailPage: agregar al carrito', () => {
   beforeEach(() => {
     addItem.mockReset()
     sesion = null
+    totalItems = 0
     vi.mocked(obtenerProducto).mockResolvedValue(producto)
   })
 
@@ -61,5 +63,25 @@ describe('ProductDetailPage: agregar al carrito', () => {
     fireEvent.click((await screen.findAllByRole('button', { name: 'Agregar al carrito' }))[0])
     await waitFor(() => expect(addItem).toHaveBeenCalledTimes(1))
     expect(addItem.mock.calls[0][0]).toMatchObject({ id: '7', nombre: 'Torta de limón' })
+  })
+
+  it('al crecer el carrito muestra el aviso con Ver carrito y se puede cerrar', async () => {
+    sesion = { id: 1, role: 'CLIENTE' }
+    const vista = abrir()
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Agregar al carrito' }))[0])
+    await waitFor(() => expect(addItem).toHaveBeenCalled())
+    expect(screen.queryByText(/Agregaste/)).toBeNull()
+    totalItems = 1
+    vista.rerender(
+      <MemoryRouter initialEntries={['/productos/7']}>
+        <Routes>
+          <Route path="/productos/:id" element={<ProductDetailPage />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    expect(await screen.findByText('Agregaste 1 unidad al carrito')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Ver carrito' }).getAttribute('href')).toBe('/carrito')
+    fireEvent.click(screen.getByRole('button', { name: 'Seguir comprando' }))
+    expect(screen.queryByText(/Agregaste/)).toBeNull()
   })
 })

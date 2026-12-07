@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSeo } from '../../hooks/useSeo'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import BackButton from '../../components/common/BackButton'
@@ -52,11 +52,19 @@ function EsqueletoDetalle() {
 }
 
 export default function ProductDetailPage() {
-  const { addItem, error: errorCarrito } = useCart()
+  const { addItem, totalItems, error: errorCarrito } = useCart()
   const { user } = useAuth()
   const navigate = useNavigate()
+  // Unidades agregadas en la última compra: el aviso solo sale si el carrito realmente creció.
+  const [agregadas, setAgregadas] = useState<number | null>(null)
+  const unidadesAntes = useRef<number | null>(null)
   const location = useLocation()
   const [configuracion, setConfiguracion] = useState<CartItemConfiguration>({})
+  useEffect(() => {
+    if (unidadesAntes.current === null || totalItems <= unidadesAntes.current) return
+    setAgregadas(totalItems - unidadesAntes.current)
+    unidadesAntes.current = null
+  }, [totalItems])
   const { id } = useParams()
   const idProducto = Number(id ?? '')
   const {
@@ -171,12 +179,16 @@ export default function ProductDetailPage() {
                 && !configuracion.plantilla_diseno_id
                 && !configuracion.diseno_personalizado_id}
               descripción={product.descripcion}
+              agregadas={agregadas}
+              onCerrarAviso={() => setAgregadas(null)}
               onAddToCart={(quantity) => {
                 // Sin sesión no hay carrito: se pide ingresar y se vuelve a este producto.
                 if (!user) {
                   navigate('/login', { state: { from: location.pathname + location.search } })
                   return
                 }
+                unidadesAntes.current = totalItems
+                setAgregadas(null)
                 return addItem(
                   {
                     id: String(product.id),

@@ -72,6 +72,14 @@ describe('CartPage', () => {
     expect(screen.getByRole('status').textContent).toContain('Cargando carrito')
   })
 
+  it('al actualizar un producto la lista sigue a la vista y no vuelve el esqueleto', () => {
+    carrito.cargando = true
+    abrir()
+    expect(screen.getByRole('heading', { name: 'Torta de limón' })).toBeTruthy()
+    expect(screen.queryByText('Cargando carrito…')).toBeNull()
+    expect((screen.getAllByRole('button', { name: /Aumentar cantidad/ })[0] as HTMLButtonElement).disabled).toBe(true)
+  })
+
   it('vacío: explica y ofrece explorar el catálogo', () => {
     carrito.items = []
     abrir()
