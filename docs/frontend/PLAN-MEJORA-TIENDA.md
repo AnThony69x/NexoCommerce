@@ -322,6 +322,10 @@ Observaciones de la zona B al revisar el #30, que no impidieron integrarlo. Se r
 - [x] **Datos del plan** actualizados (cantidad de pruebas).
 - [x] **Rama `frontend-web/tienda-2`:** SEO básico (Open Graph, descripción por página, datos estructurados `Product`, `robots.txt`) y carga diferida de animaciones (`LazyMotion`).
 
+## 8c. Entrega a `main`
+
+La salida de `feat/desarrollo` a `main` la hace el compañero (no la zona A) con la lista de [`LISTA-SALIDA-A-MAIN.md`](LISTA-SALIDA-A-MAIN.md). Lo que queda fuera de la tienda está especificado en [`PENDIENTES-OTRAS-ZONAS.md`](PENDIENTES-OTRAS-ZONAS.md). Hecho en la zona A tras la Fase 7: pruebas de la tienda (carrito, catálogo, galería, Inicio, páginas informativas), validación de entrega y cantidad unificada en el núcleo, prueba de accesibilidad básica y SEO.
+
 ## 9. Riesgos
 
 - Las capturas usan datos demo; el juicio sobre las fotos de producto no es definitivo.

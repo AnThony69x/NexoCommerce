@@ -12,10 +12,11 @@ docs/
 ├── 02-arquitectura/         Arquitectura física V1 y pruebas de conectividad (diagrama incluido)
 ├── 03-base-datos/
 ├── 04-api/                  Contratos de la API (SDD), organización de controladores en Laravel y guía de integración
-├── 05-despliegue/
-├── 06-pruebas/
-├── 07-manuales/
-├── 08-proyecto/
+├── 05-despliegue/           (sin contenido todavía: el despliegue está en COOLIFY_DEPLOYMENT.md y los INFRASTRUCTURE_*.md)
+├── 06-pruebas/              (sin contenido todavía)
+├── 07-manuales/             (sin contenido todavía)
+├── 08-proyecto/             (sin contenido todavía)
+├── frontend/                Acuerdos, guías, planes y flujo de trabajo del frontend (tienda y administración)
 ├── 09-bitacora/
 ├── 10-migraciones/
 ├── postman/
