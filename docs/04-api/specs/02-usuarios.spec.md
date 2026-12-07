@@ -22,6 +22,7 @@ Gestion de perfiles. No existe tabla `clientes`: el tipo de usuario es `usuarios
 * **RN-USR-04:** No se elimina el ultimo usuario con rol `ADMIN` (pueden existir varios ADMIN).
 * **RN-USR-05:** Cambio de contraseña exige `password_actual`. No aplica a cuentas solo OAuth (`password_hash` NULL): 400 `AUTH_SIN_PASSWORD_LOCAL`.
 * **RN-USR-06:** No hay DELETE fisico de usuarios; se usa `activo = false`.
+* **RN-USR-07:** Desactivar una cuenta revoca todos sus tokens de acceso. Una cuenta inactiva no puede autenticarse con un token existente. La reactivacion no restaura las sesiones anteriores.
 
 ---
 

@@ -88,6 +88,8 @@ Estado: En progreso
 
 ## FASE 1: Autenticacion y Usuarios
 
+- [x] Revocar sesiones de cuentas desactivadas, impedir autenticacion con tokens previos y conservar la revocacion al reactivar. PostgreSQL local: 57 pruebas y 422 aserciones. (Completado: 2026-12-07 02:58)
+
 Estado: Completado (2026-09-22 21:10)
 Dependencias: Fase 0 (migraciones de `roles`, `usuarios`, `cuentas_oauth`, `verificaciones_correo`)
 Especificaciones:

@@ -29,6 +29,7 @@ use App\Infraestructura\Almacenamiento\LocalAlmacenamientoArchivos;
 use App\Infraestructura\Almacenamiento\SftpAlmacenamientoArchivos;
 use App\Infraestructura\Persistencia\ContextoAuditoria;
 use App\Infraestructura\Persistencia\Eloquent\Modelos\TokenAccesoModelo;
+use App\Infraestructura\Persistencia\Eloquent\Modelos\UsuarioModelo;
 use App\Infraestructura\Persistencia\Eloquent\Repositorios\CarritoRepositorioEloquent;
 use App\Infraestructura\Persistencia\Eloquent\Repositorios\CategoriaRepositorioEloquent;
 use App\Infraestructura\Persistencia\Eloquent\Repositorios\ConfiguracionProduccionRepositorioEloquent;
@@ -97,6 +98,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Sanctum::usePersonalAccessTokenModel(TokenAccesoModelo::class);
+        Sanctum::authenticateAccessTokensUsing(static function (TokenAccesoModelo $token, bool $valido): bool {
+            $usuario = $token->tokenable;
+
+            return $valido && $usuario instanceof UsuarioModelo && $usuario->activo;
+        });
 
         ContextoAuditoria::registrar();
 
