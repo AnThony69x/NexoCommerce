@@ -2,6 +2,9 @@
 
 Guía de trabajo para mejorar el frontend de NexoCommerce entre dos personas sin pisarse. Esta es la guía de la **zona A** y se trabaja en la rama `frontend-web/tienda`. La otra persona trabaja la zona **B — Panel admin y cuenta** en la rama `frontend-web/admin` (su guía: `docs/frontend/README-admin.md`).
 
+> **Plan detallado de mejora por fases (evaluación y tareas): [`PLAN-MEJORA-TIENDA.md`](PLAN-MEJORA-TIENDA.md).**
+> Orden: acuerdo de validaciones ([`ACUERDO-VALIDACIONES.md`](ACUERDO-VALIDACIONES.md)) → Fase H (Hero e Inicio, en vivo) → Fase V (validaciones y errores) → resto.
+
 ## 1. Objetivo y alcance
 
 - **Qué se hace:** mejora visual y de experiencia de usuario (UX) de las pantallas de tu zona. No se agregan funcionalidades nuevas.

@@ -1,0 +1,235 @@
+# Plan de mejora del diseño — Zona A (tienda del cliente)
+
+Rama de trabajo: `frontend-web/tienda`. Guía de zonas y reglas de git: [`README-tienda.md`](README-tienda.md).
+
+Este documento tiene dos partes: la **evaluación** del diseño actual y el **plan por fases** para mejorarlo. Cubre solo la zona A (tienda del cliente). El panel admin y la cuenta (zona B) son de otra persona y no se evalúan aquí.
+
+## 0. Registro de lo pedido y orden de trabajo
+
+| # | Pedido | Estado |
+|---|---|---|
+| 1 | Logo sin fondo como favicon y en la marca del frontend | Hecho |
+| 2 | Páginas del pie de página (Envíos, Preguntas, Contacto, Privacidad, Términos) | Hecho |
+| 3 | Guías por zona, ramas y reglas para no chocar con el compañero | Hecho |
+| 4 | Evaluar el diseño y dejar un plan de mejora por fases (este documento) | Hecho |
+| 5 | **Mucho énfasis en validaciones y manejo de errores:** validar todo lo que el usuario escribe (nombre, correo, número, cédula…) y definir cómo se llevan y se muestran los errores | En acuerdo: [`ACUERDO-VALIDACIONES.md`](ACUERDO-VALIDACIONES.md) |
+| 6 | **Desarrollar de forma visual empezando por el Hero**, viendo los cambios en vivo | Siguiente (Fase H) |
+| 7 | Regla: no tocar nada de la zona del compañero | Vigente |
+
+**Orden de ejecución:** acordar las validaciones (pedido 5) → **Fase H** (Hero e Inicio, en vivo) → **Fase V** (validaciones y errores, ya acordadas) → Fase 0 → 1 → 2 → 3 → 4 → 6 → 5 → 7.
+
+El compañero planteó, con razón, que el sistema de validaciones y errores se acuerde **antes** de que los dos avancen, para que tienda y panel se comporten igual. Por eso la Fase V no empieza hasta que el acuerdo esté firmado; mientras tanto la Fase H no toca formularios.
+
+## 1. Cómo se evaluó
+
+- Capturas con Chrome headless sobre el servidor de desarrollo local, con datos del seeder demo: Inicio, Catálogo, Repostería, Detalle de producto, Carrito vacío, Contacto (escritorio, 1440 px) e Inicio y Catálogo en móvil (390 px).
+- Revisión del código de la zona A (45 archivos `.tsx` de tienda) para contar inconsistencias.
+- No se midió Lighthouse real. Las metas de rendimiento se confirman en la Fase 6.
+
+Las imágenes repetidas en el catálogo (la misma foto en productos distintos) vienen de los datos demo, no del diseño.
+
+## 2. Lo que ya está bien
+
+- **Identidad coherente:** crema `#fcf7f1`, marrón `#3e2c2c`, rosa palo `#c46a80`, titulares en Playfair Display y cuerpo en Inter, todo definido como tokens en `src/index.css`.
+- **Inicio y Catálogo están pulidos:** hero con buena jerarquía, tarjetas con fotografía, filtros, paginación y pie de página con el logo.
+- **Buena base de accesibilidad:** foco visible, `aria-label` en botones de ícono, `prefers-reduced-motion` respetado.
+- **Cobertura mínima de pruebas:** hay tests de Repostería, Catálogo y Detalles.
+
+## 3. Problemas encontrados
+
+| ID | Pantalla | Problema y evidencia | Prioridad |
+|---|---|---|---|
+| P1 | Casi toda la tienda salvo Inicio y Catálogo | **Dos generaciones de diseño.** Solo 10 de 45 archivos usan la fuente de titulares (`font-display`); 12 títulos `<h1>` siguen en Inter negrita: héroes de Repostería, Detalles y Sublimación, Detalle de producto, Carrito, Checkout, confirmación, Contacto, páginas informativas y 404. Se nota el salto de calidad al navegar. | Alta |
+| P2 | Botones principales | **Botón principal inconsistente.** Rosa en el hero; casi negro (`bg-stone-800`) en "Agregar al carrito", "Explorar catálogo", carrito flotante, resumen del carrito, checkout, confirmación y 404 (8 archivos); y un carmesí distinto en el chip "Todas" de Repostería. | Alta |
+| P3 | Detalle de producto | Es la pantalla más débil: tarjeta de compra con un gran vacío a su derecha, una sola miniatura, cantidad como input simple, "Personaliza tu producto" como formulario genérico, "También te puede gustar" con una sola tarjeta enorme, sin migas de pan, sin información de envío ni pago, sin barra de compra fija en móvil. | Alta |
+| P4 | Inicio, "Elige cómo quieres celebrar" | Con 4 categorías en 3 columnas queda una tarjeta huérfana. Una categoría sin imagen muestra el texto "Imagen temporal del producto" encimado sobre su título. | Media |
+| P5 | Catálogo y Repostería | Fotos muy altas (4:5, unos 430 px): caben pocas tarjetas por pantalla. El botón "Ver y personalizar" es pequeño y no hay un estado hover claro. | Media |
+| P6 | Carrito vacío, Contacto, 404 | Estados vacíos sosos: caja punteada con botón negro; Contacto con el bloque "Muy pronto publicaremos…"; sin ilustración ni ícono animado. | Media |
+| P7 | Móvil | El menú no tiene hamburguesa: la navegación se parte en dos filas bajo el buscador. Los filtros del catálogo no tienen versión en cajón. El carrito flotante puede tapar paginación o contenido. | Media |
+| P8 | Accesibilidad | 11 textos de 8 a 11 px (`text-[9px]` y similares) en cabecera, tarjetas y secciones del Inicio: poca legibilidad y riesgo de contraste. | Alta |
+| P9 | Rendimiento | 10 `<img>` en la tienda, solo 5 con `loading="lazy"` y ninguna con `width`/`height` (riesgo de saltos de diseño). Las fuentes se cargan con `@import` en el CSS, que bloquea el render. Imágenes PNG pesadas sin `srcset`. | Alta |
+
+## 4. Plan por fases
+
+Cada fase es un pull request corto hacia `feat/desarrollo`. Orden recomendado: **H → V → 0 → 1 → 2 → 3 → 4 → 6 → 5 → 7**. La Fase 6 (accesibilidad y rendimiento) se va aplicando en cada fase y se cierra antes de los extras de movimiento.
+
+### Cómo trabajamos en vivo (Fase H y siguientes)
+
+Cada paso sigue el mismo bucle corto:
+
+1. **Se acuerda el cambio** (qué se mejora y cómo debería verse).
+2. **Se edita el archivo** de la zona A.
+3. **El navegador se actualiza solo** (Vite recarga al guardar) en `http://127.0.0.1:5173`. Si algo se ve raro: recarga fuerte con `Ctrl+Shift+R`.
+4. **Capturas antes y después** a 1440 px (escritorio) y 390 px (móvil). Para ver el móvil tú mismo: DevTools (`F12`) → icono de dispositivos (`Ctrl+Shift+M`).
+5. **Tú apruebas o pides un ajuste.**
+6. **Un commit por paso**, para poder volver atrás sin perder el resto.
+
+Si el servidor de desarrollo se cae: desde `frontend-web/`, `npm run dev`. El backend corre aparte en `http://127.0.0.1:8001`.
+
+### Fase H — Hero e Inicio, en vivo
+Prioridad alta · primera en ejecutarse · esfuerzo: 2 a 3 sesiones · resuelve P1, P2, P4 (y parte de P8 y P9) en el Inicio
+
+Se avanza en el orden en que se ve la página al hacer scroll. Solo se crea de la Fase 0 lo que el Inicio necesita: el token del botón principal, `Boton`, `Insignia` y `EncabezadoSeccion` en `components/ui-tienda/`.
+
+- [ ] **H1 — Hero** (`components/home/HeroSection.tsx`):
+  - Etiqueta superior de 11 px → 12 px, y revisar la escala del titular y el espaciado.
+  - Botones con `Boton` (principal rosa y secundario) y una flecha animada.
+  - La línea de confianza ("Pagos con tarjeta o transferencia · Envíos a toda Ecuador") con íconos animados de camión y tarjeta.
+  - Imagen principal con `width`/`height` y `fetchpriority="high"`, sin carga diferida (es la imagen grande visible al abrir).
+  - **Alternativa de marca cuando no hay foto de producto:** hoy la columna derecha desaparece y queda vacía. Se diseña una composición con el logo y un fondo suave.
+  - Tarjeta flotante de nombre y precio más legible.
+  - Entrada animada que respeta `prefers-reduced-motion`.
+  - Revisar a 320, 390, 768 y 1440 px.
+- [ ] **H2 — Categorías** (`CategoriesSection.tsx`, `CategoryCard.tsx`): rejilla que se adapta al número de tarjetas (sin huérfanas) y fondo de marca cuando falta la imagen (arregla el texto encimado).
+- [ ] **H3 — Destacados** (`FeaturedProductsSection.tsx`, `ProductCard.tsx`): tarjetas con proporción más compacta, hover claro y precio destacado.
+- [ ] **H4 — Personalización** (`CustomizationSection.tsx`): coherencia con el nuevo botón y títulos.
+- [ ] **H5 — Beneficios** (`BenefitsSection.tsx`): íconos animados y textos de 12 px como mínimo.
+- [ ] Cierre: `npm run lint`, `npm run test`, `npm run build`, capturas finales y PR.
+
+**Criterio de terminado:** el Inicio queda con un solo estilo de botón y de título, sin huecos ni texto encimado, y se ve bien de 320 a 1440 px.
+
+### Fase V — Validaciones y manejo de errores
+Prioridad alta · segunda · esfuerzo: 2 a 3 sesiones · **requiere el acuerdo [`ACUERDO-VALIDACIONES.md`](ACUERDO-VALIDACIONES.md) firmado por las dos personas**
+
+Alcance: **todo lo que el usuario escribe o sube** y **todos los errores** (de validación, del servidor, de negocio y de red). Un solo sistema compartido por la tienda y el panel; cada zona lo aplica en sus propios formularios.
+
+- [ ] **V1 — Núcleo** en `src/utils/validaciones/` (hay un borrador sin pruebas): nombre, correo, teléfono, cédula y RUC de Ecuador, dirección, comentario, búsqueda, referencia de pago, cantidad, monto, archivos y `errores.ts` (mensajes por código de negocio y por estado HTTP, y paso de los errores 422 a cada campo).
+- [ ] **V2 — Componentes comunes** en `src/components/formularios/`: `CampoFormulario` y `AlertaError`, con accesibilidad incluida.
+- [ ] **V3 — Aplicación en la zona A:** `DeliveryForm` (teléfono, dirección, fecha), `PaymentMethodSelector` (referencia y comprobante con error en línea), `CheckoutPage` (aviso de error, errores 422 por campo, teléfono normalizado antes de enviar), `ProductCustomization` (comentario con contador y archivo de diseño), `ProductInfo` y `CartItem` (mensajes de cantidad y stock), y los buscadores de `Header` y `CatalogSearch`.
+- [ ] **V4 — Pruebas:** unitarias de cada validador (con cédulas y RUC válidos e inválidos), de `errores.ts` y de los dos componentes.
+- [ ] **V5 — Guía para el compañero:** cómo adoptar el núcleo en registro, login, perfil y formularios del panel (zona B).
+- [ ] El núcleo va en un PR único, revisado por la otra persona, antes de aplicarlo.
+
+**Criterio de terminado:** ningún formulario de la tienda acepta datos inválidos ni muestra un texto genérico o en inglés; todos los errores aparecen junto al campo, con el mismo aspecto.
+
+### Fase 0 — Fundamentos: tokens y componentes base
+Prioridad alta · esfuerzo: 1 sesión · resuelve P2 (base) y P1 (base)
+
+- [ ] **Tokens nuevos** al final de `src/index.css` (archivo compartido: solo agregar): color único de botón principal (rosa), radios, sombras, escala tipográfica y espaciado de sección. Sustituir el carmesí del chip por `rose-brand-dark`.
+- [ ] **Carpeta nueva `src/components/ui-tienda/`** (archivos nuevos, no generan conflicto):
+  - `Boton` — variantes principal (rosa), secundario y fantasma; tamaños; estado "cargando"; versión enlace.
+  - `TituloPagina` — `<h1>` en tipografía de titulares, con subtítulo opcional.
+  - `TarjetaSuperficie` — contenedor estándar (borde, radio, sombra).
+  - `Insignia` — etiquetas como "Más pedido", "Agotado", "Personalizado".
+  - `EstadoVacio` — ícono animado, título, texto y acción.
+  - `EncabezadoSeccion` — etiqueta pequeña + título + enlace.
+  - `Migas` — migas de pan.
+- [ ] Documentar el uso de estos componentes en este README (sección 8).
+
+**Criterio de terminado:** existe un único estilo de botón principal y de título de página, reutilizable.
+
+### Fase 1 — Unificar las pantallas "viejas"
+Prioridad alta · esfuerzo: 2 a 3 sesiones · resuelve P1, P2 y P6
+
+- [ ] **Héroes de sección:** `components/bakery/BakeryHero.tsx`, `components/details/DetailsHero.tsx`, `components/sublimation/SublimationHero.tsx` con `TituloPagina` y la misma composición.
+- [ ] **`components/catalog/CategoryCatalog.tsx`:** quitar la banda blanca entre los chips y los productos, y cambiar el chip carmesí por el color de marca.
+- [ ] **Carrito:** `pages/cart/CartPage.tsx`, `components/cart/CartSummary.tsx`, `components/cart/CartItem.tsx` con `Boton` y `TarjetaSuperficie`; carrito vacío con `EstadoVacio` y el ícono animado de carrito.
+- [ ] **Checkout:** `pages/checkout/CheckoutPage.tsx`, `components/checkout/*` (formulario de entrega, resumen, selector de pago, confirmación) con los mismos componentes.
+- [ ] **Páginas informativas:** `pages/info/PaginaInfo.tsx` y `pages/info/ContactoPage.tsx`; el bloque de Contacto sin datos usa `EstadoVacio` en vez del texto "Muy pronto…".
+- [ ] **`pages/NotFoundPage.tsx`** con `EstadoVacio` y botón principal.
+- [ ] **`components/common/FloatingCartButton.tsx`** al color de marca.
+
+**Criterio de terminado:** ninguna pantalla de tienda tiene un `<h1>` en Inter ni un botón principal oscuro.
+
+### Fase 2 — Rediseño del Detalle de producto
+Prioridad alta · esfuerzo: 2 sesiones · resuelve P3
+
+- [ ] **Galería** (`components/catalog/ProductGallery.tsx`): imagen principal con miniaturas, columna pegajosa en escritorio, zoom suave.
+- [ ] **Panel de compra** (`components/catalog/ProductInfo.tsx`): categoría, título en tipografía de titulares, precio destacado, selector de cantidad con botones − y +, botón principal rosa, bloque de confianza (envío, pago, entrega).
+- [ ] **Migas de pan** con `Migas` en `pages/catalog/ProductDetailPage.tsx`.
+- [ ] **Personalización** (`components/catalog/ProductCustomization.tsx`): presentarla por pasos o en acordeón, con vista previa del resumen de opciones.
+- [ ] **Relacionados** (`components/catalog/RelatedProducts.tsx`): rejilla de hasta 4 tarjetas con el mismo tamaño que el catálogo.
+- [ ] **Barra de compra fija en móvil** con precio y botón.
+
+**Criterio de terminado:** sin espacios vacíos grandes a 1440 px, y el botón de compra siempre visible en móvil.
+
+### Fase 3 — Inicio y Catálogo: pulido fino
+Prioridad media · esfuerzo: 2 sesiones · resuelve P4 y P5
+
+- [ ] **Categorías del Inicio** (`components/home/CategoriesSection.tsx`, `CategoryCard.tsx`): la rejilla se adapta al número de tarjetas (sin huérfanas) y, si falta la imagen, muestra un fondo de marca sin el texto encimado.
+- [ ] **Tarjetas de producto** (`components/home/ProductCard.tsx`, `components/catalog/CatalogProductCard.tsx`): proporción 1:1 o 4:3, efecto hover (elevación y segunda acción), botón "Ver y personalizar" más legible, insignias con `Insignia`, precio más destacado.
+- [ ] **Filtros del catálogo** (`components/catalog/CatalogFilters.tsx`): barra lateral pegajosa en escritorio y filtros activos como chips.
+- [ ] **Estados de carga y vacío:** esqueletos de carga en las rejillas y mensaje claro cuando no hay resultados (`CatalogPage.tsx`, `ProductGrid.tsx`).
+- [ ] **Hero del Inicio** (`components/home/HeroSection.tsx`): ajustar espaciados y revisar la composición en pantallas intermedias.
+
+**Criterio de terminado:** el catálogo muestra al menos 4 columnas útiles en escritorio y ninguna sección del Inicio deja huecos.
+
+### Fase 4 — Navegación y móvil
+Prioridad media · esfuerzo: 1 a 2 sesiones · resuelve P7
+
+- [ ] **`components/common/Header.tsx`:** menú hamburguesa en pantallas menores a 768 px, buscador colapsable, contador del carrito visible.
+- [ ] **Filtros en cajón** en móvil (`CatalogPage.tsx` y `CatalogFilters.tsx`).
+- [ ] **`components/common/Footer.tsx`:** columnas en acordeón en móvil.
+- [ ] **Carrito flotante** sin tapar la paginación ni la barra de compra del detalle; márgenes seguros (`safe-area`).
+- [ ] Probar a 320, 390, 768, 1024 y 1440 px.
+
+**Criterio de terminado:** sin desbordes horizontales ni elementos solapados en ningún ancho.
+
+### Fase 5 — Movimiento y microinteracciones
+Prioridad baja · esfuerzo: 1 sesión
+
+- [ ] Aviso de "agregado al carrito" con animación del ícono del carrito.
+- [ ] Transiciones suaves entre estados (hover, foco, apertura de menús y cajones).
+- [ ] Íconos animados con `IconoVivo` en las acciones clave (ya existe en `components/icons/`).
+- [ ] Todo respeta `prefers-reduced-motion`.
+
+**Criterio de terminado:** los movimientos ayudan a entender la acción y se desactivan con la preferencia del sistema.
+
+### Fase 6 — Accesibilidad y rendimiento
+Prioridad alta · transversal · esfuerzo: 1 a 2 sesiones · resuelve P8 y P9
+
+- [ ] **Texto mínimo de 12 px:** cambiar los 11 `text-[8..11px]` en `Header`, `CatalogProductCard`, `ProductCard`, `HeroSection`, `FeaturedProductsSection` y `CustomizationSection`.
+- [ ] **Contraste AA** de textos secundarios y de los botones sobre fondos de color.
+- [ ] **Imágenes:** `width`/`height` (o `aspect-ratio`), `loading="lazy"` y `decoding="async"` en los 10 `<img>` de la tienda, salvo la imagen principal del hero.
+- [ ] **Fuentes:** reemplazar el `@import` de `index.css` por `<link rel="preconnect">` y `<link>` con `display=swap` en `index.html` (archivo compartido: cambio mínimo y avisado).
+- [ ] **Formatos:** usar `srcset` o WebP si el backend lo permite.
+- [ ] Revisar con teclado el recorrido completo: cabecera, catálogo, detalle, carrito y checkout.
+
+**Metas:** Lighthouse de Accesibilidad y Buenas prácticas ≥ 90; cambio de diseño acumulado (CLS) < 0,1.
+
+### Fase 7 — QA visual y cierre
+Esfuerzo: 1 sesión
+
+- [ ] Capturas antes y después a 390, 768 y 1440 px.
+- [ ] Tests nuevos para los componentes de `ui-tienda` (con Vitest, como los existentes).
+- [ ] `npm run lint`, `npm run test` y `npm run build` sin errores.
+- [ ] Actualizar este README (casillas y notas) y abrir el PR de `frontend-web/tienda` hacia `feat/desarrollo`.
+
+## 5. Resumen de esfuerzo y orden
+
+| Fase | Tema | Prioridad | Sesiones aprox. | Depende de |
+|---|---|---|---|---|
+| H | Hero e Inicio, en vivo | Alta | 2–3 | — |
+| V | Validaciones y manejo de errores | Alta | 2–3 | Acuerdo firmado |
+| 0 | Tokens y componentes base (completar lo que falte tras H) | Alta | 1 | H |
+| 1 | Unificar pantallas viejas | Alta | 2–3 | 0 |
+| 2 | Detalle de producto | Alta | 2 | 0 |
+| 3 | Inicio y Catálogo | Media | 2 | 0 |
+| 4 | Navegación y móvil | Media | 1–2 | 1, 3 |
+| 6 | Accesibilidad y rendimiento | Alta | 1–2 | se aplica en 1–4 |
+| 5 | Movimiento | Baja | 1 | 1–4 |
+| 7 | QA y cierre | — | 1 | todas |
+
+## 6. Reglas de zona para este plan
+
+- Solo se editan archivos de la zona A (ver `README-tienda.md`). No se toca nada de la zona B ni la rama `frontend-web/admin`.
+- **Archivos compartidos con cambios mínimos y avisados:** `src/index.css` (solo agregar tokens al final) e `index.html` (fuentes, Fase 6).
+- **No tocar** `components/common/BackButton`, `Dialog`, `ConfirmDialog`, `RequestState` ni `PasswordInput`: los usa también la zona B. Si hace falta una variante, se crea en `components/ui-tienda/`.
+- Los archivos nuevos casi nunca generan conflicto: preferirlos antes que editar los compartidos.
+
+## 7. Definición de terminado (todas las fases)
+
+- `npm run lint`, `npm run test` y `npm run build` pasan.
+- Se revisó la pantalla en móvil (390 px), tableta (768 px) y escritorio (1440 px).
+- Foco visible y navegación por teclado funcionando.
+- El diff solo toca la zona A y los dos archivos compartidos permitidos.
+
+## 8. Cómo usar los componentes base (completar en la Fase 0)
+
+> Pendiente: ejemplos de uso de `Boton`, `TituloPagina`, `TarjetaSuperficie`, `Insignia`, `EstadoVacio`, `EncabezadoSeccion` y `Migas`, con sus propiedades.
+
+## 9. Riesgos
+
+- Las capturas usan datos demo; el juicio sobre las fotos de producto no es definitivo.
+- Las metas de Lighthouse son objetivos: se miden de verdad en la Fase 6.
+- Si el compañero cambia un componente de `components/common/` mientras se hace este plan, hay que traer sus cambios (`git merge origin/feat/desarrollo`) antes de cada fase.
