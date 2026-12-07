@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /perfil
+Disallow: /pedidos
+Disallow: /notificaciones
+Disallow: /login
+Disallow: /registro

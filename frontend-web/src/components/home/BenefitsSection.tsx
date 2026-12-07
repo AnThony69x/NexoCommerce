@@ -1,3 +1,10 @@
+import IconoVivo from '../ui-tienda/IconoAnimado'
+import Insignia from '../ui-tienda/Insignia'
+import { HandHeartIcon } from '../icons/hand-heart'
+import { PartyPopperIcon } from '../icons/party-popper'
+import { TruckIcon } from '../icons/truck'
+import { CreditCardIcon } from '../icons/credit-card'
+
 type BeneficioProps = {
   icono: React.ReactNode
   titulo: string
@@ -6,105 +13,66 @@ type BeneficioProps = {
 
 function Beneficio({ icono, titulo, descripcion }: BeneficioProps) {
   return (
-    <article className="flex gap-3">
+    <li className="group flex flex-col items-center gap-4 rounded-3xl border border-white/70 bg-white/70 p-6 text-center shadow-sm backdrop-blur-sm transition-all duration-300 hover:-translate-y-1.5 hover:bg-white hover:shadow-xl hover:shadow-brown/10 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-8">
       <span
         aria-hidden="true"
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/70 text-brown"
+        className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-rose-soft text-rose-brand-dark ring-8 ring-rose-soft/50 transition-colors duration-300 group-hover:bg-rose-brand-dark group-hover:text-white group-hover:ring-rose-brand-dark/15"
       >
         {icono}
       </span>
       <div>
-        <h2 className="text-sm font-semibold text-brown">{titulo}</h2>
-        <p className="mt-1 text-xs leading-5 text-brown-soft">{descripcion}</p>
+        <h3 className="font-display text-xl font-semibold text-brown">{titulo}</h3>
+        <p className="mt-2 text-base leading-7 text-brown-soft">{descripcion}</p>
       </div>
-    </article>
+    </li>
   )
 }
 
-const ICONO_HECHO_MANO = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="h-5 w-5"
-  >
-    <path d="M12 3c2 3 5 4 5 8a5 5 0 0 1-10 0c0-4 3-5 5-8Z" />
-  </svg>
-)
+const ICONO_HECHO_MANO = <IconoVivo Icono={HandHeartIcon} size={30} />
 
-const ICONO_REGALO = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="h-5 w-5"
-  >
-    <rect x="4" y="9" width="16" height="11" rx="1" />
-    <path d="M4 13h16M12 9v11M12 9c-2.5 0-4-1-4-2.5S9.5 4 12 9Zm0 0c2.5 0 4-1 4-2.5S14.5 4 12 9Z" />
-  </svg>
-)
+const ICONO_REGALO = <IconoVivo Icono={PartyPopperIcon} size={30} />
 
-const ICONO_ENVIO = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="h-5 w-5"
-  >
-    <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" />
-    <circle cx="7" cy="18" r="1.6" />
-    <circle cx="17.5" cy="18" r="1.6" />
-  </svg>
-)
+const ICONO_ENVIO = <IconoVivo Icono={TruckIcon} size={30} />
 
-const ICONO_PAGO = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="h-5 w-5"
-  >
-    <rect x="3" y="6" width="18" height="12" rx="2" />
-    <path d="M3 10h18" />
-  </svg>
-)
+const ICONO_PAGO = <IconoVivo Icono={CreditCardIcon} size={30} />
 
 export default function BenefitsSection() {
   return (
-    <section className="bg-sage px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <div className="mx-auto grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <Beneficio
-          icono={ICONO_HECHO_MANO}
-          titulo="Hecho a mano"
-          descripcion="Cada pieza se elabora con dedicación artesanal."
-        />
-        <Beneficio
-          icono={ICONO_REGALO}
-          titulo="Pedidos personalizados"
-          descripcion="Adaptamos diseños a tu ocasión y mensaje."
-        />
-        <Beneficio
-          icono={ICONO_ENVIO}
-          titulo="Envíos a todo el país"
-          descripcion="Coordinamos la entrega para que llegue a tiempo."
-        />
-        <Beneficio
-          icono={ICONO_PAGO}
-          titulo="Pagos seguros"
-          descripcion="Paga con tarjeta o transferencia con confianza."
-        />
+    <section aria-labelledby="beneficios-titulo" className="relative overflow-hidden bg-sage px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+      {/* Destellos de fondo, solo decorativos. */}
+      <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-white/50 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -right-20 h-80 w-80 rounded-full bg-rose-soft/60 blur-3xl" />
+
+      <div className="relative mx-auto w-full max-w-[90rem]">
+        <div className="mx-auto max-w-3xl text-center">
+          <Insignia tamano="etiqueta">Por qué elegirnos</Insignia>
+          <h2 id="beneficios-titulo" className="mt-4 font-display text-3xl font-semibold tracking-tight text-balance text-brown sm:text-4xl">
+            Hechos con cariño, entregados con cuidado
+          </h2>
+        </div>
+
+        <ul className="mt-10 grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+          <Beneficio
+            icono={ICONO_HECHO_MANO}
+            titulo="Hecho a mano"
+            descripcion="Cada pieza se elabora con dedicación artesanal."
+          />
+          <Beneficio
+            icono={ICONO_REGALO}
+            titulo="Pedidos personalizados"
+            descripcion="Adaptamos diseños a tu ocasión y mensaje."
+          />
+          <Beneficio
+            icono={ICONO_ENVIO}
+            titulo="Envíos a todo el país"
+            descripcion="Coordinamos la entrega para que llegue a tiempo."
+          />
+          <Beneficio
+            icono={ICONO_PAGO}
+            titulo="Pagos seguros"
+            descripcion="Paga por transferencia con total confianza."
+          />
+        </ul>
       </div>
     </section>
   )

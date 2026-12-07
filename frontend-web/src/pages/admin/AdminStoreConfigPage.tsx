@@ -13,19 +13,16 @@ export default function AdminStoreConfigPage() {
   const [mensaje, setMensaje] = useState<AdminFeedbackMessage | null>(null)
 
   async function guardar(dato: StoreConfiguration) {
-    try {
-      await actualizarTienda(dato)
-      setMensaje({ tipo: 'exito', texto: 'Configuración de tienda guardada.' })
-    } catch (error) {
-      setMensaje({ tipo: 'error', texto: error instanceof Error ? error.message : 'No se pudo guardar la configuración.' })
-    }
+    setMensaje(null)
+    await actualizarTienda(dato)
+    setMensaje({ tipo: 'exito', texto: 'Configuración de tienda guardada.' })
   }
 
   return (
     <div className="space-y-6">
       <AdminSectionHeader
         titulo="Configuración de tienda"
-        descripcion="Actualiza los datos y la identidad visual de la tienda."
+        descripcion="Actualiza los datos y la identidad visual de la tienda. El teléfono, el correo y la dirección se muestran en la página Contacto del sitio."
       />
 
       <AdminFeedback mensaje={mensaje} />

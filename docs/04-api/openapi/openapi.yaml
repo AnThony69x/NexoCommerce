@@ -146,6 +146,7 @@ paths:
 
   /admin/usuarios/{id}:
     patch:
+      description: Desactivar la cuenta revoca sus tokens. Reactivarla requiere iniciar una sesión nueva.
       tags: [Usuarios]
       security: [{ bearerAuth: [] }]
       parameters:

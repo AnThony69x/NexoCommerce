@@ -7,6 +7,7 @@ namespace Tests\Integracion\Usuarios;
 use App\Infraestructura\Persistencia\Eloquent\Modelos\UsuarioModelo;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 /**
@@ -150,6 +151,51 @@ class UsuariosTest extends TestCase
     }
 
     // -------------------------------------------------------------------------
+
+    public function test_desactivar_usuario_revoca_todas_sus_sesiones_y_reactivar_no_las_restaura(): void
+    {
+        $admin = UsuarioModelo::factory()->admin()->create();
+        $cliente = UsuarioModelo::factory()->verificado()->create();
+        $tokenAdmin = $admin->createToken('admin')->plainTextToken;
+        $tokenCliente = $cliente->createToken('cliente web')->plainTextToken;
+        $segundoToken = $cliente->createToken('cliente móvil')->plainTextToken;
+        $rutaAdmin = "/api/v1/admin/usuarios/{$cliente->id}";
+
+        $this->withToken($tokenCliente)->getJson('/api/v1/auth/perfil')->assertOk();
+        Auth::forgetGuards();
+        $this->withToken($tokenAdmin)->patchJson($rutaAdmin, ['activo' => false])
+            ->assertOk()
+            ->assertJsonPath('data.activo', false);
+
+        Auth::forgetGuards();
+        $this->withToken($tokenCliente)->getJson('/api/v1/auth/perfil')->assertUnauthorized();
+        Auth::forgetGuards();
+        $this->withToken($segundoToken)->getJson('/api/v1/pedidos')->assertUnauthorized();
+        $this->assertSame(0, $cliente->tokens()->count());
+
+        Auth::forgetGuards();
+        $this->withToken($tokenAdmin)->patchJson($rutaAdmin, ['activo' => true])->assertOk();
+        Auth::forgetGuards();
+        $this->withToken($tokenCliente)->getJson('/api/v1/auth/perfil')->assertUnauthorized();
+    }
+
+    public function test_sanctum_rechaza_tokens_persistidos_de_una_cuenta_ya_inactiva(): void
+    {
+        $usuario = UsuarioModelo::factory()->verificado()->create(['activo' => false]);
+        $token = $usuario->createToken('token anterior')->plainTextToken;
+
+        $this->withToken($token)->getJson('/api/v1/auth/perfil')->assertUnauthorized();
+
+        Auth::forgetGuards();
+        $admin = UsuarioModelo::factory()->admin()->create();
+        $this->withToken($admin->createToken('admin')->plainTextToken)
+            ->patchJson("/api/v1/admin/usuarios/{$usuario->id}", ['activo' => true])
+            ->assertOk();
+
+        Auth::forgetGuards();
+        $this->withToken($token)->getJson('/api/v1/auth/perfil')->assertUnauthorized();
+    }
+
     // Actualizar perfil propio
     // -------------------------------------------------------------------------
 

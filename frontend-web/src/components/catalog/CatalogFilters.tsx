@@ -1,3 +1,5 @@
+import Esqueleto from '../ui-tienda/Esqueleto'
+
 /** Rangos de precio del sidebar (contrato entre la página y los filtros). */
 export type RangoPrecio = 'todos' | 'menos-20' | '20-40' | 'mas-40'
 
@@ -49,17 +51,17 @@ export default function CatalogFilters({
   return (
     <aside
       aria-label="Filtros del catálogo"
-      className="h-fit rounded-2xl border border-stone-200 bg-white p-5"
+      className="h-fit rounded-2xl border border-stone-200 bg-white p-5 shadow-sm lg:sticky lg:top-24"
     >
       {/* Categoría */}
       <fieldset disabled={categoriasCargando}>
-        <legend className="text-sm font-semibold text-brown">Categoría</legend>
+        <legend className="font-display text-lg font-semibold text-brown">Categoría</legend>
 
         <div className="mt-3 space-y-2">
           {categorias.map((nombre) => (
             <label
               key={nombre}
-              className="flex cursor-pointer items-center gap-2.5 text-sm text-brown-soft"
+              className="flex min-h-9 cursor-pointer items-center gap-3 text-base text-brown-soft transition-colors hover:text-rose-brand-dark"
             >
               <input
                 type="checkbox"
@@ -67,7 +69,7 @@ export default function CatalogFilters({
                 onChange={(event) =>
                   alternarCategoria(nombre, event.target.checked)
                 }
-                className="h-4 w-4 rounded border-stone-300 accent-rose-brand"
+                className="h-5 w-5 rounded border-stone-300 accent-rose-brand"
               />
               <span>{nombre}</span>
             </label>
@@ -76,13 +78,16 @@ export default function CatalogFilters({
       </fieldset>
 
       {categoriasCargando && (
-        <p role="status" aria-live="polite" className="mt-3 text-xs text-brown-soft">
-          Cargando categorías…
-        </p>
+        <div role="status" aria-live="polite" className="mt-3 space-y-2">
+          <span className="sr-only">Cargando categorías…</span>
+          {Array.from({ length: 4 }, (_, i) => (
+            <Esqueleto key={i} className="h-6 w-full rounded-lg" />
+          ))}
+        </div>
       )}
 
       {!categoriasCargando && categoriasError && (
-        <p role="alert" className="mt-3 text-xs text-rose-brand-dark">
+        <p role="alert" className="mt-3 text-sm text-rose-brand-dark">
           {categoriasError}{' '}
           <button
             type="button"
@@ -95,7 +100,7 @@ export default function CatalogFilters({
       )}
 
       {!categoriasCargando && !categoriasError && categorias.length === 0 && (
-        <p className="mt-3 text-xs text-brown-soft">
+        <p className="mt-3 text-sm text-brown-soft">
           No hay categorías disponibles.
         </p>
       )}
@@ -104,19 +109,19 @@ export default function CatalogFilters({
 
       {/* Precio */}
       <fieldset>
-        <legend className="text-sm font-semibold text-brown">Precio</legend>
+        <legend className="font-display text-lg font-semibold text-brown">Precio</legend>
         <div className="mt-3 space-y-2">
           {OPCIONES_PRECIO.map((opcion) => (
             <label
               key={opcion.valor}
-              className="flex cursor-pointer items-center gap-2.5 text-sm text-brown-soft"
+              className="flex min-h-9 cursor-pointer items-center gap-3 text-base text-brown-soft transition-colors hover:text-rose-brand-dark"
             >
               <input
                 type="radio"
                 name="filtro-precio"
                 checked={rangoPrecio === opcion.valor}
                 onChange={() => onRangoPrecioChange(opcion.valor)}
-                className="h-4 w-4 border-stone-300 accent-rose-brand"
+                className="h-5 w-5 border-stone-300 accent-rose-brand"
               />
               <span>{opcion.etiqueta}</span>
             </label>
@@ -128,15 +133,15 @@ export default function CatalogFilters({
 
       {/* Disponibilidad */}
       <fieldset>
-        <legend className="text-sm font-semibold text-brown">
+        <legend className="font-display text-lg font-semibold text-brown">
           Disponibilidad
         </legend>
-        <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm text-brown-soft">
+        <label className="mt-3 flex min-h-9 cursor-pointer items-center gap-3 text-base text-brown-soft transition-colors hover:text-rose-brand-dark">
           <input
             type="checkbox"
             checked={soloDisponible}
             onChange={(event) => onSoloDisponibleChange(event.target.checked)}
-            className="h-4 w-4 rounded border-stone-300 accent-rose-brand"
+            className="h-5 w-5 rounded border-stone-300 accent-rose-brand"
           />
           <span>Disponible ahora</span>
         </label>

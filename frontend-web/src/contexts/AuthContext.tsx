@@ -57,6 +57,7 @@ type AuthContextValue = {
   cambiarPassword: (
     passwordActual: string,
     passwordNueva: string,
+    passwordNuevaConfirmacion: string,
   ) => Promise<void>
   /** Reenvia el codigo de verificacion del correo. */
   reenviarVerificacion: () => Promise<void>
@@ -158,8 +159,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function cambiarPassword(
     passwordActual: string,
     passwordNueva: string,
+    passwordNuevaConfirmacion: string,
   ): Promise<void> {
-    await cambiarPasswordRepository(passwordActual, passwordNueva)
+    await cambiarPasswordRepository(passwordActual, passwordNueva, passwordNuevaConfirmacion)
   }
 
   async function reenviarVerificacion(): Promise<void> {
@@ -167,9 +169,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   function logout() {
-    // La revocación remota inicia ANTES de borrar el token: el interceptor
-    // de api.ts lo lee al enviar la petición; si se borra antes, el POST
-    // /auth/logout sale sin Authorization y el token nunca se revoca.
+    // El servicio captura el token antes de limpiar la sesión local.
     const revocacion = cerrarSesion()
     setUser(null)
     setToken(null)

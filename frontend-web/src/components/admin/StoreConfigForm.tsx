@@ -1,203 +1,102 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import type { StoreConfiguration } from '../../types/admin'
+import CampoFormulario, { CLASE_CONTROL } from '../formularios/CampoFormulario'
+import AlertaError from '../formularios/AlertaError'
+import { aplicarErroresServidor, mensajeDeError, validarCorreo } from '../../utils/validaciones'
 
-type StoreConfigFormProps = {
-  inicial: StoreConfiguration
-  onGuardar: (dato: StoreConfiguration) => void
+type Campo = keyof StoreConfiguration
+
+const campos: {
+  clave: Campo
+  etiqueta: string
+  maximo: number
+  obligatorio?: boolean
+  tipo?: 'email' | 'tel'
+  ayuda?: string
+}[] = [
+  { clave: 'nombre_tienda', etiqueta: 'Nombre de tienda', maximo: 150, obligatorio: true },
+  { clave: 'telefono', etiqueta: 'Teléfono', maximo: 20, tipo: 'tel' },
+  { clave: 'correo', etiqueta: 'Correo', maximo: 150, tipo: 'email' },
+  { clave: 'direccion', etiqueta: 'Dirección', maximo: 255 },
+  { clave: 'logoUrl', etiqueta: 'Ruta multimedia del logo', maximo: 500, ayuda: 'Usa la ruta de un archivo existente en Multimedia.' },
+  { clave: 'faviconUrl', etiqueta: 'Ruta multimedia del favicon', maximo: 500, ayuda: 'Usa la ruta de un archivo existente en Multimedia.' },
+  { clave: 'color_primario', etiqueta: 'Color primario', maximo: 20, obligatorio: true },
+  { clave: 'color_secundario', etiqueta: 'Color secundario', maximo: 20, obligatorio: true },
+  { clave: 'color_acento', etiqueta: 'Color de acento', maximo: 20 },
+  { clave: 'color_fondo', etiqueta: 'Color de fondo', maximo: 20 },
+  { clave: 'color_texto', etiqueta: 'Color de texto', maximo: 20 },
+]
+
+const camposApi: Record<string, Campo> = {
+  nombre_tienda: 'nombre_tienda', telefono: 'telefono', correo: 'correo', direccion: 'direccion',
+  logo_url: 'logoUrl', favicon_url: 'faviconUrl', color_primario: 'color_primario',
+  color_secundario: 'color_secundario', color_acento: 'color_acento',
+  color_fondo: 'color_fondo', color_texto: 'color_texto',
 }
 
-const claseInput =
-  'w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-800 outline-none focus:border-stone-500'
-const claseLabel = 'block text-sm font-medium text-stone-700'
-
-export default function StoreConfigForm({
-  inicial,
-  onGuardar,
-}: StoreConfigFormProps) {
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<StoreConfiguration>({ defaultValues: inicial })
+export default function StoreConfigForm({ inicial, onGuardar }: {
+  inicial: StoreConfiguration
+  onGuardar: (dato: StoreConfiguration) => Promise<void>
+}) {
+  const { register, handleSubmit, reset, setError, setFocus, formState: { errors, isSubmitting } } =
+    useForm<StoreConfiguration>({ defaultValues: inicial })
+  const enviando = useRef(false)
+  const [aviso, setAviso] = useState<{ mensaje: string; errores: string[]; enfocar: boolean }>()
 
   useEffect(() => reset(inicial), [inicial, reset])
 
+  async function guardar(valores: StoreConfiguration) {
+    setAviso(undefined)
+    const datos = { ...valores }
+    for (const { clave } of campos) datos[clave] = valores[clave].trim()
+    try {
+      await onGuardar(datos)
+    } catch (error) {
+      const marcados = new Set<Campo>()
+      const errores = aplicarErroresServidor<Campo>((campo, detalle) => {
+        marcados.add(campo)
+        setError(campo, detalle)
+      }, error, camposApi)
+      const primero = campos.find(({ clave }) => marcados.has(clave))
+      if (primero) requestAnimationFrame(() => setFocus(primero.clave))
+      if (!primero || errores.length) {
+        setAviso({ mensaje: mensajeDeError(error, 'No se pudo guardar la configuración.'), errores, enfocar: !primero })
+      }
+    }
+  }
+
   return (
-    <form
-      onSubmit={handleSubmit(onGuardar)}
-      className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5"
-    >
+    <form noValidate aria-busy={isSubmitting}
+      onSubmit={(evento) => {
+        evento.preventDefault()
+        if (enviando.current) return
+        enviando.current = true
+        void handleSubmit(guardar, () => setAviso(undefined))(evento).finally(() => { enviando.current = false })
+      }}
+      className="space-y-4 rounded-2xl border border-stone-200 bg-white p-4 sm:p-5">
+      {aviso && <AlertaError {...aviso} />}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="tienda-nombre" className={claseLabel}>
-            Nombre de tienda
-          </label>
-          <input
-            id="tienda-nombre"
-            className={claseInput}
-            aria-invalid={!!errors.nombre_tienda}
-            aria-describedby={
-              errors.nombre_tienda ? 'tienda-error-nombre' : undefined
-            }
-            {...register('nombre_tienda', { required: 'Obligatorio' })}
-          />
-          {errors.nombre_tienda && (
-            <p id="tienda-error-nombre" role="alert" className="mt-1 text-xs text-rose-700">
-              {errors.nombre_tienda.message}
-            </p>
-          )}
-        </div>
-        <div>
-          <label htmlFor="tienda-telefono" className={claseLabel}>
-            Teléfono
-          </label>
-          <input
-            id="tienda-telefono"
-            className={claseInput}
-            aria-invalid={!!errors.telefono}
-            aria-describedby={
-              errors.telefono ? 'tienda-error-telefono' : undefined
-            }
-            {...register('telefono', { required: 'Obligatorio' })}
-          />
-          {errors.telefono && (
-            <p id="tienda-error-telefono" role="alert" className="mt-1 text-xs text-rose-700">
-              {errors.telefono.message}
-            </p>
-          )}
-        </div>
+        {campos.map(({ clave, etiqueta, maximo, obligatorio, tipo, ayuda }) => (
+          <CampoFormulario key={clave} id={`tienda-${clave}`} etiqueta={etiqueta}
+            obligatorio={obligatorio} error={errors[clave]?.message} ayuda={ayuda}>
+            {(control) => (
+              <input {...control} type={tipo === 'email' ? 'text' : tipo} inputMode={tipo}
+                readOnly={isSubmitting} className={CLASE_CONTROL}
+                {...register(clave, { validate: (valor) => {
+                  const texto = valor.trim()
+                  if (!texto) return obligatorio ? 'Completa este campo.' : true
+                  if ([...texto].length > maximo) return `Usa hasta ${maximo} caracteres.`
+                  return clave === 'correo' ? validarCorreo(texto) : true
+                } })} />
+            )}
+          </CampoFormulario>
+        ))}
       </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="tienda-correo" className={claseLabel}>
-            Correo
-          </label>
-          <input
-            id="tienda-correo"
-            type="email"
-            className={claseInput}
-            aria-invalid={!!errors.correo}
-            aria-describedby={
-              errors.correo ? 'tienda-error-correo' : undefined
-            }
-            {...register('correo', {
-              required: 'Obligatorio',
-              pattern: { value: /.+@.+\..+/, message: 'Correo no válido' },
-            })}
-          />
-          {errors.correo && (
-            <p id="tienda-error-correo" role="alert" className="mt-1 text-xs text-rose-700">
-              {errors.correo.message}
-            </p>
-          )}
-        </div>
-        <div>
-          <label htmlFor="tienda-direccion" className={claseLabel}>
-            Dirección
-          </label>
-          <input
-            id="tienda-direccion"
-            className={claseInput}
-            aria-invalid={!!errors.direccion}
-            aria-describedby={
-              errors.direccion ? 'tienda-error-direccion' : undefined
-            }
-            {...register('direccion', { required: 'Obligatorio' })}
-          />
-          {errors.direccion && (
-            <p id="tienda-error-direccion" role="alert" className="mt-1 text-xs text-rose-700">
-              {errors.direccion.message}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="tienda-logo" className={claseLabel}>
-            Ruta multimedia del logo
-          </label>
-          <input id="tienda-logo" className={claseInput} {...register('logoUrl')} />
-        </div>
-        <div>
-          <label htmlFor="tienda-favicon" className={claseLabel}>
-            Ruta multimedia del favicon
-          </label>
-          <input
-            id="tienda-favicon"
-            className={claseInput}
-            {...register('faviconUrl')}
-          />
-        </div>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div>
-          <label htmlFor="tienda-primario" className={claseLabel}>
-            Color primario
-          </label>
-          <input
-            id="tienda-primario"
-            type="color"
-            className="h-10 w-full rounded-lg border border-stone-300"
-            {...register('color_primario')}
-          />
-        </div>
-        <div>
-          <label htmlFor="tienda-secundario" className={claseLabel}>
-            Color secundario
-          </label>
-          <input
-            id="tienda-secundario"
-            type="color"
-            className="h-10 w-full rounded-lg border border-stone-300"
-            {...register('color_secundario')}
-          />
-        </div>
-        <div>
-          <label htmlFor="tienda-acento" className={claseLabel}>
-            Color de acento
-          </label>
-          <input
-            id="tienda-acento"
-            type="color"
-            className="h-10 w-full rounded-lg border border-stone-300"
-            {...register('color_acento')}
-          />
-        </div>
-        <div>
-          <label htmlFor="tienda-fondo" className={claseLabel}>
-            Color de fondo
-          </label>
-          <input
-            id="tienda-fondo"
-            type="color"
-            className="h-10 w-full rounded-lg border border-stone-300"
-            {...register('color_fondo')}
-          />
-        </div>
-        <div>
-          <label htmlFor="tienda-texto" className={claseLabel}>
-            Color de texto
-          </label>
-          <input
-            id="tienda-texto"
-            type="color"
-            className="h-10 w-full rounded-lg border border-stone-300"
-            {...register('color_texto')}
-          />
-        </div>
-      </div>
-
       <div className="flex justify-end">
-        <button
-          type="submit"
-          className="inline-flex min-h-10 items-center rounded-lg bg-stone-800 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700"
-        >
-          Guardar cambios
+        <button type="submit" disabled={isSubmitting}
+          className="min-h-11 rounded-lg bg-stone-800 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700 focus-visible:ring-2 focus-visible:ring-stone-600 focus-visible:ring-offset-2 disabled:opacity-70">
+          {isSubmitting ? 'Guardando…' : 'Guardar cambios'}
         </button>
       </div>
     </form>

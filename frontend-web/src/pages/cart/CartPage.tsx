@@ -1,11 +1,16 @@
 import { useRef, useState } from 'react'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
 import type { CartProduct } from '../../contexts/CartContext'
-import { Link } from 'react-router-dom'
 import BackButton from '../../components/common/BackButton'
 import CartItem from '../../components/cart/CartItem'
 import CartSummary from '../../components/cart/CartSummary'
 import { useCart } from '../../hooks/useCart'
+import { CartIcon } from '../../components/icons/cart'
+import Boton from '../../components/ui-tienda/Boton'
+import EstadoVacio from '../../components/ui-tienda/EstadoVacio'
+import Esqueleto from '../../components/ui-tienda/Esqueleto'
+import IconoAnimado from '../../components/ui-tienda/IconoAnimado'
+import TituloPagina from '../../components/ui-tienda/TituloPagina'
 
 export default function CartPage() {
   const { items, cargando, error, recargar, removeItem, clearCart } = useCart()
@@ -21,8 +26,23 @@ export default function CartPage() {
     requestAnimationFrame(() => titulo.current?.focus())
   }
 
-  if (cargando && !accion) {
-    return <main className="min-h-screen bg-stone-50 px-4 py-8"><div className="mx-auto max-w-6xl">Cargando carrito…</div></main>
+  // El esqueleto es solo para la primera carga: al sumar, restar o quitar se mantiene la lista a la vista.
+  if (cargando && items.length === 0 && !accion) {
+    return (
+      <main className="min-h-screen bg-stone-50 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <div role="status" className="mx-auto max-w-6xl space-y-6">
+          <span className="sr-only">Cargando carrito…</span>
+          <Esqueleto className="h-10 w-48" />
+          <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+            <div className="space-y-4">
+              <Esqueleto className="h-36 rounded-2xl" />
+              <Esqueleto className="h-36 rounded-2xl" />
+            </div>
+            <Esqueleto className="h-64 rounded-2xl" />
+          </div>
+        </div>
+      </main>
+    )
   }
 
   if (items.length === 0 && !accion) {
@@ -31,25 +51,17 @@ export default function CartPage() {
         <div className="mx-auto max-w-6xl space-y-8">
           <BackButton fallback="/" />
           <section>
-            <h1 ref={titulo} tabIndex={-1} className="text-3xl font-semibold text-stone-800">Carrito</h1>
+            <TituloPagina ref={titulo} tabIndex={-1}>Carrito</TituloPagina>
           </section>
 
           {error && !accion && <div role="alert" className="rounded-lg bg-rose-50 p-4 text-sm text-rose-700">{error}<button className="ml-3 underline" onClick={() => void recargar()}>Reintentar</button></div>}
 
-          <div className="rounded-xl border border-dashed border-stone-300 bg-white p-8 text-center">
-            <p className="text-lg font-semibold text-stone-800">
-              Tu carrito está vacío
-            </p>
-            <p className="mx-auto mt-2 max-w-md text-sm text-stone-600">
-              Explora el catálogo y agrega productos para verlos aquí.
-            </p>
-            <Link
-              to="/catalogo"
-              className="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-stone-800 px-5 py-3 text-sm font-medium text-white hover:bg-stone-700"
-            >
-              Explorar catálogo
-            </Link>
-          </div>
+          <EstadoVacio
+            icono={<IconoAnimado Icono={CartIcon} size={40} />}
+            titulo="Tu carrito está vacío"
+            texto="Explora el catálogo y agrega productos para verlos aquí."
+            acciones={<Boton to="/catalogo" tamano="lg" animado>Explorar catálogo</Boton>}
+          />
         </div>
       </main>
     )
@@ -60,18 +72,18 @@ export default function CartPage() {
       <div className="mx-auto max-w-6xl space-y-8">
         <BackButton fallback="/" />
         <section>
-          <h1 ref={titulo} tabIndex={-1} className="text-3xl font-semibold text-stone-800">Carrito</h1>
+          <TituloPagina ref={titulo} tabIndex={-1}>Carrito</TituloPagina>
         </section>
 
         {error && !accion && <div role="alert" className="rounded-lg bg-rose-50 p-4 text-sm text-rose-700">{error}<button className="ml-3 underline" onClick={() => void recargar()}>Reintentar</button></div>}
 
         <div className="grid gap-8 lg:grid-cols-[1fr_360px] lg:items-start">
-          <section className="space-y-4">
+          <section aria-busy={cargando} className={`space-y-4 transition-opacity duration-200 ${cargando ? 'opacity-70' : ''}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold text-stone-800">Lista de productos</h2>
-              <button type="button" onClick={() => setAccion({ tipo: 'vaciar' })} className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-medium text-rose-700">
+              <h2 className="font-display text-xl font-semibold text-brown">Lista de productos</h2>
+              <Boton variante="secundario" onClick={() => setAccion({ tipo: 'vaciar' })} className="!min-h-10 !px-4 !py-2 text-rose-700">
                 Vaciar carrito
-              </button>
+              </Boton>
             </div>
 
             {items.map((producto) => (
@@ -81,12 +93,9 @@ export default function CartPage() {
 
           <aside className="space-y-3">
             <CartSummary />
-            <Link
-              to="/catalogo"
-              className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-stone-300 px-5 py-3 text-sm font-medium text-stone-700 hover:border-stone-500"
-            >
+            <Boton to="/catalogo" variante="secundario" className="mt-3 w-full">
               Continuar comprando
-            </Link>
+            </Boton>
           </aside>
         </div>
         {accion && (
@@ -94,8 +103,8 @@ export default function CartPage() {
             abierto
             titulo={accion.tipo === 'eliminar' ? 'Eliminar producto' : 'Vaciar carrito'}
             descripcion={accion.tipo === 'eliminar'
-              ? `Se quitará «${accion.producto.nombre}${accion.producto.configuracion?.nombre ? ` · ${accion.producto.configuracion.nombre}` : ''}» del carrito.`
-              : 'Se quitarán todos los productos del carrito.'}
+              ? `¿Seguro que quieres quitar «${accion.producto.nombre}${accion.producto.configuracion?.nombre ? ` · ${accion.producto.configuracion.nombre}` : ''}» del carrito?`
+              : '¿Seguro que quieres quitar todos los productos del carrito?'}
             textoConfirmar={accion.tipo === 'eliminar' ? 'Eliminar' : 'Vaciar carrito'}
             onConfirmar={confirmar}
             onCancelar={() => setAccion(undefined)}

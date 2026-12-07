@@ -8,18 +8,11 @@ import AdminStatusBadge from '../../components/admin/AdminStatusBadge'
 import AdminTable from '../../components/admin/AdminTable'
 import ComprobanteDialog from '../../components/admin/ComprobanteDialog'
 import { ApiErrorState, LoadingState } from '../../components/common/RequestState'
-import { useAdmin } from '../../contexts/AdminContext'
+import { useAdminOrderDetail } from '../../hooks/useAdminOrderDetail'
 import { useAsync } from '../../hooks/useAsync'
-import { obtenerPagoPedidoAdmin, obtenerPedidoAdmin } from '../../services/adminService'
-import type { AdminFeedbackMessage, AdminOrder, PedidoEstado } from '../../types/admin'
-import { ApiError } from '../../types/api'
+import { obtenerPagoPedidoAdmin } from '../../services/adminService'
+import type { AdminOrder, PedidoEstado } from '../../types/admin'
 import { formatPrice } from '../../utils/formatPrice'
-
-const acciones: Partial<Record<PedidoEstado, { estado: PedidoEstado; texto: string }>> = {
-  PENDIENTE: { estado: 'EN_PREPARACION', texto: 'Iniciar preparación' },
-  EN_PREPARACION: { estado: 'LISTO', texto: 'Marcar como listo' },
-  LISTO: { estado: 'ENTREGADO', texto: 'Marcar como entregado' },
-}
 
 const estados: Record<PedidoEstado, string> = {
   PENDIENTE: 'Pendiente', EN_PREPARACION: 'En preparación', LISTO: 'Listo',
@@ -36,35 +29,8 @@ export default function AdminOrderDetailPage() {
 }
 
 function DetallePedido({ id }: { id: string }) {
-  const { cambiarEstadoPedido } = useAdmin()
-  const [confirmando, setConfirmando] = useState(false)
-  const [mensaje, setMensaje] = useState<AdminFeedbackMessage | null>(null)
-  const { data: pedido, loading, error, recargar } = useAsync(async () => {
-    if (!/^[1-9]\d*$/.test(id)) return null
-    try {
-      return await obtenerPedidoAdmin(id)
-    } catch (causa) {
-      if (causa instanceof ApiError && causa.status === 404) return null
-      throw causa
-    }
-  })
-
-  const accion = pedido ? acciones[pedido.estado] : undefined
-  const bloqueado = pedido?.estado === 'PENDIENTE' && pedido.pago_estado !== 'APROBADO'
-
-  async function confirmarAvance() {
-    if (!accion || bloqueado) return
-    try {
-      await cambiarEstadoPedido(id, accion.estado)
-      setMensaje({ tipo: 'exito', texto: 'Estado actualizado.' })
-    } catch (causa) {
-      if (!(causa instanceof ApiError) ||
-        !['PED_ESTADO_INVALIDO', 'PED_PAGO_NO_APROBADO', 'PED_NO_ENCONTRADO'].includes(causa.codigoError ?? '')) throw causa
-      setMensaje({ tipo: 'error', texto: causa.message })
-    }
-    setConfirmando(false)
-    recargar()
-  }
+  const { data: pedido, loading, error, recargar, accion, bloqueado, confirmando, setConfirmando,
+    mensaje, confirmarAvance } = useAdminOrderDetail(id)
 
   const volver = <Link to="/admin/pedidos" className={boton}>Volver a pedidos</Link>
 

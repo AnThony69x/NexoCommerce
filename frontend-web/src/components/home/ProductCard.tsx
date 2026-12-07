@@ -1,24 +1,12 @@
 import { Link } from 'react-router-dom'
+import Insignia from '../ui-tienda/Insignia'
 import { STOCK_CARRITO_SIN_LIMITE } from '../../contexts/CartContext'
 import { useCart } from '../../hooks/useCart'
 import { formatPrice } from '../../utils/formatPrice'
+import IconoVivo from '../ui-tienda/IconoAnimado'
+import { CartIcon } from '../icons/cart'
 
-const ICONO_CARRITO = (
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="h-5 w-5"
-  >
-    <path d="M2 3h3l3 13h11l2-8h-3M6 8h4m4-3v6m-3-3h6" />
-    <circle cx="9" cy="20" r="1" />
-    <circle cx="18" cy="20" r="1" />
-  </svg>
-)
+const ICONO_CARRITO = <IconoVivo Icono={CartIcon} size={20} />
 
 type ProductCardProps = {
   /** Id numérico: la ruta /productos/${id} se construye aquí, no se almacena. */
@@ -72,30 +60,29 @@ export default function ProductCard({
         <div className="relative overflow-hidden rounded-2xl bg-cream-soft">
           <img
             loading="lazy"
+            decoding="async"
+            width={640}
+            height={480}
             src={imagen}
             alt={nombre}
             className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
           {badge && !agotado && (
-            <span
-              className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white ${
-                badge === 'Más pedido' ? 'bg-rose-brand-dark' : 'bg-brown'
-              }`}
-            >
+            <Insignia tono={badge === 'Más pedido' ? 'rosa' : 'marron'} className="absolute left-3 top-3">
               {badge}
-            </span>
+            </Insignia>
           )}
           {agotado && (
-            <span className="absolute left-3 top-3 rounded-full bg-brown/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
+            <Insignia tono="oscuro" className="absolute left-3 top-3">
               Agotado
-            </span>
+            </Insignia>
           )}
         </div>
       </Link>
 
       <div className="mt-3 flex items-start justify-between gap-3">
         <Link to={`/productos/${id}`} className="min-w-0">
-          <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-brown-soft">
+          <p className="text-xs font-medium uppercase tracking-[0.14em] text-brown-soft">
             {categoria}
           </p>
           <h3 className="mt-1 font-display text-base font-semibold text-brown">

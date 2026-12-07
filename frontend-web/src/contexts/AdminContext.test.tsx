@@ -70,7 +70,7 @@ it('aísla fallos de otros módulos y solo recarga el recurso guardado', async (
   expect(await screen.findByText('PED-00001')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Aprobar demo' }))
   expect(await screen.findByText('Pago guardado, recarga fallida')).toBeTruthy()
-  expect(api.verificarPago).toHaveBeenCalledWith('4', 'APROBADO')
+  expect(api.verificarPago).toHaveBeenCalledWith('4', 'APROBADO', undefined)
   expect(api.listarPagosAdmin).toHaveBeenCalledTimes(2)
   fireEvent.click(screen.getByRole('button', { name: 'Crear demo' }))
   await waitFor(() => expect(api.listarProductosAdmin).toHaveBeenCalledTimes(2))

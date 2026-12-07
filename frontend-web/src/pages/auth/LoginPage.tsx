@@ -5,11 +5,14 @@ import AuthLayout from '../../components/auth/AuthLayout'
 import AuthTabs from '../../components/auth/AuthTabs'
 import PasswordInput from '../../components/common/PasswordInput'
 import { useAuth } from '../../hooks/useAuth'
-import { ApiError } from '../../types/api'
+import AlertaError from '../../components/formularios/AlertaError'
 import {
-  reglaCorreoRequerido,
-  reglaPasswordLogin,
-} from '../../utils/validation'
+  aplicarErroresServidor,
+  mensajeDeError,
+  normalizarCorreo,
+  validarCorreo,
+  validarPasswordLogin,
+} from '../../utils/validaciones'
 
 type LoginFormData = {
   email: string
@@ -21,7 +24,7 @@ type LoginLocationState = {
 }
 
 export default function LoginPage() {
-  const [authError, setAuthError] = useState('')
+  const [authError, setAuthError] = useState<{ mensaje: string; errores: string[]; enfocar: boolean }>()
   const [enviando, setEnviando] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
@@ -29,24 +32,34 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
+    setError,
+    setFocus,
     formState: { errors },
-  } = useForm<LoginFormData>()
+  } = useForm<LoginFormData>({ mode: 'onTouched' })
+
+  const campoCorreo = register('email', { validate: (valor) => validarCorreo(valor) })
 
   async function handleLogin(data: LoginFormData) {
+    setAuthError(undefined)
     setEnviando(true)
     try {
-      const user = await login(data.email, data.password)
-      setAuthError('')
+      const user = await login(normalizarCorreo(data.email), data.password)
+      setAuthError(undefined)
       const destino =
         (location.state as LoginLocationState | null)?.from ??
         (user.role === 'ADMIN' ? '/admin' : '/')
       navigate(destino, { replace: true })
     } catch (error) {
-      setAuthError(
-        error instanceof ApiError
-          ? error.message
-          : 'No se pudo iniciar sesión. Intenta nuevamente.',
-      )
+      const campos = new Set<keyof LoginFormData>()
+      const errores = aplicarErroresServidor<keyof LoginFormData>((campo, detalle) => {
+        campos.add(campo)
+        setError(campo, detalle)
+      }, error, { correo: 'email', email: 'email', password: 'password' })
+      const primero = (['email', 'password'] as const).find((campo) => campos.has(campo))
+      if (primero) requestAnimationFrame(() => setFocus(primero))
+      if (!primero || errores.length) {
+        setAuthError({ mensaje: mensajeDeError(error, 'No se pudo iniciar sesión. Intenta nuevamente.'), errores, enfocar: !primero })
+      }
     } finally {
       setEnviando(false)
     }
@@ -67,14 +80,7 @@ export default function LoginPage() {
 
       <AuthTabs variante="login" />
 
-      {authError && (
-        <p
-          role="alert"
-          className="mt-6 rounded-lg bg-rose-50 p-3 text-sm text-rose-700"
-        >
-          {authError}
-        </p>
-      )}
+      {authError && <AlertaError {...authError} className="mt-6" />}
 
       <form
         onSubmit={handleSubmit(handleLogin)}
@@ -90,7 +96,7 @@ export default function LoginPage() {
             autoComplete="email"
             aria-invalid={!!errors.email}
             aria-describedby={errors.email ? 'login-error-email' : undefined}
-            {...register('email', reglaCorreoRequerido())}
+            {...campoCorreo}
             className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-500 aria-invalid:border-rose-700"
           />
           {errors.email && (
@@ -114,7 +120,7 @@ export default function LoginPage() {
             aria-describedby={
               errors.password ? 'login-error-password' : undefined
             }
-            {...register('password', reglaPasswordLogin())}
+            {...register('password', { validate: (valor) => validarPasswordLogin(valor) })}
           />
           {errors.password && (
             <span

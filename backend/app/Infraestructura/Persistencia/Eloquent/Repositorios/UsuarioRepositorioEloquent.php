@@ -9,6 +9,7 @@ use App\Dominio\Autenticacion\Repositorios\UsuarioRepositorioInterface;
 use App\Infraestructura\Persistencia\Eloquent\Modelos\RolModelo;
 use App\Infraestructura\Persistencia\Eloquent\Modelos\UsuarioModelo;
 use DateTimeImmutable;
+use Illuminate\Support\Facades\DB;
 
 class UsuarioRepositorioEloquent implements UsuarioRepositorioInterface
 {
@@ -41,11 +42,19 @@ class UsuarioRepositorioEloquent implements UsuarioRepositorioInterface
 
     public function actualizar(int $id, array $datos): Usuario
     {
-        $modelo = UsuarioModelo::findOrFail($id);
-        $modelo->update($datos);
-        $modelo->load('rol');
+        return DB::transaction(function () use ($id, $datos): Usuario {
+            $modelo = UsuarioModelo::query()->lockForUpdate()->findOrFail($id);
+            $revocarTokens = array_key_exists('activo', $datos) && (! $modelo->activo || $datos['activo'] === false);
+            $modelo->update($datos);
 
-        return $this->mapearAEntidad($modelo->fresh(['rol']) ?? $modelo);
+            if ($revocarTokens) {
+                $modelo->tokens()->delete();
+            }
+
+            $modelo->load('rol');
+
+            return $this->mapearAEntidad($modelo);
+        });
     }
 
     public function buscarRolIdPorNombre(string $nombre): ?int
