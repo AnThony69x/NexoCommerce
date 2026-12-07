@@ -69,6 +69,17 @@ const TITULOS_POR_RUTA: Record<string, string> = {
   '/admin': 'Panel de administración',
 }
 
+/** Descripción para buscadores de las páginas públicas (las demás conservan la del `index.html`). */
+const DESCRIPCIONES_POR_RUTA: Record<string, string> = {
+  '/catalogo': 'Todo el catálogo de Dulces Aesca: tortas, regalos personalizados y sublimación. Filtra, ordena y encuentra lo ideal.',
+  '/reposteria': 'Tortas, postres y tartas artesanales preparados a mano para tus celebraciones.',
+  '/detalles': 'Cajas de regalo, kits y detalles dulces personalizados con tu mensaje y tus colores.',
+  '/sublimacion': 'Tazas, vasos y bolsas sublimados con tu diseño, listos para regalar.',
+  '/envios': 'Cómo funcionan las entregas de tus pedidos: retiro en tienda o a domicilio, fechas y pago.',
+  '/preguntas-frecuentes': 'Respuestas rápidas sobre cuentas, pagos, personalización y seguimiento de pedidos.',
+  '/contacto': 'Contacta a Dulces Aesca: horarios y datos de la tienda.',
+}
+
 function tituloDeRuta(pathname: string): string {
   if (TITULOS_POR_RUTA[pathname]) return TITULOS_POR_RUTA[pathname]
   if (pathname.startsWith('/productos/')) return 'Detalle del producto'
@@ -86,6 +97,12 @@ function TituloYPosicion() {
 
   useEffect(() => {
     document.title = `${tituloDeRuta(location.pathname)} · Dulces Aesca`
+    // La descripción del index.html se guarda la primera vez y se restaura en las rutas sin descripción propia.
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+    if (meta) {
+      meta.dataset.base ??= meta.content
+      meta.content = DESCRIPCIONES_POR_RUTA[location.pathname] ?? meta.dataset.base
+    }
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
   }, [location.pathname])
 

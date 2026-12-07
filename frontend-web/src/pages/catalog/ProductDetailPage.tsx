@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSeo } from '../../hooks/useSeo'
 import { useParams } from 'react-router-dom'
 import BackButton from '../../components/common/BackButton'
 import ProductGallery from '../../components/catalog/ProductGallery'
@@ -62,6 +63,30 @@ export default function ProductDetailPage() {
     error,
     recargar,
   } = useAsync(() => obtenerProducto(idProducto), [id])
+
+  const stockProducto = product?.detalle?.stock
+  useSeo(
+    product
+      ? {
+          titulo: product.nombre,
+          descripcion: (product.descripcion ?? `${product.nombre}: repostería artesanal y regalos personalizados de Dulces Aesca.`).slice(0, 160),
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'Product',
+            name: product.nombre,
+            description: product.descripcion ?? undefined,
+            image: product.imagenes.map((imagen) => imagenProducto(imagen.url)),
+            offers: {
+              '@type': 'Offer',
+              price: product.precio.toFixed(2),
+              priceCurrency: 'USD',
+              availability:
+                stockProducto !== undefined && stockProducto <= 0 ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+            },
+          },
+        }
+      : null,
+  )
 
   if (loading) {
     return (
