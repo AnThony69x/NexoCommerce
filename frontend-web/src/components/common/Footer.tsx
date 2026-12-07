@@ -1,28 +1,20 @@
 import { Link } from 'react-router-dom'
+import IconoVivo from '../ui-tienda/IconoAnimado'
+import { GithubIcon } from '../icons/github'
+import logo from '../../assets/logo.png'
 
-function GitHubIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="size-4 shrink-0 text-stone-400 transition-colors group-hover:text-white"
-      viewBox="0 0 16 16"
-      fill="currentColor"
-    >
-      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
-    </svg>
-  )
-}
 
 export default function Footer() {
   return (
-    <footer className="bg-brown px-4 py-12 text-stone-300 sm:px-6 lg:px-8">
-      <div className="mx-auto grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
+    <footer className="bg-brown px-4 py-14 text-stone-300 xl:py-16 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[90rem] grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-5 lg:gap-10">
         {/* Marca */}
-        <div>
-          <Link to="/" className="font-display text-xl font-semibold text-white">
+        <div className="col-span-2 lg:col-span-1">
+          <Link to="/" className="inline-flex items-center gap-2.5 font-display text-2xl font-semibold text-white">
+            <img src={logo} alt="" aria-hidden="true" width={256} height={256} className="h-11 w-11" />
             Dulces Aesca
           </Link>
-          <p className="mt-3 max-w-xs text-sm leading-6 text-stone-400">
+          <p className="mt-4 max-w-xs text-base leading-7 text-stone-400">
             Repostería artesanal, regalos personalizados y detalles hechos para
             celebrar lo que importa.
           </p>
@@ -30,8 +22,8 @@ export default function Footer() {
 
         {/* Comprar */}
         <div>
-          <h2 className="text-sm font-semibold text-white">Comprar</h2>
-          <ul className="mt-3 space-y-2 text-sm text-stone-400">
+          <h2 className="text-lg font-semibold text-white">Comprar</h2>
+          <ul className="mt-4 space-y-2.5 text-base text-stone-400">
             <li>
               <Link to="/catalogo" className="transition-colors hover:text-white">
                 Tienda
@@ -63,50 +55,39 @@ export default function Footer() {
 
         {/* Ayuda */}
         <div>
-          <h2 className="text-sm font-semibold text-white">Ayuda</h2>
-          <ul className="mt-3 space-y-2 text-sm text-stone-400">
-            <li>Envíos y entregas</li>
-            <li>Preguntas frecuentes</li>
+          <h2 className="text-lg font-semibold text-white">Ayuda</h2>
+          <ul className="mt-4 space-y-2.5 text-base text-stone-400">
             <li>
-              <a
-                href="mailto:contacto@dulcesaesca.com"
-                className="transition-colors hover:text-white"
-              >
+              <Link to="/envios" className="transition-colors hover:text-white">
+                Envíos y entregas
+              </Link>
+            </li>
+            <li>
+              <Link to="/preguntas-frecuentes" className="transition-colors hover:text-white">
+                Preguntas frecuentes
+              </Link>
+            </li>
+            <li>
+              <Link to="/contacto" className="transition-colors hover:text-white">
                 Contacto
-              </a>
+              </Link>
             </li>
           </ul>
         </div>
 
         {/* Tiendas */}
         <div>
-          <h2 className="text-sm font-semibold text-white">Tiendas</h2>
-          <div className="mt-3 space-y-2 text-sm leading-6 text-stone-400">
+          <h2 className="text-lg font-semibold text-white">Tiendas</h2>
+          <div className="mt-4 space-y-2.5 text-base leading-7 text-stone-400">
             <p>Lunes a viernes: 9:00 – 18:00</p>
             <p>Sábados: 10:00 – 14:00</p>
-            <p>
-              <a
-                href="tel:+00000000000"
-                className="transition-colors hover:text-white"
-              >
-                +00 000 000 000
-              </a>
-            </p>
-            <p>
-              <a
-                href="mailto:contacto@dulcesaesca.com"
-                className="transition-colors hover:text-white"
-              >
-                contacto@dulcesaesca.com
-              </a>
-            </p>
           </div>
         </div>
 
         {/* Colaboradores */}
-        <div>
-          <h2 className="text-sm font-semibold text-white">Colaboradores</h2>
-          <ul className="mt-3 space-y-2 text-sm leading-6 text-stone-300">
+        <div className="col-span-2 lg:col-span-1">
+          <h2 className="text-lg font-semibold text-white">Colaboradores</h2>
+          <ul className="mt-4 space-y-2.5 text-base leading-7 text-stone-300">
             <li>
               <a
                 href="https://github.com/EmilioSle"
@@ -114,7 +95,7 @@ export default function Footer() {
                 aria-label="Emilio Cardenas en GitHub"
               >
                 Emilio Cardenas.
-                <GitHubIcon />
+                <IconoVivo Icono={GithubIcon} size={18} className="text-stone-400 transition-colors group-hover:text-white" />
               </a>
             </li>
             <li>
@@ -124,7 +105,7 @@ export default function Footer() {
                 aria-label="Nathalia Angulo en GitHub"
               >
                 Nathalia Aracely.
-                <GitHubIcon />
+                <IconoVivo Icono={GithubIcon} size={18} className="text-stone-400 transition-colors group-hover:text-white" />
               </a>
             </li>
             <li>
@@ -134,7 +115,7 @@ export default function Footer() {
                 aria-label="Melenie Pérez en GitHub"
               >
                 Melenie Pérez.
-                <GitHubIcon />
+                <IconoVivo Icono={GithubIcon} size={18} className="text-stone-400 transition-colors group-hover:text-white" />
               </a>
             </li>
             <li>
@@ -144,7 +125,7 @@ export default function Footer() {
                 aria-label="Anthony Mejia en GitHub"
               >
                 Anthony Mejia.
-                <GitHubIcon />
+                <IconoVivo Icono={GithubIcon} size={18} className="text-stone-400 transition-colors group-hover:text-white" />
               </a>
             </li>
             <li>
@@ -154,7 +135,7 @@ export default function Footer() {
                 aria-label="Michael Intriago en GitHub"
               >
                 Michael Intriago.
-                <GitHubIcon />
+                <IconoVivo Icono={GithubIcon} size={18} className="text-stone-400 transition-colors group-hover:text-white" />
               </a>
             </li>
           </ul>
@@ -162,9 +143,15 @@ export default function Footer() {
       </div>
 
       {/* Copyright */}
-      <div className="mx-auto mt-10 border-t border-white/10 pt-5 text-xs text-stone-500">
-        © 2026 Dulces Aesca. Todos los derechos reservados. Privacidad ·
-        Términos
+      <div className="mx-auto w-full max-w-[90rem] mt-12 border-t border-white/10 pt-6 text-[0.9375rem] text-stone-400">
+        © 2026 Dulces Aesca. Todos los derechos reservados.{' '}
+        <Link to="/privacidad" className="hover:text-white">
+          Privacidad
+        </Link>{' '}
+        ·{' '}
+        <Link to="/terminos" className="hover:text-white">
+          Términos
+        </Link>
       </div>
     </footer>
   )

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 import { abrirMultimediaPrivada } from '../../services/adminService'
@@ -72,4 +72,39 @@ it('abre el intento correcto, reintenta el comprobante y conserva filtro y foco'
   panel = within(screen.getByRole('dialog', { name: 'Detalle del pago #12' }))
   expect(panel.getByText('REF-12')).toBeTruthy()
   expect(panel.queryByText('Comprobante')).toBeNull()
+})
+
+it('asocia un 422 al comentario, conserva el valor y permite confirmar una sola operación', async () => {
+  contexto.pagos = [{ ...base, estado: 'PENDIENTE' }]
+  const { ApiError } = await import('../../types/api')
+  contexto.cambiarEstadoPago.mockReset()
+    .mockRejectedValueOnce(new ApiError(422, 'mensaje interno', { comentario_revision: ['mensaje interno'] }))
+    .mockResolvedValueOnce(undefined)
+  render(<MemoryRouter><AdminPaymentsPage /></MemoryRouter>)
+  fireEvent.click(screen.getByRole('button', { name: 'Aprobar' }))
+  const modal = within(screen.getByRole('dialog'))
+  const comentario = modal.getByLabelText(/Comentario de revisión/) as HTMLTextAreaElement
+  fireEvent.change(comentario, { target: { value: ' Transferencia ficticia ' } })
+  const confirmar = modal.getByRole('button', { name: 'Aprobar' })
+  fireEvent.click(confirmar)
+  fireEvent.click(confirmar)
+  await waitFor(() => expect(document.activeElement).toBe(comentario))
+  expect(comentario.value).toBe(' Transferencia ficticia ')
+  expect(comentario.getAttribute('aria-invalid')).toBe('true')
+  expect(contexto.cambiarEstadoPago).toHaveBeenCalledExactlyOnceWith('10', 'APROBADO', 'Transferencia ficticia')
+  expect(screen.queryByText('mensaje interno')).toBeNull()
+  fireEvent.click(modal.getByRole('button', { name: 'Aprobar' }))
+  expect(await screen.findByText('Pago aprobado.')).toBeTruthy()
+})
+
+it('si el pago cambió después de abrir el diálogo no envía una verificación obsoleta', async () => {
+  contexto.pagos = [{ ...base, estado: 'PENDIENTE' }]
+  contexto.cambiarEstadoPago.mockReset()
+  const vista = render(<MemoryRouter><AdminPaymentsPage /></MemoryRouter>)
+  fireEvent.click(screen.getByRole('button', { name: 'Rechazar' }))
+  contexto.pagos = [{ ...base, estado: 'APROBADO' }]
+  vista.rerender(<MemoryRouter><AdminPaymentsPage /></MemoryRouter>)
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Rechazar' }))
+  expect(await screen.findByText('El pago ya no está disponible para revisión.')).toBeTruthy()
+  expect(contexto.cambiarEstadoPago).not.toHaveBeenCalled()
 })

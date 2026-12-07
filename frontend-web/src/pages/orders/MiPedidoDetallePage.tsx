@@ -1,5 +1,5 @@
+import { useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { useState } from 'react'
 import AccountNav from '../../components/account/AccountNav'
 import AccountStatusBadge from '../../components/account/AccountStatusBadge'
 import BackButton from '../../components/common/BackButton'
@@ -7,9 +7,10 @@ import AdminEmptyState from '../../components/admin/AdminEmptyState'
 import { ApiErrorState, LoadingState } from '../../components/common/RequestState'
 import { useAsync } from '../../hooks/useAsync'
 import { obtenerMiPedido } from '../../services/ordersService'
-import { registrarPago } from '../../services/paymentsService'
+import { consultarPagoPedido } from '../../services/paymentsService'
+import { useOrderPaymentRetry } from '../../hooks/useOrderPaymentRetry'
 import PaymentMethodSelector from '../../components/checkout/PaymentMethodSelector'
-import type { PaymentMethod } from '../../types/checkout'
+import { mensajeDeError } from '../../utils/validaciones'
 import { formatPrice } from '../../utils/formatPrice'
 
 const ETIQUETA_PAGO: Record<string, string> = {
@@ -19,48 +20,29 @@ const ETIQUETA_PAGO: Record<string, string> = {
 
 export default function MiPedidoDetallePage() {
   const { id } = useParams<{ id: string }>()
-  const [metodoNuevoPago, setMetodoNuevoPago] = useState<PaymentMethod>('PASARELA')
-  const [referenciaNuevoPago, setReferenciaNuevoPago] = useState('')
-  const [comprobanteNuevoPago, setComprobanteNuevoPago] = useState<File | null>(null)
-  const [enviandoPago, setEnviandoPago] = useState(false)
-  const [errorPago, setErrorPago] = useState<string | undefined>(undefined)
-  const [mensajePago, setMensajePago] = useState<string | undefined>(undefined)
-  const {
-    data: pedido,
-    loading,
-    error,
-    recargar,
-  } = useAsync(() => obtenerMiPedido(id ?? ''), [id])
+  return <DetallePedido key={id} id={id} />
+}
 
-  async function registrarPagoDeNuevo() {
-    if (!id || !pedido || enviandoPago) return
-    if (metodoNuevoPago === 'TRANSFERENCIA' && !comprobanteNuevoPago) {
-      setErrorPago('Selecciona el comprobante de transferencia.')
-      return
-    }
-    if (metodoNuevoPago === 'PASARELA' && !referenciaNuevoPago.trim()) {
-      setErrorPago('Ingresa la referencia de pago.')
-      return
-    }
-    setEnviandoPago(true)
-    setErrorPago(undefined)
-    setMensajePago(undefined)
+function DetallePedido({ id }: { id: string | undefined }) {
+  const { data, loading, error, recargar } = useAsync(async () => {
+    if (!id || !/^[1-9]\d*$/.test(id)) return null
     try {
-      await registrarPago({
-        pedidoId: id,
-        monto: pedido.total,
-        metodo: metodoNuevoPago,
-        referencia: referenciaNuevoPago,
-        comprobante: comprobanteNuevoPago,
-      })
-      setMensajePago('Nuevo pago registrado y pendiente de revisión.')
-      await recargar()
-    } catch (error) {
-      setErrorPago(error instanceof Error ? error.message : 'No se pudo registrar el pago.')
-    } finally {
-      setEnviandoPago(false)
+      const pedido = await obtenerMiPedido(id)
+      return pedido ? { pedido, pago: await consultarPagoPedido(id) } : null
+    } catch (causa) {
+      throw new Error(mensajeDeError(causa, 'No se pudo cargar el pedido.'), { cause: causa })
     }
-  }
+  }, [id])
+  const pedido = data?.pedido ?? null
+  const pago = data?.pago
+  const registro = useOrderPaymentRetry(id, pedido, pago, recargar)
+  const selector = useRef<HTMLFieldSetElement>(null)
+  useEffect(() => {
+    if (!registro.enviando && (registro.campos.referencia || registro.campos.comprobante)) {
+      selector.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    }
+  }, [registro.campos, registro.enviando])
+  const motivoRechazo = pago?.estado === 'RECHAZADO' ? pago.comprobante?.comentario_revision?.trim() : undefined
 
   if (loading) {
     return (
@@ -145,32 +127,38 @@ export default function MiPedidoDetallePage() {
               Pago
             </h2>
             <p className="mt-3 text-sm text-stone-800">
-              {pedido.metodo_pago
-                ? (ETIQUETA_PAGO[pedido.metodo_pago] ?? pedido.metodo_pago)
+              {pago
+                ? (ETIQUETA_PAGO[pago.metodo] ?? pago.metodo)
                 : 'Sin especificar'}
             </p>
             <p className="mt-1 text-sm text-stone-600">
-              Estado del pago: {pedido.pago_estado ?? 'PENDIENTE'}.
-              {pedido.pago_estado === 'RECHAZADO' && ' Puedes registrar un nuevo pago.'}
+              {pago ? `Estado del pago: ${pago.estado}.` : 'Pago sin registrar.'}
             </p>
+            {motivoRechazo && <p className="mt-1 whitespace-pre-wrap break-words text-sm text-stone-600">Motivo del rechazo: {motivoRechazo}</p>}
           </div>
         </section>
 
-        {pedido.pago_estado === 'RECHAZADO' && (
+        {!registro.habilitado && registro.error && <p role="alert" className="text-sm text-rose-700">{registro.error}</p>}
+        {registro.mensaje && <p role="status" className="text-sm text-emerald-800">{registro.mensaje}</p>}
+
+        {registro.habilitado && (
           <section className="space-y-4 rounded-2xl border border-amber-200 bg-amber-50/60 p-5 sm:p-6">
-            <h2 className="text-lg font-semibold text-stone-800">Registrar otro pago</h2>
-            <PaymentMethodSelector
-              paymentMethod={metodoNuevoPago}
-              onPaymentMethodChange={setMetodoNuevoPago}
-              referenciaPasarela={referenciaNuevoPago}
-              onReferenciaChange={setReferenciaNuevoPago}
-              comprobante={comprobanteNuevoPago}
-              onComprobanteChange={setComprobanteNuevoPago}
-              error={errorPago}
-            />
-            {mensajePago && <p role="status" className="text-sm text-emerald-800">{mensajePago}</p>}
-            <button type="button" onClick={() => void registrarPagoDeNuevo()} disabled={enviandoPago} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-stone-800 px-5 py-3 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-60">
-              {enviandoPago ? 'Registrando…' : 'Registrar pago'}
+            <h2 className="text-lg font-semibold text-stone-800">{pago ? 'Registrar otro pago' : 'Registrar primer pago'}</h2>
+            <fieldset ref={selector} disabled={registro.enviando} className="min-w-0">
+              <PaymentMethodSelector
+                paymentMethod={registro.metodo}
+                onPaymentMethodChange={registro.cambiarMetodo}
+                referenciaPasarela={registro.referencia}
+                onReferenciaChange={registro.setReferencia}
+                comprobante={registro.comprobante}
+                onComprobanteChange={registro.setComprobante}
+                error={registro.error}
+                errorReferencia={registro.campos.referencia}
+                errorComprobante={registro.campos.comprobante}
+              />
+            </fieldset>
+            <button type="button" onClick={() => void registro.enviar()} disabled={registro.enviando} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-stone-800 px-5 py-3 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-60">
+              {registro.enviando ? 'Registrando…' : 'Registrar pago'}
             </button>
           </section>
         )}

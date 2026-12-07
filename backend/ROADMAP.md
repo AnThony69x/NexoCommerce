@@ -88,6 +88,8 @@ Estado: En progreso
 
 ## FASE 1: Autenticacion y Usuarios
 
+- [x] Revocar sesiones de cuentas desactivadas, impedir autenticacion con tokens previos y conservar la revocacion al reactivar. PostgreSQL local: 57 pruebas y 422 aserciones. (Completado: 2026-12-07 02:58)
+
 Estado: Completado (2026-09-22 21:10)
 Dependencias: Fase 0 (migraciones de `roles`, `usuarios`, `cuentas_oauth`, `verificaciones_correo`)
 Especificaciones:
@@ -214,6 +216,8 @@ No existen `opciones_personalizacion`, `valores_personalizacion`, `slug` ni `sto
 ---
 
 ## FASE 6: Publicaciones
+
+- [x] Corregir reactivacion de publicaciones archivadas y conservar la fecha original. PostgreSQL local: 9 pruebas y 80 aserciones. (Completado: 2026-12-07 02:57)
 
 Estado: Completado (2026-09-23 23:24)
 Dependencias: Fase 2, Fase 4

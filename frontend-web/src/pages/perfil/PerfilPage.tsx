@@ -1,11 +1,16 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import AccountNav from '../../components/account/AccountNav'
 import BackButton from '../../components/common/BackButton'
 import PasswordInput from '../../components/common/PasswordInput'
 import { useAuth } from '../../hooks/useAuth'
-import { ApiError } from '../../types/api'
-import { reglaTelefono } from '../../utils/validation'
+import CampoFormulario, { CLASE_CONTROL } from '../../components/formularios/CampoFormulario'
+import AlertaError from '../../components/formularios/AlertaError'
+import {
+  aplicarErroresServidor, mensajeDeError, normalizarEspacios, normalizarTelefono,
+  validarNombrePersona, validarTelefono, validarPasswordNueva,
+  validarPasswordLogin, validarConfirmacionPassword,
+} from '../../utils/validaciones'
 
 /** Etiquetas legibles para el rol (el enum no se muestra crudo). */
 const ETIQUETA_ROL: Record<string, string> = {
@@ -33,11 +38,15 @@ export default function PerfilPage() {
   const [error, setError] = useState<string | null>(null)
   const [verificando, setVerificando] = useState(false)
   const [cambiandoClave, setCambiandoClave] = useState(false)
+  const envioPerfil = useRef(false)
+  const envioClave = useRef(false)
 
   const {
     register: registerPerfil,
     handleSubmit: enviarPerfil,
     reset: resetPerfil,
+    setError: errorPerfil,
+    setFocus: focoPerfil,
     formState: { errors: erroresPerfil },
   } = useForm<PerfilFormData>({
     defaultValues: {
@@ -50,6 +59,8 @@ export default function PerfilPage() {
     register: registerClave,
     handleSubmit: enviarClave,
     reset: resetClave,
+    setError: errorClave,
+    setFocus: focoClave,
     getValues: getValoresClave,
     formState: { errors: erroresClave },
   } = useForm<PasswordFormData>()
@@ -60,42 +71,56 @@ export default function PerfilPage() {
   }
 
   async function guardarPerfil(datos: PerfilFormData) {
+    if (envioPerfil.current) return
+    envioPerfil.current = true
     setGuardando(true)
     setError(null)
     setMensaje(null)
     try {
       await actualizarPerfil({
-        nombre_completo: datos.nombreCompleto,
-        telefono: datos.telefono.trim() ? datos.telefono.trim() : null,
+        nombre_completo: normalizarEspacios(datos.nombreCompleto),
+        telefono: normalizarTelefono(datos.telefono) || null,
       })
       setMensaje('Tus datos quedaron actualizados.')
       setEditando(false)
     } catch (falla) {
-      setError(
-        falla instanceof ApiError
-          ? falla.message
-          : 'No se pudieron guardar tus datos.',
-      )
+      const campos: Array<keyof PerfilFormData> = []
+      const sueltos = aplicarErroresServidor((campo: (typeof campos)[number], detalle) => {
+        errorPerfil(campo, detalle)
+        campos.push(campo)
+      }, falla, { nombre_completo: 'nombreCompleto', telefono: 'telefono' })
+      if (campos[0]) focoPerfil(campos[0])
+      if (sueltos.length || !campos.length) {
+        setError(sueltos.join(' ') || mensajeDeError(falla, 'No se pudieron guardar tus datos.'))
+      }
     } finally {
+      envioPerfil.current = false
       setGuardando(false)
     }
   }
 
   async function guardarClave(datos: PasswordFormData) {
+    if (envioClave.current) return
+    envioClave.current = true
     setCambiandoClave(true)
     setError(null)
     setMensaje(null)
     try {
-      await cambiarPassword(datos.passwordActual, datos.passwordNueva)
+      await cambiarPassword(datos.passwordActual, datos.passwordNueva, datos.passwordNuevaConfirmacion)
       setMensaje('Tu contraseña se actualizó correctamente.')
       resetClave()
     } catch (falla) {
-      setError(
-        falla instanceof ApiError
-          ? falla.message
-          : 'No se pudo cambiar la contraseña.',
-      )
+      const campos: Array<keyof PasswordFormData> = []
+      const sueltos = aplicarErroresServidor((campo: (typeof campos)[number], detalle) => {
+        errorClave(campo, detalle)
+        campos.push(campo)
+      }, falla, { password_actual: 'passwordActual', password_nueva: 'passwordNueva', password_nueva_confirmation: 'passwordNuevaConfirmacion' })
+      if (campos[0]) focoClave(campos[0])
+      if (sueltos.length || !campos.length) {
+        setError(sueltos.join(' ') || mensajeDeError(falla, 'No se pudo cambiar la contraseña.'))
+      }
     } finally {
+      envioClave.current = false
       setCambiandoClave(false)
     }
   }
@@ -110,11 +135,7 @@ export default function PerfilPage() {
         'Te enviamos un código nuevo a tu correo. Revisa también la carpeta de spam.',
       )
     } catch (falla) {
-      setError(
-        falla instanceof ApiError
-          ? falla.message
-          : 'No se pudo reenviar el código.',
-      )
+      setError(mensajeDeError(falla, 'No se pudo reenviar el código.'))
     } finally {
       setVerificando(false)
     }
@@ -134,14 +155,8 @@ export default function PerfilPage() {
 
         <AccountNav />
 
-        {error && (
-          <p
-            role="alert"
-            className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
-          >
-            {error}
-          </p>
-        )}
+        {error && <AlertaError mensaje={error} />}
+
         {mensaje && (
           <p
             role="status"
@@ -195,63 +210,23 @@ export default function PerfilPage() {
 
           {editando ? (
             <form
-              onSubmit={enviarPerfil(guardarPerfil)}
+              onSubmit={(evento) => void enviarPerfil(guardarPerfil)(evento)}
               className="mt-5 space-y-4"
               noValidate
             >
-              <label className="flex flex-col gap-2 text-sm text-stone-600">
-                <span>Nombre completo</span>
-                <input
-                  id="perfil-nombre"
-                  type="text"
-                  aria-invalid={!!erroresPerfil.nombreCompleto}
-                  aria-describedby={
-                    erroresPerfil.nombreCompleto
-                      ? 'perfil-error-nombre'
-                      : undefined
-                  }
-                  {...registerPerfil('nombreCompleto', {
-                    required: 'El nombre completo es obligatorio.',
-                  })}
-                  className="min-h-11 rounded-lg border border-stone-300 px-3 text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-500 aria-invalid:border-rose-700"
-                />
-                {erroresPerfil.nombreCompleto && (
-                  <span
-                    id="perfil-error-nombre"
-                    role="alert"
-                    className="text-xs text-rose-700"
-                  >
-                    {erroresPerfil.nombreCompleto.message}
-                  </span>
+              <CampoFormulario id="perfil-nombre" etiqueta="Nombre completo" obligatorio error={erroresPerfil.nombreCompleto?.message}>
+                {(control) => (
+                  <input {...control} autoComplete="name" className={CLASE_CONTROL}
+                    {...registerPerfil('nombreCompleto', { validate: (valor) => validarNombrePersona(valor) })} />
                 )}
-              </label>
+              </CampoFormulario>
 
-              <label className="flex flex-col gap-2 text-sm text-stone-600">
-                <span>Teléfono</span>
-                <input
-                  id="perfil-telefono"
-                  type="tel"
-                  placeholder="Número de contacto"
-                  aria-invalid={!!erroresPerfil.telefono}
-                  aria-describedby={
-                    erroresPerfil.telefono ? 'perfil-error-telefono' : undefined
-                  }
-                  {...registerPerfil('telefono', {
-                    ...reglaTelefono(),
-                    required: false,
-                  })}
-                  className="min-h-11 rounded-lg border border-stone-300 px-3 text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-500 aria-invalid:border-rose-700"
-                />
-                {erroresPerfil.telefono && (
-                  <span
-                    id="perfil-error-telefono"
-                    role="alert"
-                    className="text-xs text-rose-700"
-                  >
-                    {erroresPerfil.telefono.message}
-                  </span>
+              <CampoFormulario id="perfil-telefono" etiqueta="Teléfono" ayuda="Opcional. Puedes usar un número nacional o internacional." error={erroresPerfil.telefono?.message}>
+                {(control) => (
+                  <input {...control} type="tel" autoComplete="tel" placeholder="Número de contacto" className={CLASE_CONTROL}
+                    {...registerPerfil('telefono', { validate: (valor) => validarTelefono(valor, { obligatorio: false }) })} />
                 )}
-              </label>
+              </CampoFormulario>
 
               <div className="flex flex-wrap gap-3 pt-2">
                 <button
@@ -279,29 +254,29 @@ export default function PerfilPage() {
           ) : (
             <dl className="mt-4 text-sm">
               <div className="flex flex-wrap justify-between gap-2 border-b border-stone-100 py-3">
-                <dt className="text-stone-500">Nombre completo</dt>
+                <dt className="text-stone-600">Nombre completo</dt>
                 <dd className="font-medium text-stone-800">
                   {user.nombre_completo}
                 </dd>
               </div>
               <div className="flex flex-wrap justify-between gap-2 border-b border-stone-100 py-3">
-                <dt className="text-stone-500">Correo</dt>
+                <dt className="text-stone-600">Correo</dt>
                 <dd className="font-medium text-stone-800">{user.correo}</dd>
               </div>
               <div className="flex flex-wrap justify-between gap-2 border-b border-stone-100 py-3">
-                <dt className="text-stone-500">Teléfono</dt>
+                <dt className="text-stone-600">Teléfono</dt>
                 <dd className="font-medium text-stone-800">
                   {user.telefono ?? 'Sin teléfono'}
                 </dd>
               </div>
               <div className="flex flex-wrap justify-between gap-2 border-b border-stone-100 py-3">
-                <dt className="text-stone-500">Tipo de cuenta</dt>
+                <dt className="text-stone-600">Tipo de cuenta</dt>
                 <dd className="font-medium text-stone-800">
                   {ETIQUETA_ROL[user.role] ?? user.role}
                 </dd>
               </div>
               <div className="flex flex-wrap justify-between gap-2 py-3">
-                <dt className="text-stone-500">Correo verificado</dt>
+                <dt className="text-stone-600">Correo verificado</dt>
                 <dd className="font-medium text-stone-800">
                   {user.correo_verificado ? 'Sí' : 'Pendiente'}
                 </dd>
@@ -317,100 +292,39 @@ export default function PerfilPage() {
           </p>
 
           <form
-            onSubmit={enviarClave(guardarClave)}
+            onSubmit={(evento) => void enviarClave(guardarClave)(evento)}
             className="mt-5 space-y-4"
             noValidate
           >
-            <label className="flex flex-col gap-2 text-sm text-stone-600">
-              <span>Contraseña actual</span>
-              <PasswordInput
-                id="perfil-clave-actual"
-                placeholder="Contraseña actual"
-                autoComplete="current-password"
-                aria-invalid={!!erroresClave.passwordActual}
-                aria-describedby={
-                  erroresClave.passwordActual
-                    ? 'perfil-error-clave-actual'
-                    : undefined
-                }
-                {...registerClave('passwordActual', {
-                  required: 'Escribe tu contraseña actual.',
-                })}
-              />
-              {erroresClave.passwordActual && (
-                <span
-                  id="perfil-error-clave-actual"
-                  role="alert"
-                  className="text-xs text-rose-700"
-                >
-                  {erroresClave.passwordActual.message}
-                </span>
+            <CampoFormulario id="perfil-clave-actual" etiqueta="Contraseña actual" obligatorio error={erroresClave.passwordActual?.message}>
+              {(control) => (
+                <PasswordInput {...control} placeholder="Contraseña actual" autoComplete="current-password"
+                  {...registerClave('passwordActual', { validate: validarPasswordLogin })} />
               )}
-            </label>
+            </CampoFormulario>
 
-            <label className="flex flex-col gap-2 text-sm text-stone-600">
-              <span>Nueva contraseña</span>
-              <PasswordInput
-                id="perfil-clave-nueva"
-                placeholder="Mínimo 8 caracteres"
-                autoComplete="new-password"
-                aria-invalid={!!erroresClave.passwordNueva}
-                aria-describedby={
-                  erroresClave.passwordNueva
-                    ? 'perfil-error-clave-nueva'
-                    : undefined
-                }
-                {...registerClave('passwordNueva', {
-                  required: 'Escribe la nueva contraseña.',
-                  minLength: {
-                    value: 8,
-                    message: 'Debe tener al menos 8 caracteres.',
-                  },
-                  validate: (valor) =>
-                    valor !== getValoresClave('passwordActual') ||
-                    'Debe ser distinta de la contraseña actual.',
-                })}
-              />
-              {erroresClave.passwordNueva && (
-                <span
-                  id="perfil-error-clave-nueva"
-                  role="alert"
-                  className="text-xs text-rose-700"
-                >
-                  {erroresClave.passwordNueva.message}
-                </span>
+            <CampoFormulario id="perfil-clave-nueva" etiqueta="Nueva contraseña" obligatorio
+              ayuda="Usa al menos 8 caracteres y hasta 72 bytes UTF-8." error={erroresClave.passwordNueva?.message}>
+              {(control) => (
+                <PasswordInput {...control} placeholder="Mínimo 8 caracteres" autoComplete="new-password"
+                  {...registerClave('passwordNueva', {
+                    validate: (valor) => {
+                      const resultado = validarPasswordNueva(valor)
+                      if (resultado !== true) return resultado
+                      return valor !== getValoresClave('passwordActual') || 'Debe ser distinta de la contraseña actual.'
+                    },
+                  })} />
               )}
-            </label>
+            </CampoFormulario>
 
-            <label className="flex flex-col gap-2 text-sm text-stone-600">
-              <span>Repite la nueva contraseña</span>
-              <PasswordInput
-                id="perfil-clave-confirmacion"
-                placeholder="Repite la nueva contraseña"
-                autoComplete="new-password"
-                aria-invalid={!!erroresClave.passwordNuevaConfirmacion}
-                aria-describedby={
-                  erroresClave.passwordNuevaConfirmacion
-                    ? 'perfil-error-clave-confirmacion'
-                    : undefined
-                }
-                {...registerClave('passwordNuevaConfirmacion', {
-                  required: 'Repite la nueva contraseña.',
-                  validate: (valor) =>
-                    valor === getValoresClave('passwordNueva') ||
-                    'Las contraseñas no coinciden.',
-                })}
-              />
-              {erroresClave.passwordNuevaConfirmacion && (
-                <span
-                  id="perfil-error-clave-confirmacion"
-                  role="alert"
-                  className="text-xs text-rose-700"
-                >
-                  {erroresClave.passwordNuevaConfirmacion.message}
-                </span>
+            <CampoFormulario id="perfil-clave-confirmacion" etiqueta="Repite la nueva contraseña" obligatorio error={erroresClave.passwordNuevaConfirmacion?.message}>
+              {(control) => (
+                <PasswordInput {...control} placeholder="Repite la nueva contraseña" autoComplete="new-password"
+                  {...registerClave('passwordNuevaConfirmacion', {
+                    validate: (valor) => validarConfirmacionPassword(valor, getValoresClave('passwordNueva')),
+                  })} />
               )}
-            </label>
+            </CampoFormulario>
 
             <button
               type="submit"
