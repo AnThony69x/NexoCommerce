@@ -114,3 +114,7 @@ El PR #30 quedó integrado en `4a266f5`. La guía `docs/frontend/GUIA-VALIDACION
 | Plan de tienda | Reconciliar las marcas de V6, el conteo de pruebas y la descripción del catálogo de mensajes. |
 | 422 del backend en inglés | Mantener los mensajes seguros del núcleo y registrar la traducción pendiente del servidor. |
 | Anticipación de entrega | Checkout exige tres días. Laravel acepta desde hoy. Alinear el contrato mediante coordinación con backend. |
+
+## Adopción V1 y sincronización del PR #31
+
+V1 parcial. Perfil y Cambio de contraseña adoptados localmente. Login y Registro siguen pendientes de revisar los filtros cuando exista una referencia remota. No integrar una rama de filtros directamente. La aprobación documental se publicó en el PR #32 para revisión cruzada. Línea base después del #31: 260 pruebas, cero errores de lint y siete advertencias, build correcto. Con la adopción parcial: 265 pruebas, mismo lint y build correcto. V2 queda fuera de alcance.

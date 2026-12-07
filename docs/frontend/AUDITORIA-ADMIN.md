@@ -138,3 +138,7 @@ La segunda revisión de ebf137b reprodujo 200 pruebas en 23 archivos, build y li
 ## Revisión de 0f091a1 del PR #27
 
 Node 24.21.0 y npm 11.19.0. Pasaron instalación desde lock, 203 pruebas en 23 archivos y build. Lint conservó seis advertencias y cero errores. Diez comprobaciones locales adicionales confirmaron los casos de teléfono y la diferencia entre el mensaje general seguro y el texto 422 que aún llega al campo y al resumen. El interceptor también conserva el mensaje crudo 4xx para consumidores existentes que leen ApiError.message. Sigue pendiente el P1 de seguridad. El check remoto del núcleo pasó por push. Los PR #28 y #29 siguen abiertos, con checks verdes y sin aprobación formal de Anthony.
+
+## Adopción V1 y sincronización del PR #31
+
+El PR #31 fue revisado en 250a31b y se integró en 09c9aaa tras 260 pruebas independientes y CI combinado exitoso. La rama frontend-web/filtros no aparece en el remoto ni tiene PR localizable. No hay cambios de Anthony adoptados en Login o Registro. En Zona B se adoptó el núcleo en edición de perfil y cambio de contraseña. Se verificaron cinco anchos, validación local, 422 inducido con foco y conservación del dato, y edición y cambio de contraseña reales con restauración.

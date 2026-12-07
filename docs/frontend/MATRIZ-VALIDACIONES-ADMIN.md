@@ -75,3 +75,7 @@ El acuerdo propuesto identifica los 2.000 caracteres como regla frontend y recon
 ### Núcleo integrado
 
 86733de incorpora el catálogo seguro y los componentes compartidos. Su aplicación en pantallas de Zona B sigue pendiente. Conservar las claves de los 422 y mapearlas a campos de UI mediante aplicarErroresServidor, con fallback de texto y resumen para errores sin campo. Priorizar autenticación y perfil, catálogo y producción, configuración y multimedia, y finalmente pagos y pedidos. Verificar por operación obligatoriedad, límites de cantidades, montos y destino de archivos. El ejemplo de la guía de Zona A (aad4ea8) orienta la integración con React Hook Form.
+
+## Adopción V1 y sincronización del PR #31
+
+Perfil adopta CampoFormulario, AlertaError, normalización de nombre y teléfono, y mapeo 422. El teléfono opcional vacío se envía como null. Se conservan formatos nacionales, fijos e internacionales admitidos por el contrato sin imponer +593. El correo del perfil continúa de solo lectura. Contraseña actual solo requerida, nueva con mínimo Unicode y máximo 72 bytes y confirmación exacta en password_nueva_confirmation. El acuerdo vigente permite referencias de 1 a 255 y rechaza referencias vacías o con solo espacios. Login y Registro quedan pendientes de coordinación.
