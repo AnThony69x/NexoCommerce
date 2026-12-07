@@ -76,3 +76,8 @@ export const MENSAJES_CAMPO: Record<string, string> = {
 }
 
 export const MENSAJE_CAMPO_GENERICO = 'El valor ingresado no es válido.'
+
+/** Busca solo claves propias del catálogo: así `constructor` o `__proto__` no devuelven funciones ni objetos. */
+export function buscarMensaje(catalogo: Record<string, string>, clave: string | number | undefined): string | undefined {
+  return clave !== undefined && Object.hasOwn(catalogo, clave) ? catalogo[clave] : undefined
+}

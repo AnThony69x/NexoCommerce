@@ -94,6 +94,13 @@ describe('apiClient: errores 401', () => {
     expect((error as ApiError).codigoError).toBe('CAR_SIN_STOCK')
   })
 
+  it.each(['constructor', '__proto__'])('un codigo_error "%s" usa el texto del estado, no una propiedad del prototipo', async (codigo) => {
+    responderCon(400, { success: false, message: 'x', codigo_error: codigo })
+    const error = await apiClient.post('/pedidos', {}).catch((e: unknown) => e)
+    expect(typeof (error as ApiError).message).toBe('string')
+    expect((error as ApiError).message).toBe('No se pudo completar la solicitud.')
+  })
+
   it('sin código de negocio, un 4xx no copia el texto del backend', async () => {
     responderCon(409, { success: false, message: 'SQLSTATE[23505] llave duplicada en users_email_key' })
     const error = await apiClient.post('/usuarios', {}).catch((e: unknown) => e)

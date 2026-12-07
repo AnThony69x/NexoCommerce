@@ -20,7 +20,7 @@
  * auth (decisión mock/real en sus repositorios). Pendientes: carrito, pedidos,
  * pagos y admin, que aún usan datos locales.
  */
-import { MENSAJES_CODIGO } from '../utils/validaciones/mensajes'
+import { MENSAJES_CODIGO, buscarMensaje } from '../utils/validaciones/mensajes'
 import axios, { AxiosError } from 'axios'
 import { config } from '../config/app'
 import { cargarToken, limpiarToken } from '../storage/tokenStore'
@@ -125,7 +125,7 @@ apiClient.interceptors.response.use(
       // flujo de acceso o el texto genérico del estado HTTP (ver utils/validaciones/mensajes.ts).
       const codigo = axiosError.response?.data?.codigo_error
       const message =
-        (codigo ? MENSAJES_CODIGO[codigo] : undefined) ??
+        buscarMensaje(MENSAJES_CODIGO, codigo) ??
         (accesoFallido ? mensajeAccesoFallido(acceso) : mensajePorEstado(status))
 
       // En 422 el backend además envía `errors` (validación campo a campo);
