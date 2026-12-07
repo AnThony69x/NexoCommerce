@@ -6,7 +6,8 @@ import Header from './Header'
 vi.mock('../../hooks/useAuth', () => ({
   useAuth: () => ({ user: null, isAuthenticated: false, logout: vi.fn() }),
 }))
-vi.mock('../../hooks/useCart', () => ({ useCart: () => ({ totalItems: 2 }) }))
+let total = 2
+vi.mock('../../hooks/useCart', () => ({ useCart: () => ({ totalItems: total }) }))
 
 describe('Header', () => {
   it('abre y cierra el menú móvil con el botón y con Escape', () => {
@@ -33,5 +34,23 @@ describe('Header', () => {
       </MemoryRouter>,
     )
     expect(screen.getByLabelText('Carrito, 2 productos')).toBeTruthy()
+  })
+
+  it('anuncia a lectores de pantalla cuando el carrito crece, y no al cargar', () => {
+    total = 2
+    const { rerender } = render(
+      <MemoryRouter>
+        <Header />
+      </MemoryRouter>,
+    )
+    expect(screen.queryByText(/Producto agregado/)).toBeNull()
+    total = 3
+    rerender(
+      <MemoryRouter>
+        <Header />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('Producto agregado. Tu carrito tiene 3 productos.')).toBeTruthy()
+    total = 2
   })
 })

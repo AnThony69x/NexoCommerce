@@ -49,7 +49,7 @@ El compañero planteó, con razón, que el sistema de validaciones y errores se 
 - [x] **Fase 3** — Pulido de Catálogo y tarjetas
 - [x] **Fase 4** — Navegación y móvil (hecho: hamburguesa y panel móvil, header pegado, filtros plegables, pie en 2 columnas; pendiente: safe-area del carrito flotante y revisión a 320 y 768 px)
 - [ ] **Fase 6** — Accesibilidad y rendimiento
-- [ ] **Fase 5** — Movimiento y microinteracciones
+- [x] **Fase 5** — Movimiento y microinteracciones
 - [ ] **Fase 7** — QA visual y cierre (PR final a `feat/desarrollo`)
 - [ ] `feat/desarrollo` → `main` (con CI en verde y revisión del compañero)
 
@@ -228,10 +228,10 @@ Prioridad media · esfuerzo: 1 a 2 sesiones · resuelve P7
 ### Fase 5 — Movimiento y microinteracciones
 Prioridad baja · esfuerzo: 1 sesión
 
-- [ ] Aviso de "agregado al carrito" con animación del ícono del carrito.
-- [ ] Transiciones suaves entre estados (hover, foco, apertura de menús y cajones).
-- [ ] Íconos animados con `IconoVivo` en las acciones clave (ya existe en `components/icons/`).
-- [ ] Todo respeta `prefers-reduced-motion`.
+- [x] Aviso de "agregado al carrito" con animación del ícono del carrito (hecho en el `Header`: el ícono da un salto cada vez que el carrito crece, desde cualquier pantalla, y se anuncia a lectores de pantalla).
+- [x] Transiciones suaves entre estados (hover, foco, apertura de menús y cajones).
+- [x] Íconos animados (`IconoAnimado`) en las acciones clave (ya existe en `components/icons/`).
+- [x] Todo respeta `prefers-reduced-motion`.
 
 **Criterio de terminado:** los movimientos ayudan a entender la acción y se desactivan con la preferencia del sistema.
 
