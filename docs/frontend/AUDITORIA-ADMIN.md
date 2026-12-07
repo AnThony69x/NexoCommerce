@@ -156,3 +156,7 @@ El #32 se integró en 5e5f98a con aprobación formal de Anthony. El #33 e2d21f8 
 Chromium con Laravel y PostgreSQL locales verificó Login ADMIN y CLIENT, credenciales incorrectas (401), registro con y sin celular (201), correo duplicado (422), foco y conservación del correo, teléfonos fijo e internacional en Perfil, y cambio con restauración de contraseña. La expiración se comprobó con una respuesta 401 inducida. Axe detectó contraste 4,49:1 en el layout de acceso. Tras oscurecer el texto, Login y Registro quedaron sin avisos en la vista móvil comprobada. Perfil conservó avisos de contraste y de elementos del layout público en la comprobación automatizada.
 
 Orca 51.2 está disponible. Para la comprobación manual, iniciar Orca y Chromium gráfico, recorrer Login, Registro y Perfil con Tab y Mayús+Tab, provocar errores de campo y verificar que se anuncian etiqueta, estado, ayuda y error. Confirmar que el foco queda en el primer campo inválido y que la alerta general se anuncia una vez.
+
+### Seguimiento de accesibilidad de Perfil
+
+Axe reprodujo 4,49:1 en los enlaces Pedidos y Notificaciones de la navegación de cuenta. Se oscureció el texto en AccountNav. Los avisos restantes en el layout público corresponden al nombre accesible del enlace de Nathalia Angulo en el pie y a un elemento flotante fuera de las regiones semánticas. Corresponden a Zona A.
