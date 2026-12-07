@@ -86,7 +86,7 @@ export default function PerfilPage() {
     setError(null)
     setMensaje(null)
     try {
-      await cambiarPassword(datos.passwordActual, datos.passwordNueva)
+      await cambiarPassword(datos.passwordActual, datos.passwordNueva, datos.passwordNuevaConfirmacion)
       setMensaje('Tu contraseña se actualizó correctamente.')
       resetClave()
     } catch (falla) {

@@ -15,7 +15,7 @@ export default function AdminTable({ encabezados, children }: AdminTableProps) {
               <th
                 key={encabezado}
                 scope="col"
-                className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide text-stone-500"
+                className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide text-stone-700"
               >
                 {encabezado}
               </th>

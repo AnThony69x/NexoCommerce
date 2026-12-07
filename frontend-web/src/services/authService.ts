@@ -130,9 +130,11 @@ export async function actualizarPerfil(datos: {
 export async function cambiarPassword(
   passwordActual: string,
   passwordNueva: string,
+  passwordNuevaConfirmacion: string,
 ): Promise<void> {
   await apiClient.put('/usuarios/cambiar-password', {
     password_actual: passwordActual,
     password_nueva: passwordNueva,
+    password_nueva_confirmation: passwordNuevaConfirmacion,
   })
 }
