@@ -57,6 +57,7 @@ type AuthContextValue = {
   cambiarPassword: (
     passwordActual: string,
     passwordNueva: string,
+    passwordNuevaConfirmacion: string,
   ) => Promise<void>
   /** Reenvia el codigo de verificacion del correo. */
   reenviarVerificacion: () => Promise<void>
@@ -158,8 +159,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function cambiarPassword(
     passwordActual: string,
     passwordNueva: string,
+    passwordNuevaConfirmacion: string,
   ): Promise<void> {
-    await cambiarPasswordRepository(passwordActual, passwordNueva)
+    await cambiarPasswordRepository(passwordActual, passwordNueva, passwordNuevaConfirmacion)
   }
 
   async function reenviarVerificacion(): Promise<void> {

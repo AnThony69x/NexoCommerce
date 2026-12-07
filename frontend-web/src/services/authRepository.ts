@@ -52,8 +52,9 @@ export async function actualizarPerfil(datos: {
 export async function cambiarPassword(
   passwordActual: string,
   passwordNueva: string,
+  passwordNuevaConfirmacion: string,
 ): Promise<void> {
-  await authService.cambiarPassword(passwordActual, passwordNueva)
+  await authService.cambiarPassword(passwordActual, passwordNueva, passwordNuevaConfirmacion)
   return
 }
 
