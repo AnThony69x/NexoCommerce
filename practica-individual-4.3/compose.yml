@@ -1,0 +1,65 @@
+services:
+  cliente:
+    image: curlimages/curl:8.14.1
+    entrypoint: ["sleep", "86400"]
+    networks: [entrada]
+
+  proxy:
+    image: nginx:stable-alpine
+    ports:
+      - "127.0.0.1:18430:8080"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [backend]
+    networks: [entrada, api]
+
+  backend:
+    image: is803-api:lab43
+    build:
+      context: ../backend
+      dockerfile: ../practica-individual-4.1/Dockerfile
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_INSTANCE_ID: grupo05
+      LOG_CHANNEL: stderr
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_DATABASE: nexo_lab
+      DB_USERNAME: laboratorio
+      DB_PASSWORD: ${LAB_DB_PASSWORD:?Genera la clave temporal antes de arrancar}
+      DB_CONNECT_TIMEOUT: "2"
+      DB_SSLMODE: disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [api, datos]
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: nexo_lab
+      POSTGRES_USER: laboratorio
+      POSTGRES_PASSWORD: ${LAB_DB_PASSWORD:?Genera la clave temporal antes de arrancar}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "laboratorio", "-d", "nexo_lab"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    networks: [datos]
+
+  archivos:
+    image: nginx:stable-alpine
+    volumes:
+      - ./archivo-lab.txt:/usr/share/nginx/html/ping.txt:ro
+    networks: [datos]
+
+networks:
+  entrada:
+  api:
+    internal: true
+  datos:
+    internal: true
