@@ -2,7 +2,8 @@ import AdminResourceState from './AdminResourceState'
 import type { ChangeEvent } from 'react'
 import { useState } from 'react'
 import { useAdmin, useAdminResource } from '../../contexts/AdminContext'
-import { MAX_IMAGENES_PRODUCTO, resolverUrlMultimedia } from '../../utils/multimedia'
+import { resolverUrlMultimedia } from '../../utils/multimedia'
+import { mensajeDeError, validarImagenDiseno } from '../../utils/validaciones'
 
 type SelectorImagenesProductoProps = {
   seleccionadas: string[]
@@ -21,14 +22,12 @@ export default function SelectorImagenesProducto({
   const biblioteca = multimedia.filter(
     (item) => item.tipoMime.startsWith('image/') && resolverUrlMultimedia(item.url) !== null,
   )
-  const limiteAlcanzado = seleccionadas.length >= MAX_IMAGENES_PRODUCTO
 
   function alternar(url: string) {
     if (seleccionadas.includes(url)) {
       onCambiar(seleccionadas.filter((actual) => actual !== url))
       return
     }
-    if (limiteAlcanzado) return
     onCambiar([...seleccionadas, url])
   }
 
@@ -39,14 +38,19 @@ export default function SelectorImagenesProducto({
   async function manejarSubida(evento: ChangeEvent<HTMLInputElement>) {
     const archivo = evento.target.files?.[0]
     evento.target.value = ''
-    if (!archivo || !archivo.type.startsWith('image/') || limiteAlcanzado) return
+    if (!archivo) return
+    const validacion = validarImagenDiseno(archivo)
+    if (validacion !== true) {
+      setErrorSubida(validacion)
+      return
+    }
 
     try {
       setErrorSubida(null)
       const subido = await subirMultimedia(archivo, 'productos')
       onCambiar([...seleccionadas, subido.url])
     } catch (error) {
-      setErrorSubida(error instanceof Error ? error.message : 'No se pudo subir la imagen.')
+      setErrorSubida(mensajeDeError(error, 'No se pudo subir la imagen.'))
     }
   }
 
@@ -58,7 +62,7 @@ export default function SelectorImagenesProducto({
           Imágenes de referencia
         </p>
         <span className="text-xs text-stone-500">
-          {seleccionadas.length} de {MAX_IMAGENES_PRODUCTO} · la primera es la
+          {seleccionadas.length} seleccionadas · la primera es la
           principal
         </span>
       </div>
@@ -131,7 +135,7 @@ export default function SelectorImagenesProducto({
               const src = resolverUrlMultimedia(item.url)
               const elegida = seleccionadas.includes(item.url)
               const deshabilitada =
-                (!elegida && limiteAlcanzado) || !item.activo
+                !elegida && !item.activo
               return (
                 <li key={item.id}>
                   <button
@@ -167,13 +171,12 @@ export default function SelectorImagenesProducto({
         )}
       </div>
 
-      <label className="inline-flex min-h-10 cursor-pointer items-center rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:border-stone-500">
+      <label className="inline-flex min-h-10 cursor-pointer items-center rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:border-stone-500 focus-within:ring-2 focus-within:ring-stone-600">
         Subir imagen desde el equipo
         <input
           type="file"
           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-          className="hidden"
-          disabled={limiteAlcanzado}
+          className="sr-only"
           onChange={manejarSubida}
         />
       </label>
