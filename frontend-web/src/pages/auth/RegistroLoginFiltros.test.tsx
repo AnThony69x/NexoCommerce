@@ -45,7 +45,7 @@ describe('Registro: escritura filtrada', () => {
 
   it('el teléfono muestra +593, no admite empezar con 0 al teclear y se limita a 9 dígitos', () => {
     abrir(<RegisterPage />)
-    expect(screen.getByText('+593')).toBeTruthy()
+    expect(screen.getByRole('option', { name: 'Ecuador (+593)' })).toBeTruthy()
     teclear('register-phone', '0')
     expect(valor('register-phone')).toBe('')
     teclear('register-phone', '99123456789')
@@ -103,6 +103,36 @@ describe('Registro: escritura filtrada', () => {
     expect(await screen.findByText(/9 dígitos que empiecen con 9/)).toBeTruthy()
     expect(registrar).not.toHaveBeenCalled()
   })
+
+  it.each([
+    ['US', '(415) 555-0123', '+14155550123'],
+    ['GB', '020 7946 0958', '+442079460958'],
+    ['IT', '02 12345678', '+390212345678'],
+    ['CO', '+57 300 123 4567', '+573001234567'],
+    ['ES', '', null],
+  ])('guarda el teléfono de %s en formato internacional o nulo', async (pais, numero, esperado) => {
+    registrar.mockResolvedValue(undefined)
+    abrir(<RegisterPage />)
+    fireEvent.change(screen.getByRole('combobox', { name: 'País y prefijo telefónico' }), { target: { value: pais } })
+    pegar('register-fullname', 'Ana Pérez')
+    pegar('register-email', 'ana@correo.com')
+    pegar('register-phone', numero)
+    pegar('register-password', 'clave-segura-1')
+    pegar('register-confirm-password', 'clave-segura-1')
+    fireEvent.click(campo('register-terms'))
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+    await waitFor(() => expect(registrar).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ telefono: esperado })))
+  })
+
+  it('conserva un número pegado con otro prefijo y pide corregir el país', async () => {
+    abrir(<RegisterPage />)
+    fireEvent.change(screen.getByRole('combobox', { name: 'País y prefijo telefónico' }), { target: { value: 'ES' } })
+    pegar('register-phone', '+57 300 123 4567')
+    fireEvent.blur(campo('register-phone'))
+    expect(await screen.findByText('Selecciona el país que corresponde al prefijo del número.')).toBeTruthy()
+    expect(valor('register-phone')).toBe('+57 300 123 4567')
+  })
+
 })
 
 describe('Login: el correo no se filtra', () => {
