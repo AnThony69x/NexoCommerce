@@ -1,40 +1,19 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import CargandoPagina from '../components/common/CargandoPagina'
-import { BoxIcon } from '../components/icons/box'
-import { ClipboardCheckIcon } from '../components/icons/clipboard-check'
-import { CookingPotIcon } from '../components/icons/cooking-pot'
-import { CreditCardIcon } from '../components/icons/credit-card'
-import { FileTextIcon } from '../components/icons/file-text'
-import { GalleryThumbnailsIcon } from '../components/icons/gallery-thumbnails'
-import { LayersIcon } from '../components/icons/layers'
-import { LayoutGridIcon } from '../components/icons/layout-grid'
-import { SettingsIcon } from '../components/icons/settings'
-import { UsersIcon } from '../components/icons/users'
+import { ArrowLeftIcon } from '../components/icons/arrow-left'
+import { MenuIcon } from '../components/icons/menu'
+import IconoAnimado from '../components/ui-tienda/IconoAnimado'
+import { GRUPOS_ADMIN, SECCIONES_ADMIN, type SeccionAdmin } from '../data/adminSecciones'
+import { useAdminResource } from '../contexts/AdminContext'
 import { useAuth } from '../hooks/useAuth'
+import { useSeccionAdmin } from '../hooks/useSeccionAdmin'
 import logo from '../assets/logo.png'
 
-const navegacion = [
-  { titulo: 'Dashboard', href: '/admin', Icono: LayoutGridIcon },
-  { titulo: 'Productos', href: '/admin/productos', Icono: BoxIcon },
-  { titulo: 'Categorías', href: '/admin/categorias', Icono: LayersIcon },
-  { titulo: 'Pedidos', href: '/admin/pedidos', Icono: ClipboardCheckIcon },
-  { titulo: 'Pagos', href: '/admin/pagos', Icono: CreditCardIcon },
-  { titulo: 'Usuarios', href: '/admin/usuarios', Icono: UsersIcon },
-  { titulo: 'Publicaciones', href: '/admin/publicaciones', Icono: FileTextIcon },
-  { titulo: 'Multimedia', href: '/admin/multimedia', Icono: GalleryThumbnailsIcon },
-  { titulo: 'Producción', href: '/admin/produccion', Icono: CookingPotIcon },
-  { titulo: 'Configuración', href: '/admin/configuracion', Icono: SettingsIcon },
-]
+/** Pendientes por sección que se muestran como cifra junto al nombre en la barra lateral. */
+type Conteos = Record<string, number | undefined>
 
-const grupos = [
-  { titulo: 'Resumen', indices: [0] },
-  { titulo: 'Operaciones', indices: [3, 4, 8] },
-  { titulo: 'Catálogo y contenido', indices: [1, 2, 6, 7] },
-  { titulo: 'Administración', indices: [5, 9] },
-]
-
-function ItemNavegacion({ item, onNavegar }: { item: (typeof navegacion)[number]; onNavegar?: () => void }) {
+function ItemNavegacion({ item, conteo, onNavegar }: { item: SeccionAdmin; conteo?: number; onNavegar?: () => void }) {
   return (
     <NavLink
       to={item.href}
@@ -42,58 +21,77 @@ function ItemNavegacion({ item, onNavegar }: { item: (typeof navegacion)[number]
       onClick={onNavegar}
       className={({ isActive }) => claseEnlace(isActive)}
     >
-      <span aria-hidden="true" className="inline-flex shrink-0"><item.Icono size={20} /></span>
-      {item.titulo}
+      {({ isActive }) => (
+        <>
+          <span
+            aria-hidden="true"
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors motion-reduce:transition-none ${isActive ? item.tono.icono : item.tono.iconoOscuro}`}
+          >
+            <IconoAnimado Icono={item.Icono} size={18} continuo={false} />
+          </span>
+          <span className="flex-1">{item.titulo}</span>
+          {conteo !== undefined && conteo > 0 && (
+            <>
+              <span aria-hidden="true" className={`min-w-6 rounded-full px-2 py-0.5 text-center text-xs font-bold tabular-nums text-stone-950 ${item.tono.barra}`}>
+                {conteo}
+              </span>
+              <span className="sr-only">, {conteo} pendientes</span>
+            </>
+          )}
+        </>
+      )}
     </NavLink>
   )
 }
 
 function claseEnlace(activo: boolean): string {
   const base =
-    'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-rose-300'
+    'flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-rose-300'
   return activo
-    ? `${base} bg-rose-100 font-semibold text-stone-950`
-    : `${base} text-stone-300 hover:bg-white/5 hover:text-white`
+    ? `${base} bg-white font-semibold text-stone-950 shadow-sm`
+    : `${base} text-stone-200 hover:bg-white/10 hover:text-white`
 }
 
-function SidebarContenido({ onNavegar }: { onNavegar?: () => void }) {
+function SidebarContenido({ conteos, onNavegar }: { conteos: Conteos; onNavegar?: () => void }) {
   const { user } = useAuth()
+  const nombre = user?.nombre_completo ?? 'Administración'
   return (
     <div className="flex h-full flex-col">
       <Link
         to="/"
         onClick={onNavegar}
-        className="mb-4 flex items-center gap-2 px-2 pt-1"
+        className="mb-4 flex items-center gap-2.5 px-2 pt-1"
       >
-        <img src={logo} alt="" aria-hidden="true" className="h-8 w-8" />
+        <img src={logo} alt="" aria-hidden="true" className="h-9 w-9" />
         <span className="leading-tight">
           <span className="block text-sm font-semibold text-white">
             Dulces Aesca
           </span>
-          <span className="block text-[11px] text-stone-400">
+          <span className="block text-xs text-stone-300">
             Administración
           </span>
         </span>
       </Link>
 
       <nav aria-label="Navegación administrativa" className="flex-1 space-y-1">
-        {grupos.map(({ titulo, indices }) => (
-          <div key={titulo} className="space-y-1 pt-3">
-            <p className="px-3 text-xs font-semibold uppercase tracking-wide text-stone-300">{titulo}</p>
-            {indices.map((indice) => (
-              <ItemNavegacion key={navegacion[indice].href} item={navegacion[indice]} onNavegar={onNavegar} />
+        {GRUPOS_ADMIN.map((grupo) => (
+          <div key={grupo} className="space-y-1 pt-3">
+            <p className="px-2.5 text-xs font-semibold uppercase tracking-wide text-stone-400">{grupo}</p>
+            {SECCIONES_ADMIN.filter((seccion) => seccion.grupo === grupo).map((seccion) => (
+              <ItemNavegacion key={seccion.href} item={seccion} conteo={conteos[seccion.href]} onNavegar={onNavegar} />
             ))}
           </div>
         ))}
       </nav>
 
-      <div className="mt-4 rounded-xl bg-white/5 p-3">
-        <p className="truncate text-xs font-medium text-white">
-          {user?.nombre_completo ?? 'Administración'}
-        </p>
-        <p className="truncate text-[11px] text-stone-400">
-          {user?.correo ?? ''}
-        </p>
+      <div className="mt-4 flex items-center gap-3 rounded-xl bg-white/5 p-3">
+        <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-400/20 text-sm font-semibold uppercase text-rose-200">
+          {nombre.charAt(0)}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-medium text-white">{nombre}</span>
+          <span className="block truncate text-xs text-stone-300">{user?.correo ?? ''}</span>
+        </span>
       </div>
     </div>
   )
@@ -101,6 +99,13 @@ function SidebarContenido({ onNavegar }: { onNavegar?: () => void }) {
 
 export default function AdminLayout() {
   const [menuAbierto, setMenuAbierto] = useState(false)
+  const seccion = useSeccionAdmin()
+  // Mismo recurso que usa el Dashboard: se carga una vez y se comparte, no agrega peticiones.
+  const { data: resumen } = useAdminResource('dashboard')
+  const conteos: Conteos = {
+    '/admin/pedidos': resumen?.pedidos_pendientes,
+    '/admin/pagos': resumen?.pagos_pendientes,
+  }
 
   const menu = useRef<HTMLDialogElement>(null)
 
@@ -117,39 +122,46 @@ export default function AdminLayout() {
     <div className="min-h-screen bg-stone-100">
       <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/90 px-4 py-3 backdrop-blur sm:px-6">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => { menu.current?.showModal(); setMenuAbierto(true) }}
-              className="inline-flex h-11 w-11 shrink-0 focus-visible:outline-2 focus-visible:outline-rose-800 items-center justify-center rounded-lg border border-stone-300 text-sm font-semibold text-stone-700 lg:hidden"
+              className="inline-flex h-11 w-11 shrink-0 focus-visible:outline-2 focus-visible:outline-rose-800 items-center justify-center rounded-lg border border-stone-300 text-stone-700 lg:hidden"
               aria-label="Abrir menú administrativo"
               aria-expanded={menuAbierto}
               aria-controls="admin-menu"
               aria-haspopup="dialog"
             >
-              ☰
+              <IconoAnimado Icono={MenuIcon} size={20} continuo={false} />
             </button>
-            <div>
-              <p className="text-base font-semibold text-stone-800">
-                Panel de administración
+            {seccion && (
+              <span aria-hidden="true" className={`hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:flex ${seccion.tono.icono}`}>
+                <IconoAnimado Icono={seccion.Icono} size={22} />
+              </span>
+            )}
+            <div className="min-w-0">
+              <p className="truncate text-base font-semibold text-stone-800">
+                {seccion?.titulo ?? 'Panel de administración'}
               </p>
-              <p className="hidden text-xs text-stone-500 sm:block">
-                Gestiona catálogo, pedidos y tienda desde un solo lugar.
+              <p className="hidden truncate text-xs text-stone-600 sm:block">
+                {seccion && seccion.href !== '/admin' ? `Panel de administración · ${seccion.descripcion}` : 'Gestiona catálogo, pedidos y tienda desde un solo lugar.'}
               </p>
             </div>
           </div>
           <Link
             to="/"
-            className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-stone-300 px-2 py-2 text-center text-xs font-medium text-stone-700 hover:border-stone-500 focus-visible:outline-2 focus-visible:outline-rose-800 sm:px-4 sm:text-sm"
+            className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 py-2 text-center text-sm font-medium text-stone-700 transition-colors hover:border-stone-500 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-rose-800"
           >
-            <span aria-hidden="true">←</span> Volver a la tienda
+            <IconoAnimado Icono={ArrowLeftIcon} size={16} continuo={false} />
+            <span className="hidden sm:inline">Volver a la tienda</span>
+            <span className="sm:hidden">Tienda</span>
           </Link>
         </div>
       </header>
 
       <div className="mx-auto flex max-w-7xl items-start gap-6 px-4 py-6 sm:px-6">
-        <aside className="sticky top-[76px] hidden max-h-[calc(100vh-100px)] w-56 shrink-0 xl:w-60 overflow-y-auto rounded-2xl bg-stone-900 p-4 shadow-sm lg:block">
-          <SidebarContenido />
+        <aside className="sticky top-[76px] hidden max-h-[calc(100vh-100px)] w-56 shrink-0 xl:w-64 overflow-y-auto rounded-2xl bg-stone-900 p-4 shadow-sm lg:block">
+          <SidebarContenido conteos={conteos} />
         </aside>
 
         <dialog
@@ -166,7 +178,7 @@ export default function AdminLayout() {
               Cerrar
             </button>
           </div>
-          <SidebarContenido onNavegar={() => menu.current?.close()} />
+          <SidebarContenido conteos={conteos} onNavegar={() => menu.current?.close()} />
         </dialog>
 
         <main className="min-w-0 flex-1">
