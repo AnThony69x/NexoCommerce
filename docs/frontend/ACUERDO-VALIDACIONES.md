@@ -113,6 +113,17 @@ Pasos:
 - Distinción entre el 401 de login y la sesión expirada.
 - Reparto de trabajo, incluido el PR independiente del CI y la corrección del cambio de contraseña.
 
+## 9b. Aclaraciones tras la revisión del PR #27 (versión 2.1)
+
+- **Máximo de 2.000 caracteres en comentarios:** es una regla **solo del frontend** (el backend no la impone). Las búsquedas administrativas no se recortan en silencio.
+- **Opcionalidad por operación:** el teléfono es obligatorio en el registro y opcional en la tienda cuando la persona no lo necesita; el correo es obligatorio siempre y limita a 150 caracteres. Login no exige formato (lo decide el servidor).
+- **Mensajes seguros:** en 5xx siempre se muestra un texto propio, nunca el del servidor. En 422 se muestran solo los mensajes por campo (y se ignora un cuerpo con forma inesperada). En otros 4xx se muestra el mensaje del backend solo si es un texto corto (hasta 200 caracteres); cualquier error que no sea de la API usa el texto por defecto.
+- **Mínimo de contraseña:** 8 **caracteres Unicode** (igual que `min:8` de Laravel, que usa `mb_strlen`), no unidades UTF-16; el máximo sigue siendo 72 **bytes**.
+- **Teléfono:** se valida el valor original con separadores explícitos (espacio, paréntesis y guion; sin puntos ni tabulaciones) y con un `+` solo como primer carácter; después se normaliza y se comprueba `^\+?[0-9]{7,15}$`.
+- **401 por ruta exacta:** los accesos son `/auth/login`, `/auth/registro` y `/auth/oauth` resueltos contra la base de Axios (también sin barra inicial). Una ruta distinta con el mismo final sí expira la sesión. El texto de registro y OAuth no habla de contraseña.
+- **Errores 422:** varios errores hacia el mismo control se juntan en un solo mensaje, y los alias simultáneos no se pisan.
+- **Cédula y RUC:** heurística histórica (módulo 10 y 11) sin contrato de persistencia; no se usa para bloquear.
+
 ## 10. Puntos acordados
 
 - [x] Una sola ubicación del núcleo: `utils/validaciones/` y `components/formularios/`.

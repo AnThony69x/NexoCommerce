@@ -1,4 +1,4 @@
-import { normalizarEspacios, type Resultado } from './texto'
+import type { Resultado } from './texto'
 
 export const CORREO_MAX = 150
 
@@ -27,10 +27,9 @@ export function validarCorreo(valor: string): Resultado {
   return true
 }
 
-/** Deja solo dígitos y un `+` inicial: "(099) 123-4567" → "0991234567". */
+/** Quita los separadores permitidos (espacio, paréntesis y guion): "(099) 123-4567" → "0991234567". */
 export function normalizarTelefono(valor: string): string {
-  const limpio = normalizarEspacios(valor).replace(/[\s().-]/g, '')
-  return limpio
+  return valor.trim().replace(/[ ()-]/g, '')
 }
 
 /**
@@ -39,11 +38,13 @@ export function normalizarTelefono(valor: string): string {
  */
 export function validarTelefono(valor: string, opciones: { obligatorio?: boolean } = {}): Resultado {
   const { obligatorio = true } = opciones
-  const original = normalizarEspacios(valor ?? '')
+  const original = (valor ?? '').trim()
   if (!original) return obligatorio ? 'El teléfono es obligatorio.' : true
-  if (/[^\d\s+().-]/.test(original)) return 'El teléfono solo puede tener números, espacios, + ( ) y guiones.'
+  // Se valida lo que escribió la persona, con separadores explícitos; el + solo puede ser el primer carácter.
+  if (!/^\+?[0-9 ()-]+$/.test(original)) {
+    return 'El teléfono solo puede tener números, espacios, ( ) y guiones, y un + al inicio.'
+  }
   const telefono = normalizarTelefono(original)
-  if (/\+/.test(telefono.slice(1))) return 'El signo + solo puede ir al inicio del teléfono.'
   if (!/^\+?\d+$/.test(telefono)) return 'Ingresa un teléfono válido, por ejemplo 0991234567 o +593991234567.'
   const digitos = telefono.replace('+', '').length
   if (digitos < 7) return 'El teléfono debe tener al menos 7 dígitos.'

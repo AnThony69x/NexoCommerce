@@ -2,7 +2,9 @@ import type { Resultado } from './texto'
 
 /**
  * Cédula y RUC de Ecuador. Hoy el backend no guarda este dato: el validador queda
- * listo para usarse cuando exista el campo (ver docs/frontend/GUIA-VALIDACIONES.md).
+ * listo para usarse cuando exista el campo. Es una heurística de los formatos históricos
+ * (módulo 10 y módulo 11): el SRI advierte que algunos RUC emitidos no siguen un algoritmo
+ * específico, así que no debe usarse para rechazar un RUC sin permitir corregirlo.
  */
 
 function digitos(valor: string): number[] {

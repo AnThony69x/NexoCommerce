@@ -24,15 +24,26 @@ describe('mensajeDeError', () => {
   })
 
   it('maneja errores que no son de la API', () => {
-    expect(mensajeDeError(new Error('Falló algo'))).toBe('Falló algo')
+    expect(mensajeDeError(new Error('Falló algo'))).toBe('No se pudo completar la acción. Inténtalo de nuevo.')
     expect(mensajeDeError('???', 'Por defecto')).toBe('Por defecto')
   })
 })
 
 describe('erroresDeServidor', () => {
-  it('toma el primer mensaje de cada campo', () => {
+  it('conserva todos los mensajes de cada campo y descarta los vacíos', () => {
     const e = new ApiError(422, 'x', { correo: ['Ya existe', 'Otro'], nombre: [] })
-    expect(erroresDeServidor(e)).toEqual({ correo: 'Ya existe' })
+    expect(erroresDeServidor(e)).toEqual({ correo: ['Ya existe', 'Otro'] })
+  })
+
+  it('ignora cuerpos con forma inesperada sin lanzar', () => {
+    const raro = (errors: unknown) => new ApiError(422, 'x', errors as Record<string, string[]>)
+    expect(erroresDeServidor(raro(null))).toEqual({})
+    expect(erroresDeServidor(raro(['a']))).toEqual({})
+    expect(erroresDeServidor(raro({ a: null, b: 5, c: 'texto', d: [null, 'ok'] }))).toEqual({ c: ['texto'], d: ['ok'] })
+  })
+
+  it('solo lee errores de campo en 422', () => {
+    expect(erroresDeServidor(new ApiError(400, 'x', { a: ['b'] }))).toEqual({})
   })
 
   it('devuelve vacío si no hay errores por campo', () => {

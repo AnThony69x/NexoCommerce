@@ -58,9 +58,29 @@ export const SESION_EXPIRADA_EVENTO = 'nexo:sesion-expirada'
  */
 const RUTAS_DE_ACCESO = ['/auth/login', '/auth/registro', '/auth/oauth']
 
-function esRutaDeAcceso(url: string | undefined): boolean {
-  const ruta = (url ?? '').split('?')[0]
-  return RUTAS_DE_ACCESO.some((acceso) => ruta === acceso || ruta.endsWith(acceso))
+/** Ruta absoluta (sin origen ni query) de una petición, resuelta contra la base de Axios. */
+function rutaDe(url: string | undefined): string {
+  const base = (baseURL ?? '').replace(/\/+$/, '')
+  const completa = /^https?:\/\//i.test(url ?? '') ? (url as string) : `${base}/${(url ?? '').replace(/^\/+/, '')}`
+  try {
+    return new URL(completa, window.location.origin).pathname.replace(/\/+$/, '')
+  } catch {
+    return ''
+  }
+}
+
+/** Ruta de acceso exacta de una petición, o `undefined` si no es de acceso. */
+function rutaDeAcceso(url: string | undefined): string | undefined {
+  const ruta = rutaDe(url)
+  const prefijo = rutaDe('')
+  return RUTAS_DE_ACCESO.find((acceso) => ruta === `${prefijo}${acceso}`)
+}
+
+/** Texto seguro para un 401 de acceso: cada flujo habla de lo suyo. */
+function mensajeAccesoFallido(acceso: string): string {
+  return acceso === '/auth/login'
+    ? 'Correo o contraseña incorrectos.'
+    : 'No se pudo completar el acceso. Revisa los datos e inténtalo de nuevo.'
 }
 
 /** Mensaje global por código HTTP. Solo normalización, sin UI. */
@@ -86,7 +106,8 @@ apiClient.interceptors.response.use(
       const axiosError = error as AxiosError<ApiErrorForma>
       const status = axiosError.response?.status ?? 0
 
-      const accesoFallido = status === 401 && esRutaDeAcceso(axiosError.config?.url)
+      const acceso = status === 401 ? rutaDeAcceso(axiosError.config?.url) : undefined
+      const accesoFallido = acceso !== undefined
 
       // 401 = token inválido/expirado: se limpia para forzar re-login.
       // En login, registro y OAuth un 401 es solo "credenciales incorrectas": no toca la sesión.
@@ -97,10 +118,13 @@ apiClient.interceptors.response.use(
         window.dispatchEvent(new Event(SESION_EXPIRADA_EVENTO))
       }
 
-      // Prioriza el mensaje del backend; si no existe, usa el genérico del estado.
+      // 4xx: mensaje del backend si existe. 5xx: siempre un texto propio, nunca el del servidor
+      // (podría traer detalles internos). Los accesos fallidos usan el texto de su flujo.
       const message =
-        axiosError.response?.data?.message ??
-        (accesoFallido ? 'Correo o contraseña incorrectos.' : mensajePorEstado(status))
+        status >= 500
+          ? mensajePorEstado(500)
+          : (axiosError.response?.data?.message ??
+            (accesoFallido ? mensajeAccesoFallido(acceso) : mensajePorEstado(status)))
 
       // En 422 el backend además envía `errors` (validación campo a campo);
       // en 400 puede enviar `codigo_error` (regla de negocio, p. ej.

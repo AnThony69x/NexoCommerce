@@ -1,4 +1,5 @@
 import { SearchIcon } from '../icons/search'
+import { BUSQUEDA_MAX } from '../../utils/validaciones'
 import IconoAnimado from '../ui-tienda/IconoAnimado'
 
 type CatalogSearchProps = {
@@ -28,6 +29,7 @@ export default function CatalogSearch({
           placeholder="Busca tortas, regalos o sublimación…"
           aria-label="Buscar en la tienda"
           value={searchTerm}
+          maxLength={BUSQUEDA_MAX}
           onChange={(event) => onSearchChange(event.target.value)}
           className="min-h-12 w-full rounded-xl border border-stone-300 bg-white py-3 pl-12 pr-4 text-base text-brown outline-none transition-colors placeholder:text-brown-soft/70 focus:border-rose-brand focus-visible:ring-2 focus-visible:ring-rose-brand/30"
         />

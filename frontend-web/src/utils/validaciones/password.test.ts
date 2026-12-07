@@ -32,6 +32,23 @@ describe('validarPasswordNueva', () => {
 })
 
 describe('validarConfirmacionPassword', () => {
+  it('el mínimo cuenta caracteres Unicode: cuatro emojis no son ocho caracteres', () => {
+    expect(validarPasswordNueva('😀😀😀😀')).toContain('al menos 8')
+    expect(validarPasswordNueva('😀'.repeat(8))).toBe(true)
+  })
+
+  it('el límite de 72 bytes: 71 y 72 pasan, 73 no', () => {
+    expect(validarPasswordNueva('a'.repeat(71))).toBe(true)
+    expect(validarPasswordNueva('a'.repeat(72))).toBe(true)
+    expect(validarPasswordNueva('a'.repeat(73))).toContain('demasiado larga')
+    expect(validarPasswordNueva('ñ'.repeat(36))).toBe(true)
+    expect(validarPasswordNueva('ñ'.repeat(37))).toContain('demasiado larga')
+  })
+
+  it('los espacios cuentan como caracteres', () => {
+    expect(validarPasswordNueva('        ')).toBe(true)
+  })
+
   it('exige que coincida', () => {
     expect(validarConfirmacionPassword('Abcdef1!', 'Abcdef1!')).toBe(true)
     expect(validarConfirmacionPassword('Abcdef1?', 'Abcdef1!')).toBe('Las contraseñas no coinciden.')

@@ -1,11 +1,11 @@
 import { useFormContext } from 'react-hook-form'
 import type { DeliveryFormData } from '../../types/checkout'
 import { useAuth } from '../../hooks/useAuth'
-import {
-  getMinimumDeliveryDate,
-  reglaTelefono,
-  validarFechaEntrega,
-} from '../../utils/validation'
+import CampoFormulario, { CLASE_CONTROL } from '../formularios/CampoFormulario'
+import { getMinimumDeliveryDate, validarFechaEntrega } from '../../utils/validation'
+import { DIRECCION_MAX, validarDireccion, validarTelefono } from '../../utils/validaciones'
+
+const SECCION = 'rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6'
 
 export default function DeliveryForm() {
   const { user } = useAuth()
@@ -18,117 +18,97 @@ export default function DeliveryForm() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className={SECCION}>
         <h2 className="font-display text-xl font-semibold text-brown">Datos de la cuenta</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-2 text-sm text-stone-600 sm:col-span-2">
-            <span>Nombre completo</span>
-            <span className="min-h-11 rounded-lg border border-stone-200 bg-stone-50 px-3 py-3 text-stone-700">{user?.nombre_completo}</span>
-            <span className="text-xs text-stone-500">Tomado de tu cuenta.</span>
-          </label>
-
-          <label className="flex flex-col gap-2 text-sm text-stone-600 sm:col-span-2">
-            <span>Teléfono</span>
-            <input
-              id="checkout-telefono"
-              type="tel"
-              placeholder="Número de contacto"
-              aria-invalid={!!errors.telefono}
-              aria-describedby={
-                errors.telefono ? 'checkout-error-telefono' : undefined
-              }
-              {...register('telefono', reglaTelefono())}
-              className="min-h-11 rounded-lg border border-stone-300 px-3 text-stone-700 placeholder:text-stone-400 aria-invalid:border-rose-700"
-            />
-            {errors.telefono && (
-              <span
-                id="checkout-error-telefono"
-                role="alert"
-                className="text-xs text-rose-700"
-              >
-                {errors.telefono.message}
-              </span>
-            )}
-          </label>
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="font-display text-xl font-semibold text-brown">
-          Información de entrega
-        </h2>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-2 text-sm text-stone-600 sm:col-span-2">
-            <span>Tipo de entrega</span>
-            <select {...register('tipoEntrega')} className="min-h-11 rounded-lg border border-stone-300 px-3">
-              <option value="RETIRO">Retiro en tienda</option>
-              <option value="DOMICILIO">Entrega a domicilio</option>
-            </select>
-          </label>
-          {tipoEntrega === 'DOMICILIO' && (
-          <label className="flex flex-col gap-2 text-sm text-stone-600 sm:col-span-2">
-            <span>Dirección</span>
-            <input
-              id="checkout-direccion"
-              type="text"
-              placeholder="Dirección de entrega"
-              aria-invalid={!!errors.direccion}
-              aria-describedby={
-                errors.direccion ? 'checkout-error-direccion' : undefined
-              }
-              {...register('direccion', {
-                required: tipoEntrega === 'DOMICILIO' ? 'La dirección es obligatoria.' : false,
-                maxLength: { value: 255, message: 'La dirección no puede superar 255 caracteres.' },
-              })}
-              className="min-h-11 rounded-lg border border-stone-300 px-3 text-stone-700 placeholder:text-stone-400 aria-invalid:border-rose-700"
-            />
-            {errors.direccion && (
-              <span
-                id="checkout-error-direccion"
-                role="alert"
-                className="text-xs text-rose-700"
-              >
-                {errors.direccion.message}
-              </span>
-            )}
-          </label>
-          )}
-
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="font-display text-xl font-semibold text-brown">
-          Fecha de entrega
-        </h2>
-        <label className="mt-5 flex max-w-xs flex-col gap-2 text-sm text-stone-600">
-          <span>Selecciona una fecha</span>
-          <input
-            id="checkout-fecha"
-            type="date"
-            min={getMinimumDeliveryDate()}
-            aria-invalid={!!errors.fechaEntrega}
-            aria-describedby={
-              errors.fechaEntrega ? 'checkout-error-fecha' : undefined
-            }
-            {...register('fechaEntrega', {
-              validate: validarFechaEntrega,
-            })}
-            className="min-h-11 rounded-lg border border-stone-300 px-3 text-stone-700 aria-invalid:border-rose-700"
-          />
-          {errors.fechaEntrega && (
-            <span
-              id="checkout-error-fecha"
-              role="alert"
-              className="text-xs text-rose-700"
-            >
-              {errors.fechaEntrega.message}
+          <div className="flex flex-col gap-1.5 sm:col-span-2">
+            <span className="text-sm font-medium text-brown">Nombre completo</span>
+            <span className="min-h-11 rounded-lg border border-stone-200 bg-stone-50 px-3 py-2.5 text-base text-brown">
+              {user?.nombre_completo}
             </span>
+            <span className="text-sm text-brown-soft">Tomado de tu cuenta.</span>
+          </div>
+
+          <CampoFormulario
+            id="checkout-telefono"
+            etiqueta="Teléfono"
+            obligatorio
+            ayuda="Solo números, por ejemplo 0991234567 o +593991234567."
+            error={errors.telefono?.message}
+            className="sm:col-span-2"
+          >
+            {(control) => (
+              <input
+                {...control}
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                maxLength={20}
+                placeholder="Número de contacto"
+                {...register('telefono', { validate: (valor) => validarTelefono(valor) })}
+                className={CLASE_CONTROL}
+              />
+            )}
+          </CampoFormulario>
+        </div>
+      </section>
+
+      <section className={SECCION}>
+        <h2 className="font-display text-xl font-semibold text-brown">Información de entrega</h2>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <CampoFormulario id="checkout-tipo-entrega" etiqueta="Tipo de entrega" className="sm:col-span-2">
+            {(control) => (
+              <select {...control} {...register('tipoEntrega')} className={CLASE_CONTROL}>
+                <option value="RETIRO">Retiro en tienda</option>
+                <option value="DOMICILIO">Entrega a domicilio</option>
+              </select>
+            )}
+          </CampoFormulario>
+
+          {tipoEntrega === 'DOMICILIO' && (
+            <CampoFormulario
+              id="checkout-direccion"
+              etiqueta="Dirección"
+              obligatorio
+              error={errors.direccion?.message}
+              className="sm:col-span-2"
+            >
+              {(control) => (
+                <input
+                  {...control}
+                  type="text"
+                  autoComplete="street-address"
+                  maxLength={DIRECCION_MAX}
+                  placeholder="Calle, número, sector y ciudad"
+                  {...register('direccion', { validate: (valor) => validarDireccion(valor) })}
+                  className={CLASE_CONTROL}
+                />
+              )}
+            </CampoFormulario>
           )}
-          <span className="text-xs text-brown-soft">
-            Los pedidos deben realizarse con mínimo 3 días de anticipación.
-          </span>
-        </label>
+        </div>
+      </section>
+
+      <section className={SECCION}>
+        <h2 className="font-display text-xl font-semibold text-brown">Fecha de entrega</h2>
+        <CampoFormulario
+          id="checkout-fecha"
+          etiqueta="Selecciona una fecha"
+          obligatorio
+          ayuda="Los pedidos deben realizarse con mínimo 3 días de anticipación."
+          error={errors.fechaEntrega?.message}
+          className="mt-5 max-w-xs"
+        >
+          {(control) => (
+            <input
+              {...control}
+              type="date"
+              min={getMinimumDeliveryDate()}
+              {...register('fechaEntrega', { validate: validarFechaEntrega })}
+              className={CLASE_CONTROL}
+            />
+          )}
+        </CampoFormulario>
       </section>
     </div>
   )

@@ -27,20 +27,29 @@ export function mensajeDeError(error: unknown, porDefecto = 'No se pudo completa
     // En 4xx de negocio el backend manda un mensaje legible; en 5xx se usa uno propio.
     if (error.status >= 500 || error.status === 0) return MENSAJES_ESTADO[error.status] ?? MENSAJES_ESTADO[500]
     if (error.status === 422 || !error.message) return MENSAJES_ESTADO[error.status] ?? porDefecto
-    return error.message
+    // 4xx de negocio: texto legible del backend, solo si es un texto corto.
+    return typeof error.message === 'string' && error.message.length <= 200 ? error.message : (MENSAJES_ESTADO[error.status] ?? porDefecto)
   }
-  if (error instanceof Error && error.message) return error.message
   return porDefecto
 }
 
-/** Errores 422 aplanados: `{ campoDelBackend: 'primer mensaje' }`. */
-export function erroresDeServidor(error: unknown): Record<string, string> {
-  if (!(error instanceof ApiError) || !error.errors) return {}
-  return Object.fromEntries(
-    Object.entries(error.errors)
-      .filter(([, mensajes]) => mensajes.length > 0)
-      .map(([campo, mensajes]) => [campo, mensajes[0]]),
-  )
+/**
+ * Errores 422 por campo: `{ campoDelBackend: ['mensaje', …] }`.
+ * Se valida la forma en ejecución: un cuerpo inesperado (null, textos sueltos, números)
+ * se ignora en vez de lanzar una excepción que taparía el error original.
+ */
+export function erroresDeServidor(error: unknown): Record<string, string[]> {
+  if (!(error instanceof ApiError) || error.status !== 422) return {}
+  const crudo: unknown = error.errors
+  if (!crudo || typeof crudo !== 'object' || Array.isArray(crudo)) return {}
+  const resultado: Record<string, string[]> = {}
+  for (const [campo, valor] of Object.entries(crudo)) {
+    const mensajes = (Array.isArray(valor) ? valor : [valor]).filter(
+      (m): m is string => typeof m === 'string' && m.trim() !== '',
+    )
+    if (mensajes.length > 0) resultado[campo] = mensajes
+  }
+  return resultado
 }
 
 type SetError<T extends string> = (campo: T, error: { type: string; message: string }) => void
@@ -76,10 +85,15 @@ export function aplicarErroresServidor<T extends string>(
   mapa: Record<string, T | ((indices: number[]) => T)>,
 ): string[] {
   const huerfanos: string[] = []
-  for (const [campoApi, mensaje] of Object.entries(erroresDeServidor(error))) {
+  // Varios errores hacia el mismo control se juntan: antes el último pisaba al primero.
+  const porCampo = new Map<T, string[]>()
+  for (const [campoApi, mensajes] of Object.entries(erroresDeServidor(error))) {
     const campo = campoDe(campoApi, mapa)
-    if (campo) setError(campo, { type: 'server', message: mensaje })
-    else huerfanos.push(mensaje)
+    if (campo) porCampo.set(campo, [...(porCampo.get(campo) ?? []), ...mensajes])
+    else huerfanos.push(...mensajes)
   }
-  return huerfanos
+  for (const [campo, mensajes] of porCampo) {
+    setError(campo, { type: 'server', message: [...new Set(mensajes)].join(' ') })
+  }
+  return [...new Set(huerfanos)]
 }

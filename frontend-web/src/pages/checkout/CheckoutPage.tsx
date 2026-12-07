@@ -14,6 +14,14 @@ import { crearPedido } from '../../services/ordersService'
 import { registrarPago } from '../../services/paymentsService'
 import Boton from '../../components/ui-tienda/Boton'
 import TituloPagina from '../../components/ui-tienda/TituloPagina'
+import AlertaError from '../../components/formularios/AlertaError'
+import {
+  aplicarErroresServidor,
+  mensajeDeError,
+  normalizarTelefono,
+  validarComprobante,
+  validarReferenciaPago,
+} from '../../utils/validaciones'
 import { ApiError } from '../../types/api'
 import {
   deliveryFormDefaultValues,
@@ -31,6 +39,8 @@ export default function CheckoutPage() {
   const [creando, setCreando] = useState(false)
   const [reintentandoPago, setReintentandoPago] = useState(false)
   const [errorPedido, setErrorPedido] = useState<string | null>(null)
+  const [errorReferencia, setErrorReferencia] = useState<string>()
+  const [errorComprobante, setErrorComprobante] = useState<string>()
   const methods = useForm<DeliveryFormData>({
     defaultValues: {
       ...deliveryFormDefaultValues,
@@ -40,12 +50,13 @@ export default function CheckoutPage() {
 
   async function confirmarPedido(datos: DeliveryFormData) {
     if (!user || pedidoConfirmado || creando) return
-    if (paymentMethod === 'TRANSFERENCIA' && !comprobante) {
-      setErrorPedido('Selecciona el comprobante de transferencia.')
-      return
-    }
-    if (paymentMethod === 'PASARELA' && !referenciaPasarela.trim()) {
-      setErrorPedido('Ingresa la referencia de pago para revisión manual.')
+    // El pago se valida aquí porque no es parte del formulario de entrega.
+    const falloReferencia = paymentMethod === 'PASARELA' ? validarReferenciaPago(referenciaPasarela) : true
+    const falloComprobante = paymentMethod === 'TRANSFERENCIA' ? validarComprobante(comprobante) : true
+    setErrorReferencia(falloReferencia === true ? undefined : falloReferencia)
+    setErrorComprobante(falloComprobante === true ? undefined : falloComprobante)
+    if (falloReferencia !== true || falloComprobante !== true) {
+      setErrorPedido('Revisa los datos marcados antes de confirmar.')
       return
     }
 
@@ -55,7 +66,7 @@ export default function CheckoutPage() {
       const pedido = await crearPedido({
         clienteNombre: user.nombre_completo,
         clienteCorreo: user.correo,
-        clienteTelefono: datos.telefono,
+        clienteTelefono: normalizarTelefono(datos.telefono),
         direccion: datos.tipoEntrega === 'DOMICILIO' ? datos.direccion : '',
         fechaEntrega: datos.fechaEntrega,
         metodoPago: paymentMethod,
@@ -79,7 +90,7 @@ export default function CheckoutPage() {
           comprobante,
         })
       } catch (falloPago) {
-        errorPago = falloPago instanceof Error ? falloPago.message : 'No se pudo registrar el pago.'
+        errorPago = mensajeDeError(falloPago, 'No se pudo registrar el pago.')
       }
       setPedidoConfirmado({
         pedidoId: pedido.id,
@@ -98,12 +109,15 @@ export default function CheckoutPage() {
         setErrorPedido('El precio cambió. Revisa el total actualizado y confirma de nuevo.')
         return
       }
-      // Sin este catch el fallo quedaba como promesa rechazada invisible:
-      // el usuario veía "Confirmando…" y nunca sabía qué pasó.
+      // Los errores 422 se pegan a su campo; el resto se muestra como resumen.
+      const sueltos = aplicarErroresServidor(methods.setError, falla, {
+        telefono_contacto: 'telefono',
+        direccion_entrega: 'direccion',
+        fecha_entrega: 'fechaEntrega',
+        tipo_entrega: 'tipoEntrega',
+      })
       setErrorPedido(
-        falla instanceof ApiError
-          ? falla.message
-          : 'No se pudo confirmar el pedido. Intenta nuevamente.',
+        sueltos.length > 0 ? sueltos.join(' ') : mensajeDeError(falla, 'No se pudo confirmar el pedido. Intenta nuevamente.'),
       )
     } finally {
       setCreando(false)
@@ -125,7 +139,7 @@ export default function CheckoutPage() {
     } catch (error) {
       setPedidoConfirmado({
         ...pedidoConfirmado,
-        errorPago: error instanceof Error ? error.message : 'No se pudo registrar el pago.',
+        errorPago: mensajeDeError(error, 'No se pudo registrar el pago.'),
       })
     } finally {
       setReintentandoPago(false)
@@ -159,20 +173,14 @@ export default function CheckoutPage() {
                 onReferenciaChange={setReferenciaPasarela}
                 comprobante={comprobante}
                 onComprobanteChange={setComprobante}
-                error={errorPedido ?? undefined}
+                errorReferencia={errorReferencia}
+                errorComprobante={errorComprobante}
               />
             </div>
 
             <aside className="space-y-4">
               <CheckoutSummary />
-              {errorPedido && (
-                <p
-                  role="alert"
-                  className="rounded-xl border border-rose-700/30 bg-rose-50 p-3 text-sm text-rose-800"
-                >
-                  {errorPedido}
-                </p>
-              )}
+              {errorPedido && <AlertaError titulo="No pudimos confirmar tu pedido" mensaje={errorPedido} />}
               <Boton type="submit" tamano="lg" animado={!creando} disabled={creando || items.length === 0} className="mt-6 w-full">
                 {creando ? 'Confirmando…' : 'Confirmar pedido'}
               </Boton>

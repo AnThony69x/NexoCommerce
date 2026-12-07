@@ -1,9 +1,11 @@
 import { useState, type ChangeEvent } from 'react'
+import AlertaError from '../formularios/AlertaError'
+import { mensajeDeError, validarComentario, validarImagenDiseno, COMENTARIO_MAX } from '../../utils/validaciones'
 import type { CartItemConfiguration } from '../../contexts/CartContext'
 import type { ProductDetalle } from '../../types/product'
 import { crearDisenoPersonalizado } from '../../services/personalizationService'
 import { formatPrice } from '../../utils/formatPrice'
-import { CLASE_CONTROL } from '../formularios/CampoFormulario'
+import CampoFormulario, { CLASE_CONTROL } from '../formularios/CampoFormulario'
 
 type ProductCustomizationProps = {
   product: ProductDetalle
@@ -12,8 +14,6 @@ type ProductCustomizationProps = {
   onChange: (value: CartItemConfiguration) => void
 }
 
-const MAXIMO_ARCHIVO = 5 * 1024 * 1024
-const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/webp']
 
 export default function ProductCustomization({
   product,
@@ -23,6 +23,7 @@ export default function ProductCustomization({
 }: ProductCustomizationProps) {
   const [subiendo, setSubiendo] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const errorComentario = validarComentario(value.comentario ?? '')
 
   function seleccionarDiseno(id: number | undefined) {
     onChange({
@@ -38,12 +39,9 @@ export default function ProductCustomization({
     event.currentTarget.value = ''
     setError(null)
     if (!archivo) return
-    if (!TIPOS_IMAGEN.includes(archivo.type)) {
-      setError('El diseño debe ser una imagen JPG, PNG o WebP.')
-      return
-    }
-    if (archivo.size > MAXIMO_ARCHIVO) {
-      setError('La imagen no puede superar los 5 MB.')
+    const falloArchivo = validarImagenDiseno(archivo)
+    if (falloArchivo !== true) {
+      setError(falloArchivo)
       return
     }
     if (!autenticado) {
@@ -60,7 +58,7 @@ export default function ProductCustomization({
         diseno_personalizado_id: id,
       })
     } catch (fallo) {
-      setError(fallo instanceof Error ? fallo.message : 'No se pudo guardar el diseño.')
+      setError(mensajeDeError(fallo, 'No se pudo guardar el diseño.'))
     } finally {
       setSubiendo(false)
     }
@@ -140,21 +138,29 @@ export default function ProductCustomization({
           </>
         )}
 
-        <label className="flex flex-col gap-2 text-sm text-brown-soft sm:col-span-2">
-          <span>Indicaciones adicionales</span>
-          <textarea
-            rows={3}
-            value={value.comentario ?? ''}
-            onChange={(event) => onChange({ ...value, comentario: event.target.value })}
-            maxLength={2000}
-            placeholder="Escribe detalles para preparar este producto."
-            className={CLASE_CONTROL}
-          />
-        </label>
+        <CampoFormulario
+          id="personalizacion-comentario"
+          etiqueta="Indicaciones adicionales"
+          ayuda={`Hasta ${COMENTARIO_MAX} caracteres.`}
+          error={errorComentario === true ? undefined : errorComentario}
+          className="sm:col-span-2"
+        >
+          {(control) => (
+            <textarea
+              {...control}
+              rows={3}
+              value={value.comentario ?? ''}
+              onChange={(event) => onChange({ ...value, comentario: event.target.value })}
+              maxLength={COMENTARIO_MAX}
+              placeholder="Escribe detalles para preparar este producto."
+              className={CLASE_CONTROL}
+            />
+          )}
+        </CampoFormulario>
       </div>
       {costoExtra > 0 && <p className="mt-4 text-sm text-brown-soft">Costo adicional del diseño seleccionado: <span className="font-semibold text-brown">{formatPrice(costoExtra)}</span>. El carrito mostrará el precio calculado por el servidor.</p>}
       {subiendo && <p role="status" className="mt-3 text-sm text-brown-soft">Subiendo y registrando tu diseño…</p>}
-      {error && <p role="alert" className="mt-3 rounded-xl border border-rose-700/30 bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
+      {error && <AlertaError titulo="No pudimos guardar tu diseño" mensaje={error} className="mt-3" />}
     </section>
   )
 }

@@ -9,10 +9,10 @@ export function bytesUtf8(valor: string): number {
   return new TextEncoder().encode(valor).length
 }
 
-/** Contraseña nueva (registro o cambio): mínimo 8 caracteres y máximo 72 bytes. */
+/** Contraseña nueva (registro o cambio): mínimo 8 caracteres (como `min:8` de Laravel, que cuenta caracteres Unicode, no unidades UTF-16) y máximo 72 bytes. */
 export function validarPasswordNueva(valor: string): Resultado {
   if (!valor) return 'La contraseña es obligatoria.'
-  if (valor.length < PASSWORD_MIN) return `La contraseña debe tener al menos ${PASSWORD_MIN} caracteres.`
+  if ([...valor].length < PASSWORD_MIN) return `La contraseña debe tener al menos ${PASSWORD_MIN} caracteres.`
   if (bytesUtf8(valor) > PASSWORD_MAX_BYTES) {
     return `La contraseña es demasiado larga: el máximo es ${PASSWORD_MAX_BYTES} bytes (las tildes y los emojis ocupan más de uno).`
   }
