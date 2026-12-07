@@ -39,7 +39,7 @@ export default function AlertaError({
       <p className="mt-1 text-sm">{mensaje}</p>
       {errores.length > 0 && (
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
-          {errores.map((error) => (
+          {[...new Set(errores)].map((error) => (
             <li key={error}>{error}</li>
           ))}
         </ul>

@@ -44,7 +44,7 @@ describe('apiClient: errores 401', () => {
     expect(alExpirar).toHaveBeenCalledTimes(1)
   })
 
-  it.each(['/auth/login', '/auth/registro', '/auth/oauth', '/auth/login?x=1'])(
+  it.each(['/auth/login', 'auth/login', '/auth/login?x=1'])(
     'un 401 en %s son credenciales incorrectas: no toca la sesión',
     async (ruta) => {
       responderCon(401, { success: false })
@@ -55,6 +55,30 @@ describe('apiClient: errores 401', () => {
       expect(alExpirar).not.toHaveBeenCalled()
     },
   )
+
+  it.each(['/auth/registro', '/auth/oauth'])('un 401 en %s no habla de contraseña y no toca la sesión', async (ruta) => {
+    responderCon(401, { success: false })
+    const error = await apiClient.post(ruta, {}).catch((e: unknown) => e)
+    expect((error as ApiError).message).toBe('No se pudo completar el acceso. Revisa los datos e inténtalo de nuevo.')
+    expect(cargarToken()).toBe('token-real-123')
+    expect(alExpirar).not.toHaveBeenCalled()
+  })
+
+  it.each(['/admin/auth/login', '/pedidos/auth/registro', '/auth/login-extra'])(
+    'un 401 en %s (ruta distinta con final parecido) sí expira la sesión',
+    async (ruta) => {
+      responderCon(401, { success: false })
+      await apiClient.post(ruta, {}).catch(() => undefined)
+      expect(cargarToken()).toBeNull()
+      expect(alExpirar).toHaveBeenCalledTimes(1)
+    },
+  )
+
+  it('en 5xx nunca muestra el texto del servidor', async () => {
+    responderCon(500, { success: false, message: 'SQLSTATE[08006] conexión rechazada en 10.0.0.5' })
+    const error = await apiClient.get('/productos').catch((e: unknown) => e)
+    expect((error as ApiError).message).toBe('Error interno del servidor. Intenta nuevamente más tarde.')
+  })
 
   it('en login se respeta el mensaje que mande el backend', async () => {
     responderCon(401, { success: false, message: 'Credenciales invalidas.' })
