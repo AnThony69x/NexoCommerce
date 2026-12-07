@@ -22,7 +22,7 @@ interface OpcionesArchivo {
 
 function validarArchivo(archivo: File | null | undefined, opciones: OpcionesArchivo): Resultado {
   const campo = opciones.nombreCampo ?? 'El archivo'
-  if (!archivo) return `${campo} es obligatorio.`
+  if (!archivo) return `Falta ${campo.toLowerCase()}.`
   if (archivo.size === 0) return `${campo} está vacío.`
   if (archivo.size > ARCHIVO_MAX_BYTES) return `${campo} no puede superar los 5 MB.`
   if (!opciones.tipos.includes(archivo.type)) return `${campo} debe ser ${opciones.descripcionTipos}.`
@@ -34,8 +34,14 @@ function validarArchivo(archivo: File | null | undefined, opciones: OpcionesArch
   return true
 }
 
+/** Imagen JPG, PNG o WebP de hasta 5 MB. `nombreCampo` personaliza el mensaje ("La imagen", "La portada"…). */
+export function validarImagen(archivo: File | null | undefined, nombreCampo = 'La imagen'): Resultado {
+  return validarArchivo(archivo, { tipos: TIPOS_IMAGEN, descripcionTipos: 'una imagen JPG, PNG o WebP', nombreCampo })
+}
+
+/** Imagen del diseño que sube el cliente al personalizar. */
 export function validarImagenDiseno(archivo: File | null | undefined): Resultado {
-  return validarArchivo(archivo, { tipos: TIPOS_IMAGEN, descripcionTipos: 'una imagen JPG, PNG o WebP', nombreCampo: 'El diseño' })
+  return validarImagen(archivo, 'El diseño')
 }
 
 export function validarComprobante(archivo: File | null | undefined): Resultado {
