@@ -26,12 +26,21 @@ function clasePorEstado(estado: string): string {
   }
 }
 
+const ETIQUETAS: Record<string, string> = { EN_PREPARACION: 'En preparación' }
+
+/** Texto legible de un estado del servidor: «EN_PREPARACION» pasa a «En preparación». */
+function etiquetaLegible(estado: string): string {
+  if (ETIQUETAS[estado]) return ETIQUETAS[estado]
+  const texto = estado.replaceAll('_', ' ').toLowerCase()
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
+}
+
 export default function AdminStatusBadge({ estado, etiqueta }: AdminStatusBadgeProps) {
   return (
     <span
       className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${clasePorEstado(estado)}`}
     >
-      {etiqueta ?? estado}
+      {etiqueta ?? etiquetaLegible(estado)}
     </span>
   )
 }

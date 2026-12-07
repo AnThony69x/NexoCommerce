@@ -32,7 +32,7 @@ const BOTON_CANTIDAD =
 const GARANTIAS = [
   { Icono: HandHeartIcon, texto: 'Hecho a mano, con dedicación artesanal' },
   { Icono: TruckIcon, texto: 'Envíos a toda Ecuador' },
-  { Icono: CreditCardIcon, texto: 'Pago con tarjeta o transferencia' },
+  { Icono: CreditCardIcon, texto: 'Transferencia segura' },
 ]
 
 export default function ProductInfo({
