@@ -87,11 +87,11 @@ describe('apiClient: errores 401', () => {
     expect((error as ApiError).message).toBe('Error interno del servidor. Intenta nuevamente más tarde.')
   })
 
-  it('con código de negocio se conserva el mensaje del backend', async () => {
-    responderCon(401, { success: false, message: 'Credenciales invalidas.', codigo_error: 'AUTH_CREDENCIALES_INVALIDAS' })
-    const error = await apiClient.post('/auth/login', {}).catch((e: unknown) => e)
-    expect((error as ApiError).message).toBe('Credenciales invalidas.')
-    expect((error as ApiError).codigoError).toBe('AUTH_CREDENCIALES_INVALIDAS')
+  it('con código de negocio usa el texto del catálogo, no el del backend', async () => {
+    responderCon(400, { success: false, message: 'Stock insuficiente.', codigo_error: 'CAR_SIN_STOCK' })
+    const error = await apiClient.post('/carrito/items', {}).catch((e: unknown) => e)
+    expect((error as ApiError).message).toContain('No hay stock suficiente')
+    expect((error as ApiError).codigoError).toBe('CAR_SIN_STOCK')
   })
 
   it('sin código de negocio, un 4xx no copia el texto del backend', async () => {

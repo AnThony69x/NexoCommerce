@@ -1,12 +1,7 @@
 import { ApiError } from '../../types/api'
+import { MENSAJES_CAMPO, MENSAJES_CODIGO, MENSAJE_CAMPO_GENERICO } from './mensajes'
 
-/** Mensajes claros para los códigos de negocio del backend (`codigo_error`). */
-const MENSAJES_CODIGO: Record<string, string> = {
-  PED_PRECIO_CAMBIADO: 'El precio de algún producto cambió. Revisa el total actualizado y confirma de nuevo.',
-  CAR_SIN_STOCK: 'No hay stock suficiente de uno de los productos. Ajusta la cantidad e inténtalo otra vez.',
-}
-
-const MENSAJES_ESTADO: Record<number, string> = {
+export const MENSAJES_ESTADO: Record<number, string> = {
   0: 'No pudimos conectar con el servidor. Revisa tu conexión a internet e inténtalo de nuevo.',
   401: 'Tu sesión expiró. Inicia sesión de nuevo para continuar.',
   403: 'No tienes permisos para realizar esta acción.',
@@ -23,18 +18,16 @@ const MENSAJES_ESTADO: Record<number, string> = {
 /** Mensaje final para el usuario, a partir de cualquier error capturado. */
 export function mensajeDeError(error: unknown, porDefecto = 'No se pudo completar la acción. Inténtalo de nuevo.'): string {
   if (error instanceof ApiError) {
-    // Con código de negocio, el mensaje ya viene curado por el backend (el interceptor de api.ts lo conserva solo en ese caso).
-    if (error.codigoError && error.status < 500) return MENSAJES_CODIGO[error.codigoError] ?? error.message
-    // Sin código nunca se muestra el texto del servidor (podría traer detalles internos): solo textos propios por estado.
+    // Solo textos del catálogo: por código de negocio, por estado o el genérico. Nunca el texto del servidor.
+    if (error.codigoError && MENSAJES_CODIGO[error.codigoError]) return MENSAJES_CODIGO[error.codigoError]
     return MENSAJES_ESTADO[error.status] ?? (error.status >= 500 ? MENSAJES_ESTADO[500] : porDefecto)
   }
   return porDefecto
 }
 
-/** Texto de campo apto para mostrar: descarta los mensajes técnicos o sin traducir del servidor. */
+/** Mensaje de campo del catálogo (por su texto exacto) o el genérico. */
 function mensajeCampoSeguro(mensaje: string): string {
-  const tecnico = /^The\b/.test(mensaje) || /SQLSTATE|Exception|stack|\bat \//i.test(mensaje) || mensaje.length > 200
-  return tecnico ? 'El valor ingresado no es válido.' : mensaje
+  return MENSAJES_CAMPO[mensaje] ?? MENSAJE_CAMPO_GENERICO
 }
 
 /**
