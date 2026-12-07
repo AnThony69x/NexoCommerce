@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { obtenerProducto } from '../../services/productsRepository'
@@ -60,7 +60,7 @@ describe('ProductDetailPage', () => {
     vi.mocked(obtenerProducto).mockResolvedValue(producto({ stock: 0, detalle: { stock: 0 } as ProductDetalle['detalle'] }))
     abrir()
     await screen.findByRole('heading', { level: 1, name: 'Torta de limón' })
-    expect(document.title).toBe('Torta de limón · Dulces Aesca')
+    await waitFor(() => expect(document.title).toBe('Torta de limón · Dulces Aesca'))
     const json = JSON.parse(document.head.querySelector('script[type="application/ld+json"]')?.textContent ?? '{}')
     expect(json['@type']).toBe('Product')
     expect(json.offers.price).toBe('12.50')
