@@ -1,0 +1,1 @@
+nexocommerce -> /etc/nginx/sites-available/nexocommerce

@@ -1,0 +1,1 @@
+user ALL=(root) NOPASSWD: /usr/bin/systemctl restart nexocommerce-backend.service

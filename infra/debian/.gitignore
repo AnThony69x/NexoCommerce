@@ -1,0 +1,8 @@
+# Local VM exports and original backups are evidence, not repository artifacts.
+/imported/**
+!/imported/.gitignore
+!/imported/history/
+!/imported/history/.gitignore
+*.sh.original
+
+.private-exporter-work/
