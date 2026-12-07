@@ -142,3 +142,7 @@ Node 24.21.0 y npm 11.19.0. Pasaron instalación desde lock, 203 pruebas en 23 a
 ## Adopción V1 y sincronización del PR #31
 
 El PR #31 fue revisado en 250a31b y se integró en 09c9aaa tras 260 pruebas independientes y CI combinado exitoso. La rama frontend-web/filtros no aparece en el remoto ni tiene PR localizable. No hay cambios de Anthony adoptados en Login o Registro. En Zona B se adoptó el núcleo en edición de perfil y cambio de contraseña. Se verificaron cinco anchos, validación local, 422 inducido con foco y conservación del dato, y edición y cambio de contraseña reales con restauración.
+
+### Verificación de cierre de V1
+
+Nueva consulta de cierre: frontend-web/filtros sigue sin referencia remota ni PR. El #32 está en verde y pendiente de revisión cruzada. Chromium volvió a verificar las pantallas existentes de Login y Registro en cinco anchos, con foco y aria-invalid al enviar vacías por teclado. Registro ficticio respondió 201. Perfil y Cambio de contraseña pasaron sus recorridos reales, con 422 de perfil inducido. Lector de pantalla pendiente.

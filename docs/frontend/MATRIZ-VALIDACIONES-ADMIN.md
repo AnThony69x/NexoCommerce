@@ -79,3 +79,7 @@ El acuerdo propuesto identifica los 2.000 caracteres como regla frontend y recon
 ## Adopción V1 y sincronización del PR #31
 
 Perfil adopta CampoFormulario, AlertaError, normalización de nombre y teléfono, y mapeo 422. El teléfono opcional vacío se envía como null. Se conservan formatos nacionales, fijos e internacionales admitidos por el contrato sin imponer +593. El correo del perfil continúa de solo lectura. Contraseña actual solo requerida, nueva con mínimo Unicode y máximo 72 bytes y confirmación exacta en password_nueva_confirmation. El acuerdo vigente permite referencias de 1 a 255 y rechaza referencias vacías o con solo espacios. Login y Registro quedan pendientes de coordinación.
+
+### Verificación de cierre de V1
+
+La verificación funcional de Login y Registro corresponde a su implementación existente. Sus filas conservan el estado de adopción parcial hasta revisar los filtros y aplicar el núcleo donde corresponda. El cierre comprobó de nuevo el envío de null en teléfono opcional en pruebas de Perfil y la conservación del valor tras un 422.

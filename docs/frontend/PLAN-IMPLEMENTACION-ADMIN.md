@@ -118,3 +118,7 @@ El PR #30 quedó integrado en `4a266f5`. La guía `docs/frontend/GUIA-VALIDACION
 ## Adopción V1 y sincronización del PR #31
 
 V1 parcial. Perfil y Cambio de contraseña adoptados localmente. Login y Registro siguen pendientes de revisar los filtros cuando exista una referencia remota. No integrar una rama de filtros directamente. La aprobación documental se publicó en el PR #32 para revisión cruzada. Línea base después del #31: 260 pruebas, cero errores de lint y siete advertencias, build correcto. Con la adopción parcial: 265 pruebas, mismo lint y build correcto. V2 queda fuera de alcance.
+
+### Verificación de cierre de V1
+
+V1 continúa parcial. Pendientes: publicación y revisión de filtros, adopción de Login y Registro, y comprobación con lector de pantalla. La suite de cierre confirmó 265 pruebas en 32 archivos, lint con cero errores y siete advertencias, y build correcto. La base de integración sigue en 09c9aaa. Preparar el PR funcional completo después de cerrar los formularios pendientes.
