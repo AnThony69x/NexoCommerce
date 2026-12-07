@@ -62,3 +62,7 @@ La matriz incluye reglas confirmadas y señala explícitamente las propuestas si
 ## Revisión del PR #27
 
 El núcleo de Anthony está en frontend-web/validaciones, HEAD 7b29c0d. El check remoto y la ejecución independiente de 187 pruebas en 23 archivos pasaron. Lint registró seis advertencias existentes y build pasó. Dictamen recomendado REQUEST CHANGES por manejo de mensajes y cuerpos inesperados, alcance de 401 y validación de teléfono y Unicode. La casilla de Zona B sigue pendiente. Michael corrige perfil, dashboard, layout y el CI en su rama independiente. La adopción de las reglas y componentes permanece pendiente de integración. Orden de adopción previsto: autenticación y perfil, catálogo y producción, configuración y multimedia, pagos y demás acciones administrativas.
+
+## Segunda revisión del PR #27
+
+La v2.1 permanece en el PR #27. Los comentarios de 2.000 se describen como regla frontend en la sección 9b, aunque la tabla aún atribuye el límite al servidor. Mantener correo opcional en tienda, máximo 150 en registro y tienda según contrato, y sin ese máximo en el FormRequest de login. Separar teléfonos por endpoint y validar caracteres antes de recortar. Usar reglas distintas para pago positivo y total esperado que admite cero.

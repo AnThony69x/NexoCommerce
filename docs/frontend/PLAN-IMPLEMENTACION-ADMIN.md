@@ -81,3 +81,7 @@ Se completaron la referencia (52 pruebas) y la ejecución final (55 pruebas), li
 ## Revisión del PR #27
 
 El núcleo de Anthony está en frontend-web/validaciones, HEAD 7b29c0d. El check remoto y la ejecución independiente de 187 pruebas en 23 archivos pasaron. Lint registró seis advertencias existentes y build pasó. Dictamen recomendado REQUEST CHANGES por manejo de mensajes y cuerpos inesperados, alcance de 401 y validación de teléfono y Unicode. La casilla de Zona B sigue pendiente. Michael corrige perfil, dashboard, layout y el CI en su rama independiente. La adopción de las reglas y componentes permanece pendiente de integración. Orden de adopción previsto: autenticación y perfil, catálogo y producción, configuración y multimedia, pagos y demás acciones administrativas.
+
+## Segunda revisión del PR #27
+
+Adopción pendiente de integrar el #27. Empezar por autenticación y perfil, luego catálogo y producción, configuración y multimedia, y finalmente pagos y acciones restantes. Parametrizar cantidades por operación y stock, montos por contrato, y archivos por destino. Probar alias simultáneos, índices con IDs estables, foco del primer control inválido tras submit, resumen de huérfanos, teclado y lector de pantalla. El #28 espera revisión cruzada de Anthony.

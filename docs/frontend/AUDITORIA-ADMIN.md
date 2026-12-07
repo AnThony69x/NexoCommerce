@@ -130,3 +130,7 @@ En la base de83d6c, Node 24.21.0 y npm 11.19.0 permitieron instalar el lock, pas
 ## Revisión del PR #27
 
 El núcleo de Anthony está en frontend-web/validaciones, HEAD 7b29c0d. El check remoto y la ejecución independiente de 187 pruebas en 23 archivos pasaron. Lint registró seis advertencias existentes y build pasó. Dictamen recomendado REQUEST CHANGES por manejo de mensajes y cuerpos inesperados, alcance de 401 y validación de teléfono y Unicode. La casilla de Zona B sigue pendiente. Michael corrige perfil, dashboard, layout y el CI en su rama independiente. La adopción de las reglas y componentes permanece pendiente de integración. Orden de adopción previsto: autenticación y perfil, catálogo y producción, configuración y multimedia, pagos y demás acciones administrativas.
+
+## Segunda revisión del PR #27
+
+La segunda revisión de ebf137b reprodujo 200 pruebas en 23 archivos, build y lint con seis advertencias existentes. El check remoto corresponde a push. El agrupamiento 422 y el mínimo Unicode de contraseña quedaron corregidos. Siguen abiertos la confianza en mensajes 4xx y 422, la resolución de 401 sin verificar el origen ni la base individual y el recorte previo de tabulaciones y saltos del teléfono.
