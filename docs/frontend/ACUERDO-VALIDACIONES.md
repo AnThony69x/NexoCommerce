@@ -28,13 +28,13 @@ La columna **¿Quién la impone?** distingue lo que el servidor garantiza de lo 
 | Campo | Regla | ¿Quién la impone? |
 |---|---|---|
 | Nombre de persona | 2 a 150 caracteres; solo letras (con tildes y ñ), espacios, punto, guion y apóstrofo; sin números; al menos 2 letras. Se normalizan los espacios | Backend solo el máximo de 150; el formato es **solo frontend** |
-| Correo | Obligatorio, sin espacios, formato válido, máximo 150, se guarda en minúsculas | Backend: `email`, `max:150`, minúsculas |
+| Correo | Sin espacios, formato válido, máximo 150, se guarda en minúsculas. Obligatorio en registro y login; **opcional** donde el backend no lo exige | Backend: `email`, `max:150`, minúsculas; la obligatoriedad depende del endpoint |
 | Teléfono | **Primero se valida lo escrito** (solo números, espacios, `+`, paréntesis y guiones; `+` solo al inicio) y **después se normaliza** (sin espacios, guiones ni paréntesis). De 7 a 15 dígitos | BD: `CHECK ^\+?[0-9]{7,15}$` **solo en `auth.usuarios.telefono`**. En pedidos y tienda la BD solo limita a 20 caracteres; ahí el formato es **solo frontend** |
 | Cédula (Ecuador) | 10 dígitos, provincia 01–24 o 30, tercer dígito menor a 6, dígito verificador (módulo 10) | **Solo frontend**: no existe en el backend, la BD ni el contrato de la API |
 | RUC (Ecuador) | 13 dígitos; persona natural, sociedad privada o pública según el tercer dígito | **Solo frontend**: ídem |
 | Contraseña | Mínimo 8 caracteres; máximo **72 bytes** (límite de bcrypt; se mide con `TextEncoder`, no con `length`, porque tildes y emojis ocupan más de un byte); confirmación igual | Backend: `min:8` y `confirmed`. El máximo de 72 bytes es **solo frontend** |
 | Dirección | 5 a 255 caracteres, con al menos una letra, sin caracteres de control | Backend solo `max:255`; el resto es **solo frontend** |
-| Indicaciones / comentarios | Hasta 2000 caracteres, sin caracteres de control; contador visible | Backend (máximo); lo demás **solo frontend** |
+| Indicaciones / comentarios | Hasta 2000 caracteres, sin caracteres de control; contador visible | **Solo frontend** (el backend no impone el máximo) |
 | Búsqueda | Se limpia y se corta a 100 caracteres | **Solo frontend** |
 | Referencia de pago | 4 a 255; letras, números y `. _ - / # :` | Backend solo `max:255`; el resto es **solo frontend** |
 | Cantidad | Entero de 1 a 99 y, si hay stock, no más que el stock | Backend valida stock; el tope de 99 es **solo frontend** |
@@ -112,6 +112,17 @@ Pasos:
 - Errores 422 con campos anidados.
 - Distinción entre el 401 de login y la sesión expirada.
 - Reparto de trabajo, incluido el PR independiente del CI y la corrección del cambio de contraseña.
+
+## 9b. Aclaraciones tras la revisión del PR #27 (versión 2.1)
+
+- **Máximo de 2.000 caracteres en comentarios:** es una regla **solo del frontend** (el backend no la impone). Las búsquedas administrativas no se recortan en silencio.
+- **Opcionalidad por operación:** el teléfono es obligatorio en el registro y opcional en la tienda cuando la persona no lo necesita; el correo limita a 150 caracteres y es obligatorio en registro y login, pero opcional donde el backend no lo exige. Login no exige formato (lo decide el servidor).
+- **Mensajes seguros (política única, por catálogo):** ningún texto del servidor llega a la pantalla. `ApiError.message` sale del interceptor de `services/api.ts` con un texto del catálogo `utils/validaciones/mensajes.ts` según `codigo_error`, o el texto del flujo de acceso, o el genérico del estado HTTP; `mensajeDeError` usa el mismo catálogo. En los 422 se conservan las claves de los campos y cada mensaje se reemplaza por el del catálogo si coincide con un texto propio del backend, o por "El valor ingresado no es válido.". No se filtra por palabras ni por longitud. Si el backend agrega un código o un mensaje propio nuevo, se agrega al catálogo.
+- **Mínimo de contraseña:** 8 **caracteres Unicode** (igual que `min:8` de Laravel, que usa `mb_strlen`), no unidades UTF-16; el máximo sigue siendo 72 **bytes**.
+- **Teléfono:** se valida el valor original, sin recortarlo, con separadores explícitos (solo espacio, paréntesis y guion; ni puntos, ni tabulaciones, ni saltos de línea) y con un `+` solo como primer carácter; después se normaliza y se comprueba `^\+?[0-9]{7,15}$`.
+- **401 por ruta exacta:** los accesos son `/auth/login`, `/auth/registro` y `/auth/oauth` resueltos contra la base efectiva de Axios (`config.baseURL`), con el mismo origen (una URL absoluta de otro servidor no cuenta) y también sin barra inicial. Una ruta distinta con el mismo final sí expira la sesión. El texto de registro y OAuth no habla de contraseña.
+- **Errores 422:** varios errores hacia el mismo control se juntan en un solo mensaje, y los alias simultáneos no se pisan.
+- **Cédula y RUC:** heurística histórica (módulo 10 y 11) sin contrato de persistencia; no se usa para bloquear.
 
 ## 10. Puntos acordados
 
