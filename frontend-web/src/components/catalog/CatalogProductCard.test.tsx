@@ -4,7 +4,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import CatalogProductCard from './CatalogProductCard'
 
 const addItem = vi.fn()
-vi.mock('../../hooks/useCart', () => ({ useCart: () => ({ addItem }) }))
+const navegar = vi.fn()
+let totalItems = 0
+let sesion: { id: number } | null = { id: 1 }
+vi.mock('../../hooks/useCart', () => ({ useCart: () => ({ addItem, totalItems }) }))
+vi.mock('../../hooks/useAuth', () => ({ useAuth: () => ({ user: sesion }) }))
+vi.mock('react-router-dom', async (original) => ({
+  ...(await original<typeof import('react-router-dom')>()),
+  useNavigate: () => navegar,
+}))
 
 const abrir = (props: Partial<React.ComponentProps<typeof CatalogProductCard>> = {}) =>
   render(
@@ -16,6 +24,9 @@ const abrir = (props: Partial<React.ComponentProps<typeof CatalogProductCard>> =
 describe('CatalogProductCard', () => {
   beforeEach(() => {
     addItem.mockReset()
+    navegar.mockReset()
+    totalItems = 0
+    sesion = { id: 1 }
   })
 
   it('muestra nombre, categoría y precio, y enlaza al detalle', () => {
@@ -54,5 +65,26 @@ describe('CatalogProductCard', () => {
   it('muestra la insignia pedida mientras haya stock', () => {
     abrir({ badge: 'Más pedido' })
     expect(screen.getByText('Más pedido')).toBeTruthy()
+  })
+
+  it('sin sesión lleva al ingreso con la página de origen y no agrega', () => {
+    sesion = null
+    abrir()
+    fireEvent.click(screen.getByRole('button', { name: /Agregar/ }))
+    expect(addItem).not.toHaveBeenCalled()
+    expect(navegar).toHaveBeenCalledWith('/login', { state: { from: '/' } })
+  })
+
+  it('con sesión muestra "agregado" solo cuando el carrito crece', () => {
+    const vista = abrir()
+    fireEvent.click(screen.getByRole('button', { name: /Agregar/ }))
+    expect(screen.queryByRole('button', { name: /agregado al carrito/ })).toBeNull()
+    totalItems = 1
+    vista.rerender(
+      <MemoryRouter>
+        <CatalogProductCard id={7} nombre="Torta de limón" precio={12.5} imagen={null} categoría="Tortas" stock={null} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('button', { name: 'Torta de limón agregado al carrito' })).toBeTruthy()
   })
 })

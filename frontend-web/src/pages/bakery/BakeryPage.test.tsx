@@ -12,7 +12,8 @@ vi.mock('../../services/productsRepository', async (importOriginal) => ({
   ...await importOriginal<typeof import('../../services/productsRepository')>(),
   listarProductos: vi.fn(),
 }))
-vi.mock('../../hooks/useCart', () => ({ useCart: () => ({ addItem: vi.fn() }) }))
+vi.mock('../../hooks/useCart', () => ({ useCart: () => ({ addItem: vi.fn(), totalItems: 0 }) }))
+vi.mock('../../hooks/useAuth', () => ({ useAuth: () => ({ user: null }) }))
 
 function categoria(id: number, nombre: string, subcategorias: CategoryNode[] = [], activo = true): CategoryNode {
   return { id, nombre, subcategorias, activo, categoria_padre_id: null, descripcion: null, imagen: null }

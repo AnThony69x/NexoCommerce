@@ -1,15 +1,20 @@
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Insignia from '../ui-tienda/Insignia'
 import { STOCK_CARRITO_SIN_LIMITE } from '../../contexts/CartContext'
+import { useAuth } from '../../hooks/useAuth'
 import { useCart } from '../../hooks/useCart'
 import { formatPrice } from '../../utils/formatPrice'
 import { imagenProducto } from '../../utils/imagenProducto'
 import { ArrowRightIcon } from '../icons/arrow-right'
 import { CartIcon } from '../icons/cart'
+import { CheckIcon } from '../icons/check'
 import IconoVivo from '../ui-tienda/IconoAnimado'
 import ImagenSuave from '../ui-tienda/ImagenSuave'
 
 const ICONO_CARRITO = <IconoVivo Icono={CartIcon} size={20} />
+const ICONO_AGREGADO = <IconoVivo Icono={CheckIcon} size={20} />
+const MS_AVISO = 1800
 
 type CatalogProductCardProps = {
   id: number
@@ -35,16 +40,36 @@ export default function CatalogProductCard({
   badge,
   personalizar = false,
 }: CatalogProductCardProps) {
-  const { addItem } = useCart()
+  const { addItem, totalItems } = useCart()
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [agregado, setAgregado] = useState(false)
+  // Unidades del carrito al pulsar: el aviso solo sale si el carrito realmente creció.
+  const base = useRef<number | null>(null)
   const agotado = stock !== null && stock <= 0
+
+  useEffect(() => {
+    if (base.current === null || totalItems <= base.current) return
+    base.current = null
+    setAgregado(true)
+    const temporizador = window.setTimeout(() => setAgregado(false), MS_AVISO)
+    return () => window.clearTimeout(temporizador)
+  }, [totalItems])
 
   function agregarAlCarrito(event: React.MouseEvent) {
     // El botón vive junto a los Links de la tarjeta: no debe navegar.
     event.preventDefault()
     event.stopPropagation()
     if (agotado) return
+    // Sin sesión no hay carrito: se lleva al ingreso y se vuelve a esta misma página.
+    if (!user) {
+      navigate('/login', { state: { from: location.pathname + location.search } })
+      return
+    }
 
-    addItem(
+    base.current = totalItems
+    void addItem(
       {
         // El carrito trabaja con ids string: se convierte aquí.
         id: String(id),
@@ -118,12 +143,15 @@ export default function CatalogProductCard({
             type="button"
             onClick={agregarAlCarrito}
             disabled={agotado}
-            aria-label={`Agregar ${nombre} al carrito`}
-            className="mt-5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-rose-brand/50 text-rose-brand transition-colors hover:bg-rose-brand-dark hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-rose-brand"
+            aria-label={agregado ? `${nombre} agregado al carrito` : `Agregar ${nombre} al carrito`}
+            className={`mt-5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-none ${agregado ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-rose-brand/50 text-rose-brand hover:bg-rose-brand-dark hover:text-white'} focus-visible:ring-2 focus-visible:ring-rose-brand/50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-rose-brand`}
           >
-            {ICONO_CARRITO}
+            {agregado ? ICONO_AGREGADO : ICONO_CARRITO}
           </button>
         )}
+        <span role="status" className="sr-only">
+          {agregado ? `${nombre} agregado al carrito` : ''}
+        </span>
       </div>
     </article>
   )
