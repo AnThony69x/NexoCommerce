@@ -1,0 +1,90 @@
+import { describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../../types/api'
+import { aplicarErroresServidor, erroresDeServidor, mensajeDeError } from './errores'
+
+describe('mensajeDeError', () => {
+  it('prioriza el código de negocio', () => {
+    const error = new ApiError(400, 'Price changed', undefined, 'PED_PRECIO_CAMBIADO')
+    expect(mensajeDeError(error)).toContain('precio')
+    expect(mensajeDeError(new ApiError(400, 'x', undefined, 'CAR_SIN_STOCK'))).toContain('stock')
+  })
+
+  it('usa un mensaje propio para red y errores del servidor', () => {
+    expect(mensajeDeError(new ApiError(0, 'Network Error'))).toContain('conexión')
+    expect(mensajeDeError(new ApiError(500, 'SQLSTATE[HY000] ...'))).not.toContain('SQLSTATE')
+    expect(mensajeDeError(new ApiError(503, 'Service Unavailable'))).toContain('mantenimiento')
+  })
+
+  it('en 422 no muestra el texto crudo del backend', () => {
+    expect(mensajeDeError(new ApiError(422, 'The given data was invalid.'))).toContain('Revisa los datos')
+  })
+
+  it('en otros 4xx deja pasar el mensaje legible del backend', () => {
+    expect(mensajeDeError(new ApiError(400, 'Stock insuficiente.'))).toBe('Stock insuficiente.')
+  })
+
+  it('maneja errores que no son de la API', () => {
+    expect(mensajeDeError(new Error('Falló algo'))).toBe('Falló algo')
+    expect(mensajeDeError('???', 'Por defecto')).toBe('Por defecto')
+  })
+})
+
+describe('erroresDeServidor', () => {
+  it('toma el primer mensaje de cada campo', () => {
+    const e = new ApiError(422, 'x', { correo: ['Ya existe', 'Otro'], nombre: [] })
+    expect(erroresDeServidor(e)).toEqual({ correo: 'Ya existe' })
+  })
+
+  it('devuelve vacío si no hay errores por campo', () => {
+    expect(erroresDeServidor(new ApiError(422, 'x'))).toEqual({})
+    expect(erroresDeServidor(new Error('x'))).toEqual({})
+  })
+})
+
+describe('aplicarErroresServidor', () => {
+  it('pasa cada error a su campo y devuelve los que no tienen campo', () => {
+    const setError = vi.fn()
+    const e = new ApiError(422, 'x', {
+      telefono_contacto: ['Teléfono inválido'],
+      fecha_entrega: ['Fecha inválida'],
+      otro_campo: ['Algo más'],
+    })
+    const huerfanos = aplicarErroresServidor(setError, e, {
+      telefono_contacto: 'telefono',
+      fecha_entrega: 'fechaEntrega',
+    })
+    expect(setError).toHaveBeenCalledWith('telefono', { type: 'server', message: 'Teléfono inválido' })
+    expect(setError).toHaveBeenCalledWith('fechaEntrega', { type: 'server', message: 'Fecha inválida' })
+    expect(huerfanos).toEqual(['Algo más'])
+  })
+
+  it('soporta varios nombres del backend hacia el mismo campo', () => {
+    const setError = vi.fn()
+    aplicarErroresServidor(setError, new ApiError(422, 'x', { correo: ['Mal'] }), { correo: 'email', email: 'email' })
+    expect(setError).toHaveBeenCalledWith('email', { type: 'server', message: 'Mal' })
+  })
+
+  it('soporta rutas anidadas con comodín y recibe los índices', () => {
+    const setError = vi.fn()
+    const e = new ApiError(422, 'x', {
+      'items.0.cantidad': ['Muy alta'],
+      'items.2.cantidad': ['Stock insuficiente'],
+      'items.1.nombre': ['Sin mapa'],
+    })
+    const huerfanos = aplicarErroresServidor(setError, e, {
+      'items.*.cantidad': (i) => `cantidad_${i[0]}`,
+    })
+    expect(setError).toHaveBeenCalledWith('cantidad_0', { type: 'server', message: 'Muy alta' })
+    expect(setError).toHaveBeenCalledWith('cantidad_2', { type: 'server', message: 'Stock insuficiente' })
+    expect(huerfanos).toEqual(['Sin mapa'])
+  })
+
+  it('una ruta exacta tiene prioridad sobre el comodín', () => {
+    const setError = vi.fn()
+    aplicarErroresServidor(setError, new ApiError(422, 'x', { 'items.0.cantidad': ['A'] }), {
+      'items.0.cantidad': 'primera',
+      'items.*.cantidad': 'cualquiera',
+    })
+    expect(setError).toHaveBeenCalledWith('primera', { type: 'server', message: 'A' })
+  })
+})

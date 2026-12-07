@@ -52,6 +52,17 @@ apiClient.interceptors.request.use((request) => {
 /** Nombre del evento global que anuncia "la sesión ya no es válida". */
 export const SESION_EXPIRADA_EVENTO = 'nexo:sesion-expirada'
 
+/**
+ * Rutas de acceso: un 401 aquí significa "credenciales incorrectas", no "sesión expirada".
+ * Si se tratara como sesión expirada, equivocarse de contraseña cerraría una sesión que no existe.
+ */
+const RUTAS_DE_ACCESO = ['/auth/login', '/auth/registro', '/auth/oauth']
+
+function esRutaDeAcceso(url: string | undefined): boolean {
+  const ruta = (url ?? '').split('?')[0]
+  return RUTAS_DE_ACCESO.some((acceso) => ruta === acceso || ruta.endsWith(acceso))
+}
+
 /** Mensaje global por código HTTP. Solo normalización, sin UI. */
 function mensajePorEstado(status: number): string {
   switch (status) {
@@ -75,8 +86,11 @@ apiClient.interceptors.response.use(
       const axiosError = error as AxiosError<ApiErrorForma>
       const status = axiosError.response?.status ?? 0
 
+      const accesoFallido = status === 401 && esRutaDeAcceso(axiosError.config?.url)
+
       // 401 = token inválido/expirado: se limpia para forzar re-login.
-      if (status === 401) {
+      // En login, registro y OAuth un 401 es solo "credenciales incorrectas": no toca la sesión.
+      if (status === 401 && !accesoFallido) {
         limpiarToken()
         // El token solo no basta: la UI (AuthContext) seguiría viendo usuario.
         // Se anuncia el evento para que cierre también la sesión visible.
@@ -85,7 +99,8 @@ apiClient.interceptors.response.use(
 
       // Prioriza el mensaje del backend; si no existe, usa el genérico del estado.
       const message =
-        axiosError.response?.data?.message ?? mensajePorEstado(status)
+        axiosError.response?.data?.message ??
+        (accesoFallido ? 'Correo o contraseña incorrectos.' : mensajePorEstado(status))
 
       // En 422 el backend además envía `errors` (validación campo a campo);
       // en 400 puede enviar `codigo_error` (regla de negocio, p. ej.

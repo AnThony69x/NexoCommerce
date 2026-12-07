@@ -1,0 +1,7 @@
+export * from './archivos'
+export * from './contacto'
+export * from './errores'
+export * from './identidad'
+export * from './numeros'
+export * from './password'
+export * from './texto'
