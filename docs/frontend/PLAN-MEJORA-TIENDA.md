@@ -50,7 +50,7 @@ El compañero planteó, con razón, que el sistema de validaciones y errores se 
 - [x] **Fase 4** — Navegación y móvil (hecho: hamburguesa y panel móvil, header pegado, filtros plegables, pie en 2 columnas; revisado a 320 y 768 px en Inicio, Catálogo, Detalle y Carrito. Safe-area: no hace falta, porque sin `viewport-fit=cover` el navegador ya respeta la barra inferior de iPhone, y cambiar el `viewport` de `index.html` (archivo compartido) no aporta nada hoy)
 - [ ] **Fase 6** — Accesibilidad y rendimiento
 - [x] **Fase 5** — Movimiento y microinteracciones
-- [ ] **Fase 7** — QA visual y cierre (PR final a `feat/desarrollo`)
+- [~] **Fase 7** — QA visual y cierre (PR final a `feat/desarrollo`)
 - [ ] `feat/desarrollo` → `main` (con CI en verde y revisión del compañero)
 
 ## 1. Cómo se evaluó
@@ -250,9 +250,9 @@ Prioridad alta · transversal · esfuerzo: 1 a 2 sesiones · resuelve P8 y P9
 ### Fase 7 — QA visual y cierre
 Esfuerzo: 1 sesión
 
-- [ ] Capturas antes y después a 390, 768 y 1440 px.
-- [ ] Tests nuevos para los componentes de `ui-tienda` (con Vitest, como los existentes).
-- [ ] `npm run lint`, `npm run test` y `npm run build` sin errores.
+- [x] Capturas a 320, 390, 768 y 1440 px de Inicio, Catálogo, Detalle, Carrito, Repostería, Detalles, Sublimación, Envíos, Preguntas, Contacto y 404: sin desbordes ni saltos de estilo entre pantallas. No se revisaron en navegador real el checkout, la confirmación del pedido ni el movimiento.
+- [x] Tests nuevos para los componentes de `ui-tienda` (10 pruebas en `uiTienda.test.tsx`) (con Vitest, como los existentes).
+- [x] `npm run lint` (0 errores, 7 avisos antiguos de `useMemo`), `npm run test` (217 pruebas) y `npm run build` sin errores.
 - [ ] Actualizar este README (casillas y notas) y abrir el PR de `frontend-web/tienda` hacia `feat/desarrollo`.
 
 ## 5. Resumen de esfuerzo y orden
