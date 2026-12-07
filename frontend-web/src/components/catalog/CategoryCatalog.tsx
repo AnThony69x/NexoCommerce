@@ -3,6 +3,7 @@ import { ApiErrorState } from '../common/RequestState'
 import Boton from '../ui-tienda/Boton'
 import EstadoVacio from '../ui-tienda/EstadoVacio'
 import Esqueleto from '../ui-tienda/Esqueleto'
+import EsqueletoSeccionProductos from '../ui-tienda/EsqueletoProductos'
 import IconoAnimado from '../ui-tienda/IconoAnimado'
 import { SearchIcon } from '../icons/search'
 import { useAsync } from '../../hooks/useAsync'
@@ -53,12 +54,7 @@ export default function CategoryCatalog({ categoria, seccion, verTodos, ProductG
             <span className="sr-only">Cargando {seccion}…</span>
             <div className="flex flex-wrap gap-2">
               {Array.from({ length: 3 }, (_, i) => (
-                <Esqueleto key={i} className="h-10 w-28 rounded-full" />
-              ))}
-            </div>
-            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {Array.from({ length: 4 }, (_, i) => (
-                <Esqueleto key={i} className="aspect-square rounded-2xl" />
+                <Esqueleto key={i} className="h-10 w-28 !rounded-full" />
               ))}
             </div>
           </div>
@@ -100,6 +96,7 @@ export default function CategoryCatalog({ categoria, seccion, verTodos, ProductG
         )}
       </div>
 
+      {loading && <EsqueletoSeccionProductos />}
       {!loading && !error && visibles.length > 0 && <ProductGrid products={visibles} />}
     </>
   )
