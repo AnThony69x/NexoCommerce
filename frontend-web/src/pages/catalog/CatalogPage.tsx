@@ -12,6 +12,8 @@ import { listarCategorias } from '../../services/categoriesRepository'
 import { listarProductos } from '../../services/productsRepository'
 import type { Product } from '../../types/product'
 import { incluirCategoriasActivas } from '../../utils/categoryTree'
+import IconoVivo from '../../components/icons/IconoVivo'
+import { LayoutGridIcon } from '../../components/icons/layout-grid'
 
 type OrdenCatalogo = 'destacados' | 'precio-asc' | 'precio-desc'
 
@@ -283,19 +285,7 @@ export default function CatalogPage() {
                   </p>
                   <span className="flex items-center gap-1.5 text-xs text-brown-soft">
                     Cuadrícula
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      className="h-4 w-4"
-                    >
-                      <rect x="4" y="4" width="7" height="7" rx="1" />
-                      <rect x="13" y="4" width="7" height="7" rx="1" />
-                      <rect x="4" y="13" width="7" height="7" rx="1" />
-                      <rect x="13" y="13" width="7" height="7" rx="1" />
-                    </svg>
+                    <IconoVivo Icono={LayoutGridIcon} size={16} />
                   </span>
                 </div>
 

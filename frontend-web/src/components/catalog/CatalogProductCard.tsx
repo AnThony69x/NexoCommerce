@@ -3,23 +3,10 @@ import { STOCK_CARRITO_SIN_LIMITE } from '../../contexts/CartContext'
 import { useCart } from '../../hooks/useCart'
 import { formatPrice } from '../../utils/formatPrice'
 import { imagenProducto } from '../../utils/imagenProducto'
+import IconoVivo from '../icons/IconoVivo'
+import { CartIcon } from '../icons/cart'
 
-const ICONO_CARRITO = (
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="h-5 w-5"
-  >
-    <path d="M2 3h3l3 13h11l2-8h-3M6 8h4m4-3v6m-3-3h6" />
-    <circle cx="9" cy="20" r="1" />
-    <circle cx="18" cy="20" r="1" />
-  </svg>
-)
+const ICONO_CARRITO = <IconoVivo Icono={CartIcon} size={20} />
 
 type CatalogProductCardProps = {
   id: number

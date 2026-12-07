@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useCart } from '../../hooks/useCart'
+import IconoVivo from '../icons/IconoVivo'
+import { SearchIcon } from '../icons/search'
+import { UserIcon } from '../icons/user'
+import { CartIcon } from '../icons/cart'
 
 /**
  * Estilo compartido por los botones circulares del header (buscar, cuenta,
@@ -19,54 +23,11 @@ const NAV_ITEMS = [
   { to: '/sublimacion', label: 'Sublimación' },
 ]
 
-const ICONO_BUSCAR = (
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="h-4 w-4"
-  >
-    <circle cx="11" cy="11" r="7" />
-    <path d="m20 20-3.5-3.5" />
-  </svg>
-)
+const ICONO_BUSCAR = <IconoVivo Icono={SearchIcon} size={16} />
 
-const ICONO_USUARIO = (
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="h-4 w-4"
-  >
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
-  </svg>
-)
+const ICONO_USUARIO = <IconoVivo Icono={UserIcon} size={16} />
 
-const ICONO_CARRITO = (
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="h-4 w-4"
-  >
-    <circle cx="9" cy="20" r="1.4" />
-    <circle cx="18" cy="20" r="1.4" />
-    <path d="M2 3h2.3l2.5 12.1a1.8 1.8 0 0 0 1.8 1.4h8.3a1.8 1.8 0 0 0 1.8-1.4L21 7H5.2" />
-  </svg>
-)
+const ICONO_CARRITO = <IconoVivo Icono={CartIcon} size={16} />
 
 export default function Header() {
   const navigate = useNavigate()

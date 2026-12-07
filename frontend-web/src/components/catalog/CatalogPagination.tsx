@@ -1,3 +1,6 @@
+import IconoVivo from '../icons/IconoVivo'
+import { ChevronLeftIcon } from '../icons/chevron-left'
+import { ChevronRightIcon } from '../icons/chevron-right'
 type CatalogPaginationProps = {
   currentPage: number
   totalPages: number
@@ -31,18 +34,7 @@ export default function CatalogPagination({
         aria-label="Página anterior"
         className={`${CLASE_CIRCULO} border-stone-300 text-brown-soft hover:border-rose-brand hover:text-rose-brand-dark disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-stone-300 disabled:hover:text-brown-soft`}
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="h-4 w-4"
-        >
-          <path d="m14 6-6 6 6 6" />
-        </svg>
+        <IconoVivo Icono={ChevronLeftIcon} size={16} />
       </button>
 
       {pageNumbers.map((page) => (
@@ -69,18 +61,7 @@ export default function CatalogPagination({
         aria-label="Página siguiente"
         className={`${CLASE_CIRCULO} border-stone-300 text-brown-soft hover:border-rose-brand hover:text-rose-brand-dark disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-stone-300 disabled:hover:text-brown-soft`}
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="h-4 w-4"
-        >
-          <path d="m10 6 6 6-6 6" />
-        </svg>
+        <IconoVivo Icono={ChevronRightIcon} size={16} />
       </button>
     </nav>
   )

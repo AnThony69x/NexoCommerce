@@ -1,33 +1,50 @@
-import { useState } from 'react'
-import { Suspense } from 'react'
+import { Suspense, useRef, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import CargandoPagina from '../components/common/CargandoPagina'
-import {
-  IconoCategoria,
-  IconoConfiguracion,
-  IconoMultimedia,
-  IconoPago,
-  IconoPanel,
-  IconoPedido,
-  IconoProduccion,
-  IconoProducto,
-  IconoPublicacion,
-  IconoUsuarios,
-} from '../components/admin/AdminIcons'
+import { BoxIcon } from '../components/icons/box'
+import { ClipboardCheckIcon } from '../components/icons/clipboard-check'
+import { CookingPotIcon } from '../components/icons/cooking-pot'
+import { CreditCardIcon } from '../components/icons/credit-card'
+import { FileTextIcon } from '../components/icons/file-text'
+import { GalleryThumbnailsIcon } from '../components/icons/gallery-thumbnails'
+import { LayersIcon } from '../components/icons/layers'
+import { LayoutGridIcon } from '../components/icons/layout-grid'
+import { SettingsIcon } from '../components/icons/settings'
+import { UsersIcon } from '../components/icons/users'
 import { useAuth } from '../hooks/useAuth'
 
 const navegacion = [
-  { titulo: 'Dashboard', href: '/admin', Icono: IconoPanel },
-  { titulo: 'Productos', href: '/admin/productos', Icono: IconoProducto },
-  { titulo: 'Categorías', href: '/admin/categorias', Icono: IconoCategoria },
-  { titulo: 'Pedidos', href: '/admin/pedidos', Icono: IconoPedido },
-  { titulo: 'Pagos', href: '/admin/pagos', Icono: IconoPago },
-  { titulo: 'Usuarios', href: '/admin/usuarios', Icono: IconoUsuarios },
-  { titulo: 'Publicaciones', href: '/admin/publicaciones', Icono: IconoPublicacion },
-  { titulo: 'Multimedia', href: '/admin/multimedia', Icono: IconoMultimedia },
-  { titulo: 'Producción', href: '/admin/produccion', Icono: IconoProduccion },
-  { titulo: 'Configuración', href: '/admin/configuracion', Icono: IconoConfiguracion },
+  { titulo: 'Dashboard', href: '/admin', Icono: LayoutGridIcon },
+  { titulo: 'Productos', href: '/admin/productos', Icono: BoxIcon },
+  { titulo: 'Categorías', href: '/admin/categorias', Icono: LayersIcon },
+  { titulo: 'Pedidos', href: '/admin/pedidos', Icono: ClipboardCheckIcon },
+  { titulo: 'Pagos', href: '/admin/pagos', Icono: CreditCardIcon },
+  { titulo: 'Usuarios', href: '/admin/usuarios', Icono: UsersIcon },
+  { titulo: 'Publicaciones', href: '/admin/publicaciones', Icono: FileTextIcon },
+  { titulo: 'Multimedia', href: '/admin/multimedia', Icono: GalleryThumbnailsIcon },
+  { titulo: 'Producción', href: '/admin/produccion', Icono: CookingPotIcon },
+  { titulo: 'Configuración', href: '/admin/configuracion', Icono: SettingsIcon },
 ]
+
+type IconoAnimado = { startAnimation: () => void; stopAnimation: () => void }
+
+// La animacion se dispara al pasar el mouse por toda la fila, no solo por el icono.
+function ItemNavegacion({ item, onNavegar }: { item: (typeof navegacion)[number]; onNavegar?: () => void }) {
+  const icono = useRef<IconoAnimado>(null)
+  return (
+    <NavLink
+      to={item.href}
+      end={item.href === '/admin'}
+      onClick={onNavegar}
+      onMouseEnter={() => icono.current?.startAnimation()}
+      onMouseLeave={() => icono.current?.stopAnimation()}
+      className={({ isActive }) => claseEnlace(isActive)}
+    >
+      <item.Icono ref={icono} size={20} className="shrink-0 opacity-80" />
+      {item.titulo}
+    </NavLink>
+  )
+}
 
 function claseEnlace(activo: boolean): string {
   const base =
@@ -61,16 +78,7 @@ function SidebarContenido({ onNavegar }: { onNavegar?: () => void }) {
 
       <nav aria-label="Navegación administrativa" className="flex-1 space-y-1">
         {navegacion.map((item) => (
-          <NavLink
-            key={item.href + item.titulo}
-            to={item.href}
-            end={item.href === '/admin'}
-            onClick={onNavegar}
-            className={({ isActive }) => claseEnlace(isActive)}
-          >
-            <item.Icono className="h-5 w-5 shrink-0 opacity-80" />
-            {item.titulo}
-          </NavLink>
+          <ItemNavegacion key={item.href + item.titulo} item={item} onNavegar={onNavegar} />
         ))}
       </nav>
 

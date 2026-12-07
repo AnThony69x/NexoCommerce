@@ -1,3 +1,8 @@
+import IconoVivo from '../icons/IconoVivo'
+import { HandHeartIcon } from '../icons/hand-heart'
+import { PartyPopperIcon } from '../icons/party-popper'
+import { TruckIcon } from '../icons/truck'
+import { CreditCardIcon } from '../icons/credit-card'
 type BeneficioProps = {
   icono: React.ReactNode
   titulo: string
@@ -21,65 +26,13 @@ function Beneficio({ icono, titulo, descripcion }: BeneficioProps) {
   )
 }
 
-const ICONO_HECHO_MANO = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="h-5 w-5"
-  >
-    <path d="M12 3c2 3 5 4 5 8a5 5 0 0 1-10 0c0-4 3-5 5-8Z" />
-  </svg>
-)
+const ICONO_HECHO_MANO = <IconoVivo Icono={HandHeartIcon} size={20} />
 
-const ICONO_REGALO = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="h-5 w-5"
-  >
-    <rect x="4" y="9" width="16" height="11" rx="1" />
-    <path d="M4 13h16M12 9v11M12 9c-2.5 0-4-1-4-2.5S9.5 4 12 9Zm0 0c2.5 0 4-1 4-2.5S14.5 4 12 9Z" />
-  </svg>
-)
+const ICONO_REGALO = <IconoVivo Icono={PartyPopperIcon} size={20} />
 
-const ICONO_ENVIO = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="h-5 w-5"
-  >
-    <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" />
-    <circle cx="7" cy="18" r="1.6" />
-    <circle cx="17.5" cy="18" r="1.6" />
-  </svg>
-)
+const ICONO_ENVIO = <IconoVivo Icono={TruckIcon} size={20} />
 
-const ICONO_PAGO = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="h-5 w-5"
-  >
-    <rect x="3" y="6" width="18" height="12" rx="2" />
-    <path d="M3 10h18" />
-  </svg>
-)
+const ICONO_PAGO = <IconoVivo Icono={CreditCardIcon} size={20} />
 
 export default function BenefitsSection() {
   return (
