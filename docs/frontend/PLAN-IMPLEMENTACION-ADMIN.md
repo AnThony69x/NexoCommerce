@@ -88,4 +88,15 @@ Adopción pendiente de integrar el #27. Empezar por autenticación y perfil, lue
 
 ### Orden de adopción tras integrar el núcleo
 
-Primero autenticación y perfil, luego catálogo y producción, después configuración y multimedia, y finalmente pedidos, pagos y demás acciones administrativas. Probar cantidades y stock por operación, monto positivo de pago frente a total esperado que admite cero, y formatos y tamaños de archivo por destino. Aplicar foco al primer control inválido tras un envío y usar el resumen para errores sin campo, con IDs estables en listas dinámicas. La adopción espera la integración del núcleo y la sincronización con feat/desarrollo. La revisión de 0f091a1 mantiene abierto el P1 de mensajes y el CI compartido espera aprobación formal del #28.
+El PR #27 fue aprobado en 7572fac e integrado en 86733de. La suite del PR pasó 217 pruebas y la rama administrativa sincronizada pasó 220. La casilla de Zona B está preparada en el commit documental 22d4186.
+
+La guía GUIA-VALIDACIONES.md se consultó en aad4ea8 de origin/frontend-web/tienda. Su ejemplo de checkout sirve como referencia. Aplicar las reglas de obligatoriedad, rangos y formatos del contrato de cada operación.
+
+| Orden | Pantallas | Trabajo previsto |
+|---|---|---|
+| 1 | Login, Registro y Perfil | CampoFormulario con React Hook Form. Contraseña de login sin máximo nuevo. Validar teléfono antes de normalizar, respetar campos opcionales y preservar password_nueva_confirmation. |
+| 2 | Productos, Categorías, Publicaciones y Producción | Mapear 422 anidados por camino, usar IDs estables y validar cantidades, existencias y decimales según la operación. |
+| 3 | Configuración, Usuarios y Multimedia | Respetar opcionalidad por endpoint y validar tipos y límites de archivo por destino. |
+| 4 | Mis pedidos, Pagos y acciones administrativas | Distinguir montos de pago de totales esperados. Usar AlertaError y mensajes de negocio del catálogo. |
+
+Por pantalla, probar envío inválido sin solicitud, aria-invalid, alias 422, resumen de errores sin campo, foco tras enviar y conservación de datos. No aplicar heurísticas de cédula o RUC sin campos respaldados por contrato. La adopción se implementará en la siguiente fase.

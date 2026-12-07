@@ -70,3 +70,8 @@ La v2.1 permanece en el PR #27. Los comentarios de 2.000 se describen como regla
 ### Criterios tras revisar 0f091a1
 
 El acuerdo propuesto identifica los 2.000 caracteres como regla frontend y reconoce correo opcional según operación. Mantener el máximo de correo por contrato concreto. El teléfono ya valida antes de normalizar y las pruebas de contraseña conservan el máximo de 72 bytes y el login existente. Para 422, preservar las claves y usar mensajes de campo aptos para UI o un fallback seguro. Las reglas del núcleo siguen pendientes de adopción en Zona B.
+
+
+### Núcleo integrado
+
+86733de incorpora el catálogo seguro y los componentes compartidos. Su aplicación en pantallas de Zona B sigue pendiente. Conservar las claves de los 422 y mapearlas a campos de UI mediante aplicarErroresServidor, con fallback de texto y resumen para errores sin campo. Priorizar autenticación y perfil, catálogo y producción, configuración y multimedia, y finalmente pagos y pedidos. Verificar por operación obligatoriedad, límites de cantidades, montos y destino de archivos. El ejemplo de la guía de Zona A (aad4ea8) orienta la integración con React Hook Form.
