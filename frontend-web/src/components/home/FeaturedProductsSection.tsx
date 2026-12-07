@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import CatalogProductCard from '../catalog/CatalogProductCard'
 import { ApiErrorState } from '../common/RequestState'
 import { ArrowRightIcon } from '../icons/arrow-right'
+import Esqueleto from '../ui-tienda/Esqueleto'
 import IconoVivo from '../ui-tienda/IconoAnimado'
 import type { Product } from '../../types/product'
 
@@ -25,11 +26,11 @@ function EsqueletoDestacados() {
       className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
     >
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="motion-safe:animate-pulse">
-          <div className="aspect-square rounded-2xl bg-cream-soft" />
-          <div className="mt-4 h-3 w-1/3 rounded bg-cream-soft" />
-          <div className="mt-2 h-5 w-3/4 rounded bg-cream-soft" />
-          <div className="mt-2 h-4 w-1/4 rounded bg-cream-soft" />
+        <div key={i}>
+          <Esqueleto className="aspect-square rounded-2xl" />
+          <Esqueleto className="mt-4 h-3 w-1/3 rounded" />
+          <Esqueleto className="mt-2 h-5 w-3/4 rounded" />
+          <Esqueleto className="mt-2 h-4 w-1/4 rounded" />
         </div>
       ))}
     </div>
@@ -53,7 +54,7 @@ export default function FeaturedProductsSection({
 }: FeaturedProductsSectionProps) {
   return (
     <section className="bg-cream-rose px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-      <div className="mx-auto">
+      <div className="mx-auto w-full max-w-[90rem]">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="mb-3 inline-block rounded-full bg-rose-soft px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-rose-brand-ink">

@@ -30,7 +30,7 @@ export default function HomePage() {
 
   return (
     <main>
-      <HeroSection producto={portada} />
+      <HeroSection productos={productosConFoto} cargando={loading} />
 
       <CategoriesSection productos={productosConFoto} />
 

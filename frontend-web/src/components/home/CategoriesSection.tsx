@@ -8,7 +8,8 @@ import {
 import type { CategoryNode } from '../../types/category'
 import type { Product } from '../../types/product'
 import { incluirCategoriasActivas } from '../../utils/categoryTree'
-import { ApiErrorState, LoadingState } from '../common/RequestState'
+import { ApiErrorState } from '../common/RequestState'
+import Esqueleto from '../ui-tienda/Esqueleto'
 import CategoryCard from './CategoryCard'
 
 /**
@@ -63,13 +64,17 @@ export default function CategoriesSection({ productos }: { productos: Product[] 
 
   return (
     <section className="bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-      <div className="mx-auto">
+      <div className="mx-auto w-full max-w-[90rem]">
         <h2 className="mb-8 font-display text-3xl font-semibold tracking-tight text-brown sm:text-4xl">
           Elige cómo quieres celebrar
         </h2>
 
         {loading ? (
-          <LoadingState mensaje="Cargando categorías…" />
+          <div role="status" aria-label="Cargando categorías" className={`grid gap-6 sm:grid-cols-2 lg:grid-cols-4`}>
+            {Array.from({ length: 4 }, (_, i) => (
+              <Esqueleto key={i} className="aspect-[4/3] rounded-3xl lg:aspect-[3/4]" />
+            ))}
+          </div>
         ) : error ? (
           <ApiErrorState mensaje={error} onReintentar={recargar} />
         ) : categorias && categorias.length > 0 ? (

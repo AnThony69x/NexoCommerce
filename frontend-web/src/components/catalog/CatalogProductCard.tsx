@@ -6,6 +6,7 @@ import { imagenProducto } from '../../utils/imagenProducto'
 import { ArrowRightIcon } from '../icons/arrow-right'
 import { CartIcon } from '../icons/cart'
 import IconoVivo from '../ui-tienda/IconoAnimado'
+import ImagenSuave from '../ui-tienda/ImagenSuave'
 
 const ICONO_CARRITO = <IconoVivo Icono={CartIcon} size={20} />
 
@@ -63,7 +64,7 @@ export default function CatalogProductCard({
         className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/50 focus-visible:ring-offset-2"
       >
         <div className="relative overflow-hidden rounded-2xl bg-cream-soft shadow-sm transition-shadow duration-300 group-hover:shadow-lg">
-          <img
+          <ImagenSuave
             loading="lazy"
             decoding="async"
             src={imagenProducto(imagen)}

@@ -7,7 +7,7 @@ import logo from '../../assets/logo.png'
 export default function Footer() {
   return (
     <footer className="bg-brown px-4 py-12 text-stone-300 sm:px-6 lg:px-8">
-      <div className="mx-auto grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mx-auto w-full max-w-[90rem] grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
         {/* Marca */}
         <div>
           <Link to="/" className="inline-flex items-center gap-2 font-display text-xl font-semibold text-white">
@@ -143,7 +143,7 @@ export default function Footer() {
       </div>
 
       {/* Copyright */}
-      <div className="mx-auto mt-10 border-t border-white/10 pt-5 text-xs text-stone-500">
+      <div className="mx-auto w-full max-w-[90rem] mt-10 border-t border-white/10 pt-5 text-xs text-stone-500">
         © 2026 Dulces Aesca. Todos los derechos reservados.{' '}
         <Link to="/privacidad" className="hover:text-white">
           Privacidad

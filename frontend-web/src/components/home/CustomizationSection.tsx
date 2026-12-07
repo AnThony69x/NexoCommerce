@@ -2,6 +2,7 @@ import { ArrowRightIcon } from '../icons/arrow-right'
 import { HandHeartIcon } from '../icons/hand-heart'
 import IconoVivo from '../ui-tienda/IconoAnimado'
 import Boton from '../ui-tienda/Boton'
+import ImagenSuave from '../ui-tienda/ImagenSuave'
 
 const PASOS = [
   { titulo: 'Elige tu detalle', texto: 'Cajas, kits, tazas, bolsas y más.' },
@@ -12,11 +13,11 @@ const PASOS = [
 export default function CustomizationSection({ imagen }: { imagen?: string }) {
   return (
     <section className="bg-cream px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-      <div className="mx-auto grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+      <div className="mx-auto w-full max-w-[90rem] grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div className="relative">
           <div aria-hidden="true" className="absolute -bottom-4 -left-4 h-full w-full rounded-3xl bg-rose-soft" />
           {imagen ? (
-            <img
+            <ImagenSuave
               loading="lazy"
               decoding="async"
               src={imagen}

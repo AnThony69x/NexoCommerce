@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRightIcon } from '../icons/arrow-right'
 import { PartyPopperIcon } from '../icons/party-popper'
 import IconoVivo from '../ui-tienda/IconoAnimado'
+import ImagenSuave from '../ui-tienda/ImagenSuave'
 
 type CategoryCardProps = {
   title: string
@@ -28,7 +29,7 @@ export default function CategoryCard({
       className="group relative block overflow-hidden rounded-3xl bg-rose-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/50 focus-visible:ring-offset-2"
     >
       {image ? (
-        <img
+        <ImagenSuave
           loading="lazy"
           decoding="async"
           src={image}

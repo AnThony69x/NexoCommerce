@@ -46,7 +46,7 @@ export default function CategoryCatalog({ categoria, seccion, verTodos, ProductG
   return (
     <>
 
-      <div className="mx-auto px-4 pt-8 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[90rem] px-4 pt-8 sm:px-6 lg:px-8">
         {loading ? (
           <LoadingState mensaje={`Cargando ${seccion}…`} />
         ) : error ? (

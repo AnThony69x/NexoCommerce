@@ -35,7 +35,8 @@ El compañero planteó, con razón, que el sistema de validaciones y errores se 
 - [x] **H3** — Destacados
 - [x] **H4** — Personalización
 - [x] **H5** — Beneficios
-- [ ] Cierre de la Fase H (lint, test, build y PR a `feat/desarrollo`)
+- [x] **H6** — Portada que vende (carrusel, botones animados, esqueletos y ancho máximo)
+- [x] Cierre de la Fase H: lint, test, build y revisión en móvil (390 y 320 px). El PR a `feat/desarrollo` se hará al final de todo, por decisión del equipo
 - [ ] Acuerdo de validaciones firmado por las dos zonas
 - [ ] **Fase V** — Validaciones y manejo de errores (núcleo, componentes, aplicación, pruebas y guía)
 - [ ] **Fase 0** — Completar tokens y componentes base
@@ -112,6 +113,11 @@ Se avanza en el orden en que se ve la página al hacer scroll. Solo se crea de l
 - [x] **H3 — Destacados** (`FeaturedProductsSection.tsx`, `ProductCard.tsx`): tarjetas con proporción más compacta, hover claro y precio destacado.
 - [x] **H4 — Personalización** (`CustomizationSection.tsx`): coherencia con el nuevo botón y títulos.
 - [x] **H5 — Beneficios** (`BenefitsSection.tsx`): íconos animados y textos de 12 px como mínimo.
+- [x] **H6 — Portada que vende** (pedido del usuario tras revisar el Inicio en pantalla de 2560 px):
+  - Ancho máximo de 1440 px en cabecera, pie, Inicio, Catálogo y rejillas de categoría; titular fluido y mejor proporción del texto.
+  - `HeroCarrusel`: hasta 5 productos con foto sin repetir, fundido con zoom lento, tarjeta de producto, flechas, puntos con progreso, pausa, deslizar, teclado y accesibilidad; sin autoplay con movimiento reducido.
+  - `Boton` con tamaño `lg` y animación (elevación, presión y halo pulsante en el principal).
+  - Esqueletos de carga: `Esqueleto` e `ImagenSuave` (fundido al cargar) en carrusel, categorías, destacados, tarjetas y personalización.
 - [ ] Cierre: `npm run lint`, `npm run test`, `npm run build`, capturas finales y PR.
 
 **Criterio de terminado:** el Inicio queda con un solo estilo de botón y de título, sin huecos ni texto encimado, y se ve bien de 320 a 1440 px.

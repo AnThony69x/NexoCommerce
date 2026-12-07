@@ -41,7 +41,7 @@ export default function BenefitsSection() {
       <h2 id="beneficios-titulo" className="sr-only">
         Por qué elegirnos
       </h2>
-      <ul className="mx-auto grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mx-auto w-full max-w-[90rem] grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         <Beneficio
           icono={ICONO_HECHO_MANO}
           titulo="Hecho a mano"
