@@ -39,7 +39,7 @@ El compañero planteó, con razón, que el sistema de validaciones y errores se 
 - [x] Cierre de la Fase H: lint, test, build y revisión en móvil (390 y 320 px). El PR a `feat/desarrollo` se hará al final de todo, por decisión del equipo
 - [x] Acuerdo de validaciones v2 aceptado por las dos zonas (la zona B marca su casilla)
 - [x] **V1 a V5** — Núcleo de validadores, manejo de errores, cambio del 401 en `api.ts`, componentes y pruebas (192 pruebas en verde)
-- [ ] **V6** — PR único del núcleo (rama `frontend-web/validaciones`) a `feat/desarrollo`, aprobado por la zona B
+- [x] **V6** — PR único del núcleo (rama `frontend-web/validaciones`) a `feat/desarrollo`, aprobado por la zona B (#27, integrado)
 - [~] **V7** — Aplicación de las validaciones en los formularios de la tienda (hecho en checkout, personalización y buscador del catálogo; falta confirmar `ProductInfo`/`CartItem` y la prueba con el backend real)
 - [x] **V8** — Guía de adopción para la zona B (`GUIA-VALIDACIONES.md`)
 - [ ] *(zona B)* Corrección del cambio de contraseña del perfil y PR del CI para `feat/desarrollo`
@@ -50,7 +50,7 @@ El compañero planteó, con razón, que el sistema de validaciones y errores se 
 - [x] **Fase 4** — Navegación y móvil (hecho: hamburguesa y panel móvil, header pegado, filtros plegables, pie en 2 columnas; revisado a 320 y 768 px en Inicio, Catálogo, Detalle y Carrito. Safe-area: no hace falta, porque sin `viewport-fit=cover` el navegador ya respeta la barra inferior de iPhone, y cambiar el `viewport` de `index.html` (archivo compartido) no aporta nada hoy)
 - [ ] **Fase 6** — Accesibilidad y rendimiento
 - [x] **Fase 5** — Movimiento y microinteracciones
-- [~] **Fase 7** — QA visual y cierre (PR final a `feat/desarrollo`)
+- [x] **Fase 7** — QA visual y cierre (PR final a `feat/desarrollo`: #30)
 - [ ] `feat/desarrollo` → `main` (con CI en verde y revisión del compañero)
 
 ## 1. Cómo se evaluó
