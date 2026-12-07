@@ -119,14 +119,15 @@ export default function AdminLayout() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-stone-100">
-      <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/90 px-4 py-3 backdrop-blur sm:px-6">
+    <div className="min-h-screen bg-slate-100">
+      {/* Barra oscura con la etiqueta ADMIN: no se parece en nada a la cabecera crema de la tienda. */}
+      <header className="sticky top-0 z-20 bg-stone-900 px-4 py-3 text-white sm:px-6">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => { menu.current?.showModal(); setMenuAbierto(true) }}
-              className="inline-flex h-11 w-11 shrink-0 focus-visible:outline-2 focus-visible:outline-rose-800 items-center justify-center rounded-lg border border-stone-300 text-stone-700 lg:hidden"
+              className="inline-flex h-11 w-11 shrink-0 focus-visible:outline-2 focus-visible:outline-amber-300 items-center justify-center rounded-lg border border-white/25 text-white hover:bg-white/10 lg:hidden"
               aria-label="Abrir menú administrativo"
               aria-expanded={menuAbierto}
               aria-controls="admin-menu"
@@ -134,33 +135,37 @@ export default function AdminLayout() {
             >
               <IconoAnimado Icono={MenuIcon} size={20} continuo={false} />
             </button>
+            <span className="rounded-md bg-amber-400 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-stone-950">Admin</span>
+            <span aria-hidden="true" className="hidden h-6 w-px bg-white/20 sm:block" />
             {seccion && (
-              <span aria-hidden="true" className={`hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:flex ${seccion.tono.icono}`}>
-                <IconoAnimado Icono={seccion.Icono} size={22} />
+              <span aria-hidden="true" className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg sm:flex ${seccion.tono.iconoOscuro}`}>
+                <IconoAnimado Icono={seccion.Icono} size={20} />
               </span>
             )}
             <div className="min-w-0">
-              <p className="truncate text-base font-semibold text-stone-800">
+              <p className="truncate text-base font-semibold text-white">
                 {seccion?.titulo ?? 'Panel de administración'}
               </p>
-              <p className="hidden truncate text-xs text-stone-600 sm:block">
+              <p className="hidden truncate text-xs text-stone-300 sm:block">
                 {seccion && seccion.href !== '/admin' ? `Panel de administración · ${seccion.descripcion}` : 'Gestiona catálogo, pedidos y tienda desde un solo lugar.'}
               </p>
             </div>
           </div>
           <Link
             to="/"
-            className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 py-2 text-center text-sm font-medium text-stone-700 transition-colors hover:border-stone-500 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-rose-800"
+            className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-white/25 px-3 py-2 text-center text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-amber-300"
           >
             <IconoAnimado Icono={ArrowLeftIcon} size={16} continuo={false} />
-            <span className="hidden sm:inline">Volver a la tienda</span>
+            <span className="hidden sm:inline">Ver la tienda</span>
             <span className="sm:hidden">Tienda</span>
           </Link>
         </div>
+        {/* Franja con el color del área actual, para orientarse de un vistazo. */}
+        <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-1 ${seccion?.tono.barra ?? 'bg-rose-500'}`} />
       </header>
 
       <div className="mx-auto flex max-w-7xl items-start gap-6 px-4 py-6 sm:px-6">
-        <aside className="sticky top-[76px] hidden max-h-[calc(100vh-100px)] w-56 shrink-0 xl:w-64 overflow-y-auto rounded-2xl bg-stone-900 p-4 shadow-sm lg:block">
+        <aside className="sticky top-[84px] hidden max-h-[calc(100vh-108px)] w-56 shrink-0 xl:w-64 overflow-y-auto rounded-2xl bg-stone-900 p-4 shadow-sm lg:block">
           <SidebarContenido conteos={conteos} />
         </aside>
 

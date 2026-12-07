@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect } from 'react'
 import { BrowserRouter, Route, Routes, Link, useLocation } from 'react-router-dom'
 import { marcarEntradaInicial } from '../utils/historialSpa'
 import CargandoPagina from '../components/common/CargandoPagina'
+import { seccionDeRuta } from '../data/adminSecciones'
 import AdminEmptyState from '../components/admin/AdminEmptyState'
 import AdminRoute from '../components/auth/AdminRoute'
 import ProtectedRoute from '../components/auth/ProtectedRoute'
@@ -66,7 +67,7 @@ const TITULOS_POR_RUTA: Record<string, string> = {
   '/contacto': 'Contacto',
   '/privacidad': 'Política de privacidad',
   '/terminos': 'Términos y condiciones',
-  '/admin': 'Panel de administración',
+  '/admin': 'Admin · Dashboard',
 }
 
 /** Descripción para buscadores de las páginas públicas (las demás conservan la del `index.html`). */
@@ -84,7 +85,7 @@ function tituloDeRuta(pathname: string): string {
   if (TITULOS_POR_RUTA[pathname]) return TITULOS_POR_RUTA[pathname]
   if (pathname.startsWith('/productos/')) return 'Detalle del producto'
   if (pathname.startsWith('/pedidos/')) return 'Detalle del pedido'
-  if (pathname.startsWith('/admin/')) return 'Administración'
+  if (pathname.startsWith('/admin/')) return `Admin · ${seccionDeRuta(pathname)?.titulo ?? 'Panel'}`
   return 'Dulces Aesca'
 }
 

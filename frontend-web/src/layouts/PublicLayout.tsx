@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import BarraModoAdmin from '../components/common/BarraModoAdmin'
 import CargandoPagina from '../components/common/CargandoPagina'
 import FloatingCartButton from '../components/common/FloatingCartButton'
 import Footer from '../components/common/Footer'
@@ -18,6 +19,7 @@ export default function PublicLayout() {
         Saltar al contenido
       </a>
 
+      <BarraModoAdmin />
       <Header />
 
       <div id="contenido" tabIndex={-1} className="outline-none">
