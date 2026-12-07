@@ -1,0 +1,117 @@
+diff --git a/frontend-web/src/hooks/useOrderPaymentRetry.test.tsx b/frontend-web/src/hooks/useOrderPaymentRetry.test.tsx
+index 9f2f5db..26bea01 100644
+--- a/frontend-web/src/hooks/useOrderPaymentRetry.test.tsx
++++ b/frontend-web/src/hooks/useOrderPaymentRetry.test.tsx
+@@ -62,3 +62,22 @@ it('conserva los datos ante un fallo de red en la consulta previa', async () =>
+   expect(result.current.error).toBeTruthy()
+   expect(pagos.registrarPagoConConsulta).not.toHaveBeenCalled()
+ })
++
++it('conserva la referencia ante 422 y admite otro intento cuando cambia el pago rechazado', async () => {
++  const nuevoRechazo: pagos.PagoPedido = { ...rechazado, id: 4 }
++  vi.mocked(pagos.consultarPagoPedido).mockResolvedValueOnce(rechazado).mockResolvedValueOnce(nuevoRechazo)
++  vi.mocked(pagos.registrarPagoConConsulta)
++    .mockRejectedValueOnce(new ApiError(422, 'Interno', { referencia_pasarela: ['Interno'] }))
++    .mockResolvedValueOnce({ pago: activo })
++  const { result, rerender } = renderHook(({ pago }) => useOrderPaymentRetry('7', pedido, pago, vi.fn()), {
++    initialProps: { pago: rechazado },
++  })
++  act(() => result.current.setReferencia('R-1'))
++  await act(() => result.current.enviar())
++  expect(result.current.referencia).toBe('R-1')
++  expect(result.current.campos.referencia).toBeTruthy()
++  expect(result.current.campos.referencia).not.toContain('Interno')
++  rerender({ pago: nuevoRechazo })
++  await act(() => result.current.enviar())
++  expect(pagos.registrarPagoConConsulta).toHaveBeenLastCalledWith(expect.objectContaining({ referencia: 'R-1' }), 4)
++})
+diff --git a/frontend-web/src/pages/orders/MiPedidoDetallePage.test.tsx b/frontend-web/src/pages/orders/MiPedidoDetallePage.test.tsx
+index 0d0bb64..2e9b5de 100644
+--- a/frontend-web/src/pages/orders/MiPedidoDetallePage.test.tsx
++++ b/frontend-web/src/pages/orders/MiPedidoDetallePage.test.tsx
+@@ -46,9 +46,9 @@ it('oculta motivo y formulario con un pago aprobado', async () => {
+ })
+ 
+ it('no consulta ni ofrece pago para un pedido ajeno', async () => {
+-  vi.mocked(obtenerMiPedido).mockRejectedValue(new ApiError(403, 'Pedido ajeno'))
++  vi.mocked(obtenerMiPedido).mockRejectedValue(new ApiError(403, 'Texto interno', undefined, 'PED_AJENO'))
+   abrir()
+-  expect(await screen.findByText('Pedido ajeno')).toBeTruthy()
++  expect(await screen.findByText('No encontramos ese pedido.')).toBeTruthy()
+   expect(consultarPagoPedido).not.toHaveBeenCalled()
+   expect(screen.queryByRole('button', { name: 'Registrar pago' })).toBeNull()
+ })
+diff --git a/frontend-web/src/pages/orders/MiPedidoDetallePage.tsx b/frontend-web/src/pages/orders/MiPedidoDetallePage.tsx
+index a0cd75d..db352d3 100644
+--- a/frontend-web/src/pages/orders/MiPedidoDetallePage.tsx
++++ b/frontend-web/src/pages/orders/MiPedidoDetallePage.tsx
+@@ -1,3 +1,4 @@
++import { useEffect, useRef } from 'react'
+ import { Link, useParams } from 'react-router-dom'
+ import AccountNav from '../../components/account/AccountNav'
+ import AccountStatusBadge from '../../components/account/AccountStatusBadge'
+@@ -9,6 +10,7 @@ import { obtenerMiPedido } from '../../services/ordersService'
+ import { consultarPagoPedido } from '../../services/paymentsService'
+ import { useOrderPaymentRetry } from '../../hooks/useOrderPaymentRetry'
+ import PaymentMethodSelector from '../../components/checkout/PaymentMethodSelector'
++import { mensajeDeError } from '../../utils/validaciones'
+ import { formatPrice } from '../../utils/formatPrice'
+ 
+ const ETIQUETA_PAGO: Record<string, string> = {
+@@ -23,12 +25,23 @@ export default function MiPedidoDetallePage() {
+ 
+ function DetallePedido({ id }: { id: string | undefined }) {
+   const { data, loading, error, recargar } = useAsync(async () => {
+-    const pedido = await obtenerMiPedido(id ?? '')
+-    return pedido && id ? { pedido, pago: await consultarPagoPedido(id) } : null
++    if (!id || !/^[1-9]\d*$/.test(id)) return null
++    try {
++      const pedido = await obtenerMiPedido(id)
++      return pedido ? { pedido, pago: await consultarPagoPedido(id) } : null
++    } catch (causa) {
++      throw new Error(mensajeDeError(causa, 'No se pudo cargar el pedido.'), { cause: causa })
++    }
+   }, [id])
+   const pedido = data?.pedido ?? null
+   const pago = data?.pago
+   const registro = useOrderPaymentRetry(id, pedido, pago, recargar)
++  const selector = useRef<HTMLFieldSetElement>(null)
++  useEffect(() => {
++    if (!registro.enviando && (registro.campos.referencia || registro.campos.comprobante)) {
++      selector.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
++    }
++  }, [registro.campos, registro.enviando])
+   const motivoRechazo = pago?.estado === 'RECHAZADO' ? pago.comprobante?.comentario_revision?.trim() : undefined
+ 
+   if (loading) {
+@@ -131,17 +144,19 @@ function DetallePedido({ id }: { id: string | undefined }) {
+         {registro.habilitado && (
+           <section className="space-y-4 rounded-2xl border border-amber-200 bg-amber-50/60 p-5 sm:p-6">
+             <h2 className="text-lg font-semibold text-stone-800">{pago ? 'Registrar otro pago' : 'Registrar primer pago'}</h2>
+-            <PaymentMethodSelector
+-              paymentMethod={registro.metodo}
+-              onPaymentMethodChange={registro.cambiarMetodo}
+-              referenciaPasarela={registro.referencia}
+-              onReferenciaChange={registro.setReferencia}
+-              comprobante={registro.comprobante}
+-              onComprobanteChange={registro.setComprobante}
+-              error={registro.error}
+-              errorReferencia={registro.campos.referencia}
+-              errorComprobante={registro.campos.comprobante}
+-            />
++            <fieldset ref={selector} disabled={registro.enviando} className="min-w-0">
++              <PaymentMethodSelector
++                paymentMethod={registro.metodo}
++                onPaymentMethodChange={registro.cambiarMetodo}
++                referenciaPasarela={registro.referencia}
++                onReferenciaChange={registro.setReferencia}
++                comprobante={registro.comprobante}
++                onComprobanteChange={registro.setComprobante}
++                error={registro.error}
++                errorReferencia={registro.campos.referencia}
++                errorComprobante={registro.campos.comprobante}
++              />
++            </fieldset>
+             <button type="button" onClick={() => void registro.enviar()} disabled={registro.enviando} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-stone-800 px-5 py-3 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-60">
+               {registro.enviando ? 'Registrando…' : 'Registrar pago'}
+             </button>

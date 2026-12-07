@@ -1,5 +1,7 @@
 # Auditoría de pagos por transferencia bancaria
 
+[V7.3](CONSOLIDACION-PAGOS-V7.3.md) documenta el estado vigente de integraciones, la resolución reproducible de V6 y V7.1 y los contratos propuestos para revisión.
+
 La sección V7.2 actualiza el estado de los hallazgos y pruebas históricas de V7. Las correcciones funcionales verificadas están publicadas en V7.1 y siguen pendientes de integración.
 
 Estado: avance V7. Base examinada: `fdef48ab2d56ce54b19bca35ef8fdc4742b5cc9d`. V6 se consideró como entrega pendiente, por separado de los comportamientos de la base. Las conclusiones de código y las pruebas funcionales se distinguen en este documento.
