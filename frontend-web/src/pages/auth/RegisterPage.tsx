@@ -7,12 +7,12 @@ import PasswordInput from '../../components/common/PasswordInput'
 import { useAuth } from '../../hooks/useAuth'
 import { ApiError } from '../../types/api'
 import {
-  CORREO_MAX,
-  NOMBRE_MAX,
   PREFIJO_TELEFONO_EC,
-  filtrarCorreo,
-  filtrarNombre,
-  filtrarTelefonoEcuador,
+  escrituraCorreo,
+  escrituraNombre,
+  escrituraTelefonoEcuador,
+  normalizarCorreo,
+  normalizarEspacios,
   telefonoEcuadorParaApi,
   validarConfirmacionPassword,
   validarCorreo,
@@ -52,8 +52,8 @@ export default function RegisterPage() {
     try {
       // El registro público siempre crea CLIENTE.
       await registrar({
-        nombre_completo: data.fullName,
-        correo: data.email,
+        nombre_completo: normalizarEspacios(data.fullName),
+        correo: normalizarCorreo(data.email),
         telefono: data.phone ? telefonoEcuadorParaApi(data.phone) : null,
         password: data.password,
       })
@@ -113,10 +113,9 @@ export default function RegisterPage() {
             aria-describedby={
               errors.fullName ? 'register-error-fullname' : undefined
             }
-            maxLength={NOMBRE_MAX}
             {...campoNombre}
             onChange={(event) => {
-              event.target.value = filtrarNombre(event.target.value)
+              event.target.value = escrituraNombre(getValues('fullName') ?? '', event.target.value)
               void campoNombre.onChange(event)
             }}
             className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-500 aria-invalid:border-rose-700"
@@ -143,10 +142,9 @@ export default function RegisterPage() {
             aria-describedby={
               errors.email ? 'register-error-email' : undefined
             }
-            maxLength={CORREO_MAX}
             {...campoCorreo}
             onChange={(event) => {
-              event.target.value = filtrarCorreo(event.target.value)
+              event.target.value = escrituraCorreo(getValues('email') ?? '', event.target.value)
               void campoCorreo.onChange(event)
             }}
             className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-500 aria-invalid:border-rose-700"
@@ -177,14 +175,13 @@ export default function RegisterPage() {
               inputMode="numeric"
               placeholder="991234567"
               autoComplete="tel-national"
-              maxLength={9}
               aria-invalid={!!errors.phone}
               aria-describedby={
                 errors.phone ? 'register-error-phone' : 'register-help-phone'
               }
               {...campoTelefono}
               onChange={(event) => {
-                event.target.value = filtrarTelefonoEcuador(event.target.value)
+                event.target.value = escrituraTelefonoEcuador(getValues('phone') ?? '', event.target.value)
                 void campoTelefono.onChange(event)
               }}
               className="min-h-11 w-full rounded-r-lg border border-stone-300 bg-white px-3 text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-500 aria-invalid:border-rose-700"

@@ -2,53 +2,78 @@ import { CORREO_MAX } from './contacto'
 import { NOMBRE_MAX } from './texto'
 
 /**
- * Filtros de entrada: limpian lo que se escribe o se pega para que no entre lo imposible.
- * No reemplazan a los validadores (que siguen decidiendo al enviar); solo evitan que se tecleen
- * caracteres que ningún valor válido puede tener. Se usan en el `onChange` del campo:
+ * Filtros de escritura: bloquean la tecla que no corresponde mientras la persona escribe.
+ * Reglas de diseño (acordadas en la revisión del PR de Login y Registro):
+ *  - Solo se bloquea lo que se TECLEA (un carácter nuevo). Lo que se PEGA, se borra o se autocompleta
+ *    se conserva tal cual: nunca se cambia en silencio la dirección o el nombre de alguien.
+ *  - El validador decide al enviar y explica qué corregir. Estos filtros no lo sustituyen.
  *
- *   onChange={(e) => setValue('nombre', filtrarNombre(e.target.value))}
+ * Uso en el `onChange` de React Hook Form:
+ *
+ *   onChange={(e) => {
+ *     e.target.value = escrituraNombre(getValues('nombre') ?? '', e.target.value)
+ *     void campo.onChange(e)
+ *   }}
  */
 
-/** Nombre: letras de cualquier idioma, marcas (tildes), espacio, apóstrofo, punto y guion; máx. 150. */
-export function filtrarNombre(valor: string): string {
-  return valor
-    .replace(/[^\p{L}\p{M}'’.\- ]/gu, '')
-    .replace(/^[^\p{L}]+/u, '')
-    .replace(/ {2,}/g, ' ')
-    .slice(0, NOMBRE_MAX)
+/**
+ * Si el cambio es un único carácter nuevo y `permitida` no lo acepta, devuelve el valor anterior (se
+ * ignora la tecla). En cualquier otro cambio (pegar, borrar, autocompletar) devuelve el valor nuevo.
+ */
+export function filtrarEscritura(
+  anterior: string,
+  nuevo: string,
+  permitida: (caracter: string, anterior: string) => boolean,
+): string {
+  if (nuevo.length !== anterior.length + 1) return nuevo
+  let i = 0
+  while (i < anterior.length && anterior[i] === nuevo[i]) i++
+  return permitida(nuevo[i], anterior) ? nuevo : anterior
 }
 
-/** Teléfono: dígitos, espacio, paréntesis y guion, con un `+` solo al inicio; máx. 20 (límite de la BD en pedidos). */
-export function filtrarTelefono(valor: string): string {
-  const conMas = valor.trimStart().startsWith('+')
-  const resto = valor.replace(/[^\d ()-]/g, '')
-  return ((conMas ? '+' : '') + resto).slice(0, 20)
+/** Nombre: letras de cualquier idioma, marcas (tildes), espacio, apóstrofo, punto y guion. Empieza con letra. */
+export function escrituraNombre(anterior: string, nuevo: string): string {
+  return filtrarEscritura(anterior, nuevo, (c, antes) => {
+    if (antes.length >= NOMBRE_MAX) return false
+    if (!/[\p{L}\p{M}'’.\- ]/u.test(c)) return false
+    if (antes === '') return /\p{L}/u.test(c)
+    return !(c === ' ' && antes.endsWith(' '))
+  })
 }
 
-/** Correo: minúsculas, sin espacios, solo letras, números y `. _ % + - @`, con una sola `@` y sin puntos seguidos ni al inicio; máx. 150. */
-export function filtrarCorreo(valor: string): string {
-  const limpio = valor.toLowerCase().replace(/[^a-z0-9._%+\-@]/g, '').replace(/\.{2,}/g, '.').replace(/^\./, '')
-  const arroba = limpio.indexOf('@')
-  const unaSola = arroba === -1 ? limpio : limpio.slice(0, arroba + 1) + limpio.slice(arroba + 1).replace(/@/g, '')
-  return unaSola.slice(0, CORREO_MAX)
+/** Correo al registrarse: al teclear solo letras, números y `. _ % + - @` (una sola `@`). */
+export function escrituraCorreo(anterior: string, nuevo: string): string {
+  return filtrarEscritura(anterior, nuevo, (c, antes) => {
+    if (antes.length >= CORREO_MAX) return false
+    if (c === '@') return !antes.includes('@') && antes !== ''
+    return /[A-Za-z0-9._%+-]/.test(c)
+  })
+}
+
+/** Correo al iniciar sesión: solo se ignora el espacio al teclear; no se bloquea ningún símbolo válido. */
+export function escrituraCorreoAcceso(anterior: string, nuevo: string): string {
+  return filtrarEscritura(anterior, nuevo, (c, antes) => antes.length < CORREO_MAX && /\S/.test(c))
 }
 
 /**
- * Teléfono móvil de Ecuador sin el prefijo: solo los 9 dígitos que siguen al `+593`, y empiezan con 9
- * (el 0 inicial de "099…" no va). Pegar "0991234567", "593991234567" o "+593 99 123 4567" deja "991234567".
+ * Pegado de un teléfono de Ecuador: quita separadores y el prefijo (`+593` o `593`) o el 0 inicial para dejar
+ * los 9 dígitos. Si no tiene esa forma, se devuelve sin tocar y lo rechaza el validador.
  */
-export function filtrarTelefonoEcuador(valor: string): string {
-  let digitos = valor.replace(/\D/g, '')
-  if (digitos.startsWith('593') && (valor.trimStart().startsWith('+') || digitos.length > 9)) digitos = digitos.slice(3)
-  digitos = digitos.replace(/^0+/, '')
-  if (digitos && digitos[0] !== '9') return ''
-  return digitos.slice(0, 9)
+export function limpiarTelefonoEcuadorPegado(valor: string): string {
+  let t = valor.replace(/[\s().-]/g, '')
+  if (t.startsWith('+593')) t = t.slice(4)
+  else if (/^593\d{9}$/.test(t)) t = t.slice(3)
+  if (/^0\d{9}$/.test(t)) t = t.slice(1)
+  return t
 }
 
 /**
- * Correo en el inicio de sesión: solo minúsculas, sin espacios y con el tope de longitud. No quita símbolos:
- * una cuenta existente puede tener cualquier carácter que permita `validarCorreo`, y el login no debe impedírselo.
+ * Teléfono móvil de Ecuador sin el prefijo `+593`: al teclear solo dígitos, el primero 9 y hasta 9 en total
+ * (el 0 inicial no va). Al pegar se acepta con o sin prefijo o 0 y se deja en 9 dígitos si tiene esa forma.
  */
-export function filtrarCorreoAcceso(valor: string): string {
-  return valor.replace(/\s/g, '').toLowerCase().slice(0, CORREO_MAX)
+export function escrituraTelefonoEcuador(anterior: string, nuevo: string): string {
+  if (nuevo.length === anterior.length + 1) {
+    return filtrarEscritura(anterior, nuevo, (c, antes) => /\d/.test(c) && antes.length < 9 && (antes !== '' || c === '9'))
+  }
+  return limpiarTelefonoEcuadorPegado(nuevo)
 }

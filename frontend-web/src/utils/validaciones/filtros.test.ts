@@ -1,96 +1,109 @@
 import { describe, expect, it } from 'vitest'
-import { filtrarCorreo, filtrarCorreoAcceso, filtrarNombre, filtrarTelefono, filtrarTelefonoEcuador } from './filtros'
-import { telefonoEcuadorParaApi, validarCorreo, validarNombrePersona, validarTelefono, validarTelefonoEcuador } from './index'
+import {
+  escrituraCorreo,
+  escrituraCorreoAcceso,
+  escrituraNombre,
+  escrituraTelefonoEcuador,
+  filtrarEscritura,
+  limpiarTelefonoEcuadorPegado,
+} from './filtros'
+import { telefonoEcuadorParaApi, validarCorreo, validarTelefono, validarTelefonoEcuador } from './index'
 
-describe('filtrarNombre', () => {
-  it('quita números y símbolos', () => {
-    expect(filtrarNombre('32432')).toBe('')
-    expect(filtrarNombre('Ana123 Pérez!')).toBe('Ana Pérez')
+/** Simula teclear un carácter al final. */
+const teclear = (fn: (a: string, n: string) => string, antes: string, c: string) => fn(antes, antes + c)
+
+describe('filtrarEscritura', () => {
+  it('solo bloquea un carácter nuevo; pegar, borrar y autocompletar se conservan', () => {
+    const soloLetras = (c: string) => /[a-z]/.test(c)
+    expect(filtrarEscritura('ab', 'ab1', soloLetras)).toBe('ab')
+    expect(filtrarEscritura('ab', 'abc', soloLetras)).toBe('abc')
+    expect(filtrarEscritura('ab', 'ab123', soloLetras)).toBe('ab123')
+    expect(filtrarEscritura('abc', 'ab', soloLetras)).toBe('ab')
   })
-  it('conserva tildes, ñ, apóstrofo, punto y guion', () => {
-    expect(filtrarNombre("José Núñez O'Brien-Ruiz Jr.")).toBe("José Núñez O'Brien-Ruiz Jr.")
-  })
-  it('no empieza con espacio ni símbolo y colapsa espacios dobles', () => {
-    expect(filtrarNombre('  -Ana   Luz')).toBe('Ana Luz')
-  })
-  it('limita a 150 caracteres', () => {
-    expect(filtrarNombre('a'.repeat(200))).toHaveLength(150)
-  })
-  it('lo que deja pasar es válido para el validador', () => {
-    expect(validarNombrePersona(filtrarNombre('María  Pérez 99 <x>'))).toBe(true)
+  it('detecta el carácter insertado en medio del texto', () => {
+    expect(filtrarEscritura('ac', 'a1c', (c) => /[a-z]/.test(c))).toBe('ac')
+    expect(filtrarEscritura('ac', 'abc', (c) => /[a-z]/.test(c))).toBe('abc')
   })
 })
 
-describe('filtrarTelefono', () => {
-  it('quita letras y símbolos', () => {
-    expect(filtrarTelefono('dafsfasdf')).toBe('')
-    expect(filtrarTelefono('099abc 123.4567')).toBe('099 1234567')
+describe('escrituraNombre', () => {
+  it('bloquea números y símbolos al teclear', () => {
+    expect(teclear(escrituraNombre, '', '3')).toBe('')
+    expect(teclear(escrituraNombre, 'Ana', '3')).toBe('Ana')
+    expect(teclear(escrituraNombre, 'Ana', '@')).toBe('Ana')
   })
-  it('permite el + solo al inicio y los separadores válidos', () => {
-    expect(filtrarTelefono('+593 (99) 123-4567')).toBe('+593 (99) 123-4567')
-    expect(filtrarTelefono('099+123')).toBe('099123')
-    expect(filtrarTelefono('++593')).toBe('+593')
+  it('deja tildes, ñ, apóstrofo, punto y guion; no empieza con espacio ni símbolo', () => {
+    expect(teclear(escrituraNombre, 'Jos', 'é')).toBe('José')
+    expect(teclear(escrituraNombre, 'Nú', 'ñ')).toBe('Núñ')
+    expect(teclear(escrituraNombre, 'O', "'")).toBe("O'")
+    expect(teclear(escrituraNombre, '', ' ')).toBe('')
+    expect(teclear(escrituraNombre, 'Ana ', ' ')).toBe('Ana ')
   })
-  it('limita a 20 caracteres', () => {
-    expect(filtrarTelefono('1'.repeat(40))).toHaveLength(20)
-  })
-  it('lo que deja pasar es válido para el validador', () => {
-    expect(validarTelefono(filtrarTelefono('(099) 123-4567 ext'))).toBe(true)
-  })
-})
-
-describe('filtrarCorreo', () => {
-  it('pasa a minúsculas y quita espacios y símbolos', () => {
-    expect(filtrarCorreo("rdgfdsg{}''//'''///")).toBe('rdgfdsg')
-    expect(filtrarCorreo(' Ana.Perez+x@Correo.COM ')).toBe('ana.perez+x@correo.com')
-  })
-  it('no deja puntos seguidos ni al inicio', () => {
-    expect(filtrarCorreo('..ana...perez@x.com')).toBe('ana.perez@x.com')
-  })
-  it('deja una sola @', () => {
-    expect(filtrarCorreo('a@b@c.com')).toBe('a@bc.com')
-  })
-  it('limita a 150 caracteres', () => {
-    expect(filtrarCorreo('a'.repeat(200))).toHaveLength(150)
-  })
-  it('un correo escrito con normalidad pasa intacto y es válido', () => {
-    expect(filtrarCorreo('ana@correo.com')).toBe('ana@correo.com')
-    expect(validarCorreo(filtrarCorreo('Ana@Correo.com'))).toBe(true)
+  it('un nombre pegado con números se conserva y lo rechaza el validador', async () => {
+    const { validarNombrePersona } = await import('./index')
+    const pegado = escrituraNombre('', 'Ana 2')
+    expect(pegado).toBe('Ana 2')
+    expect(typeof validarNombrePersona(pegado)).toBe('string')
   })
 })
 
-describe('filtrarTelefonoEcuador', () => {
-  it('quita letras y símbolos', () => {
-    expect(filtrarTelefonoEcuador('dsfasdf')).toBe('')
-    expect(filtrarTelefonoEcuador('99-123 4567')).toBe('991234567')
+describe('escrituraCorreo (registro)', () => {
+  it('bloquea al teclear los símbolos que ningún correo real usa', () => {
+    expect(teclear(escrituraCorreo, 'ana', '{')).toBe('ana')
+    expect(teclear(escrituraCorreo, 'ana', "'")).toBe('ana')
+    expect(teclear(escrituraCorreo, 'ana', ' ')).toBe('ana')
   })
-  it('no admite el 0 inicial ni otro dígito que no sea 9 al empezar', () => {
-    expect(filtrarTelefonoEcuador('0991234567')).toBe('991234567')
-    expect(filtrarTelefonoEcuador('00991234567')).toBe('991234567')
-    expect(filtrarTelefonoEcuador('5')).toBe('')
-    expect(filtrarTelefonoEcuador('8123')).toBe('')
+  it('deja . _ % + - y una sola @ (no al inicio)', () => {
+    for (const c of ['.', '_', '%', '+', '-']) expect(teclear(escrituraCorreo, 'ana', c)).toBe(`ana${c}`)
+    expect(teclear(escrituraCorreo, 'ana', '@')).toBe('ana@')
+    expect(teclear(escrituraCorreo, 'ana@x', '@')).toBe('ana@x')
+    expect(teclear(escrituraCorreo, '', '@')).toBe('')
   })
-  it('al pegar con el prefijo país deja solo los 9 dígitos', () => {
-    expect(filtrarTelefonoEcuador('+593 99 123 4567')).toBe('991234567')
-    expect(filtrarTelefonoEcuador('593991234567')).toBe('991234567')
-  })
-  it('limita a 9 dígitos', () => {
-    expect(filtrarTelefonoEcuador('9912345678999')).toBe('991234567')
+  it('un correo pegado NUNCA se modifica: se conserva y decide el validador', () => {
+    for (const pegado of ["o'brien+x@correo.com", 'josé@correo.com', 'Ana@Correo.COM', ' ana@correo.com']) {
+      expect(escrituraCorreo('', pegado)).toBe(pegado)
+    }
+    expect(validarCorreo("o'brien+x@correo.com")).toBe(true)
+    expect(typeof validarCorreo('josé@correo.com')).toBe('string')
   })
 })
 
-describe('validarTelefonoEcuador', () => {
-  it('acepta 9 dígitos que empiezan con 9', () => {
-    expect(validarTelefonoEcuador('991234567')).toBe(true)
+describe('escrituraCorreoAcceso (login)', () => {
+  it('solo ignora el espacio al teclear; ningún símbolo válido', () => {
+    expect(teclear(escrituraCorreoAcceso, 'ana', ' ')).toBe('ana')
+    expect(teclear(escrituraCorreoAcceso, 'o', "'")).toBe("o'")
+    expect(teclear(escrituraCorreoAcceso, 'a', '!')).toBe('a!')
   })
-  it.each(['99123456', '0991234567', '891234567', '99123456a', '9912345678'])('rechaza %s', (valor) => {
-    expect(typeof validarTelefonoEcuador(valor)).toBe('string')
+  it('un correo pegado con espacios interiores se conserva y el validador lo rechaza', () => {
+    const pegado = escrituraCorreoAcceso('', 'ana @correo.com')
+    expect(pegado).toBe('ana @correo.com')
+    expect(validarCorreo(pegado)).toBe('El correo no puede contener espacios.')
   })
-  it('vacío: obligatorio por defecto y opcional si se indica', () => {
-    expect(validarTelefonoEcuador('')).toBe('El teléfono es obligatorio.')
-    expect(validarTelefonoEcuador('', { obligatorio: false })).toBe(true)
+})
+
+describe('escrituraTelefonoEcuador', () => {
+  it('al teclear: solo dígitos, el primero 9, hasta 9', () => {
+    expect(teclear(escrituraTelefonoEcuador, '', 'd')).toBe('')
+    expect(teclear(escrituraTelefonoEcuador, '', '0')).toBe('')
+    expect(teclear(escrituraTelefonoEcuador, '', '5')).toBe('')
+    expect(teclear(escrituraTelefonoEcuador, '', '9')).toBe('9')
+    expect(teclear(escrituraTelefonoEcuador, '99', 'x')).toBe('99')
+    expect(teclear(escrituraTelefonoEcuador, '99123', '4')).toBe('991234')
+    expect(teclear(escrituraTelefonoEcuador, '991234567', '8')).toBe('991234567')
   })
-  it('el valor para la API cumple el CHECK de la BD y el validador general', () => {
+  it('al pegar con prefijo, con 0 o con separadores deja los 9 dígitos', () => {
+    expect(escrituraTelefonoEcuador('', '+593991234567')).toBe('991234567')
+    expect(escrituraTelefonoEcuador('', '+593 99 123 4567')).toBe('991234567')
+    expect(escrituraTelefonoEcuador('', '593991234567')).toBe('991234567')
+    expect(escrituraTelefonoEcuador('', '0991234567')).toBe('991234567')
+    expect(escrituraTelefonoEcuador('', '(099) 123-4567')).toBe('991234567')
+  })
+  it('un número pegado que no es móvil se conserva y lo rechaza el validador (no se borra)', () => {
+    expect(escrituraTelefonoEcuador('', '042345678')).toBe('042345678')
+    expect(typeof validarTelefonoEcuador('042345678')).toBe('string')
+    expect(escrituraTelefonoEcuador('', '+14155550123')).toBe('+14155550123')
+  })
+  it('el valor para la API cumple el CHECK de la BD', () => {
     const api = telefonoEcuadorParaApi('991234567')
     expect(api).toBe('+593991234567')
     expect(/^\+?[0-9]{7,15}$/.test(api)).toBe(true)
@@ -98,14 +111,9 @@ describe('validarTelefonoEcuador', () => {
   })
 })
 
-describe('filtrarCorreoAcceso', () => {
-  it('no quita ningún carácter que el validador acepte', () => {
-    const correo = "o'brien+ventas_1!#$%&*/=?^`{|}~-x@correo.com"
-    expect(validarCorreo(correo)).toBe(true)
-    expect(filtrarCorreoAcceso(correo)).toBe(correo)
-  })
-  it('quita espacios, pasa a minúsculas y limita a 150', () => {
-    expect(filtrarCorreoAcceso(' Ana @Correo.COM ')).toBe('ana@correo.com')
-    expect(filtrarCorreoAcceso('a'.repeat(200))).toHaveLength(150)
+describe('limpiarTelefonoEcuadorPegado', () => {
+  it('no toca lo que no tiene forma de móvil de Ecuador', () => {
+    expect(limpiarTelefonoEcuadorPegado('abc')).toBe('abc')
+    expect(limpiarTelefonoEcuadorPegado('12345')).toBe('12345')
   })
 })
