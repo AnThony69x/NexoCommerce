@@ -66,7 +66,7 @@ export default function Header() {
     if (!menuMovil) return
     function alPulsar(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        setMenuMovil(false)
+        setMenuMovilEn(null)
         botonMenuMovil.current?.focus()
       }
     }
