@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSeo } from '../../hooks/useSeo'
-import { useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import BackButton from '../../components/common/BackButton'
 import ProductGallery from '../../components/catalog/ProductGallery'
 import ProductCustomization from '../../components/catalog/ProductCustomization'
@@ -54,6 +54,8 @@ function EsqueletoDetalle() {
 export default function ProductDetailPage() {
   const { addItem, error: errorCarrito } = useCart()
   const { user } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
   const [configuracion, setConfiguracion] = useState<CartItemConfiguration>({})
   const { id } = useParams()
   const idProducto = Number(id ?? '')
@@ -169,8 +171,13 @@ export default function ProductDetailPage() {
                 && !configuracion.plantilla_diseno_id
                 && !configuracion.diseno_personalizado_id}
               descripción={product.descripcion}
-              onAddToCart={(quantity) =>
-                addItem(
+              onAddToCart={(quantity) => {
+                // Sin sesión no hay carrito: se pide ingresar y se vuelve a este producto.
+                if (!user) {
+                  navigate('/login', { state: { from: location.pathname + location.search } })
+                  return
+                }
+                return addItem(
                   {
                     id: String(product.id),
                     nombre: product.nombre,
@@ -182,7 +189,7 @@ export default function ProductDetailPage() {
                   quantity,
                   configuracion,
                 )
-              }
+              }}
             >
               <ProductCustomization
                 product={product}

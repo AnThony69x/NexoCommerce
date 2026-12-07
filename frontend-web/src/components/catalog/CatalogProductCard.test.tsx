@@ -1,10 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import CatalogProductCard from './CatalogProductCard'
 
-const addItem = vi.fn()
-vi.mock('../../hooks/useCart', () => ({ useCart: () => ({ addItem }) }))
 
 const abrir = (props: Partial<React.ComponentProps<typeof CatalogProductCard>> = {}) =>
   render(
@@ -14,10 +12,6 @@ const abrir = (props: Partial<React.ComponentProps<typeof CatalogProductCard>> =
   )
 
 describe('CatalogProductCard', () => {
-  beforeEach(() => {
-    addItem.mockReset()
-  })
-
   it('muestra nombre, categoría y precio, y enlaza al detalle', () => {
     abrir()
     expect(screen.getByRole('heading', { name: 'Torta de limón' })).toBeTruthy()
@@ -26,23 +20,16 @@ describe('CatalogProductCard', () => {
     expect(screen.getAllByRole('link').every((a) => a.getAttribute('href') === '/productos/7')).toBe(true)
   })
 
-  it('agrega una unidad al carrito sin navegar, con el id como texto y el stock sin límite si es null', () => {
-    abrir({ stock: null })
-    fireEvent.click(screen.getByRole('button', { name: 'Agregar Torta de limón al carrito' }))
-    expect(addItem).toHaveBeenCalledTimes(1)
-    const [producto, cantidad] = addItem.mock.calls[0]
-    expect(producto).toMatchObject({ id: '7', nombre: 'Torta de limón', precioUnitario: 12.5, categoría: 'Tortas' })
-    expect(typeof producto.stock).toBe('number')
-    expect(cantidad).toBe(1)
+  it('el botón del carrito lleva al detalle del producto, donde se agrega', () => {
+    abrir()
+    const boton = screen.getByRole('link', { name: 'Ver Torta de limón y agregar al carrito' })
+    expect(boton.getAttribute('href')).toBe('/productos/7')
   })
 
-  it('agotado: muestra la insignia y no permite agregar', () => {
+  it('agotado: muestra la insignia', () => {
     abrir({ stock: 0 })
     expect(screen.getByText('Agotado')).toBeTruthy()
-    const boton = screen.getByRole('button', { name: /Agregar/ }) as HTMLButtonElement
-    expect(boton.disabled).toBe(true)
-    fireEvent.click(boton)
-    expect(addItem).not.toHaveBeenCalled()
+    expect((screen.getByRole('button', { name: /Agregar/ }) as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('en productos personalizables ofrece "Ver y personalizar" en vez del botón de carrito', () => {
