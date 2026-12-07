@@ -26,6 +26,11 @@ describe('mensajeDeError', () => {
     expect(mensajeDeError(new ApiError(400, 'Detalle interno'), 'Texto propio')).toBe('Texto propio')
   })
 
+  it('con código de negocio usa el texto propio o el mensaje curado del backend', () => {
+    expect(mensajeDeError(new ApiError(400, 'x', undefined, 'CAR_SIN_STOCK'))).toContain('stock')
+    expect(mensajeDeError(new ApiError(400, 'El pedido ya está pagado.', undefined, 'PAG_PEDIDO_NO_PENDIENTE'))).toBe('El pedido ya está pagado.')
+  })
+
   it('maneja errores que no son de la API', () => {
     expect(mensajeDeError(new Error('Falló algo'))).toBe('No se pudo completar la acción. Inténtalo de nuevo.')
     expect(mensajeDeError('???', 'Por defecto')).toBe('Por defecto')
@@ -43,6 +48,11 @@ describe('erroresDeServidor', () => {
     expect(erroresDeServidor(raro(null))).toEqual({})
     expect(erroresDeServidor(raro(['a']))).toEqual({})
     expect(erroresDeServidor(raro({ a: null, b: 5, c: 'texto', d: [null, 'ok'] }))).toEqual({ c: ['texto'], d: ['ok'] })
+  })
+
+  it('reemplaza los mensajes técnicos o sin traducir del servidor', () => {
+    const e = new ApiError(422, 'x', { a: ['The a field is required.', 'SQLSTATE[23505] duplicado'], b: ['Ya existe una cuenta con ese correo.'] })
+    expect(erroresDeServidor(e)).toEqual({ a: ['El valor ingresado no es válido.', 'El valor ingresado no es válido.'], b: ['Ya existe una cuenta con ese correo.'] })
   })
 
   it('solo lee errores de campo en 422', () => {

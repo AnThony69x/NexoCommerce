@@ -23,11 +23,18 @@ const MENSAJES_ESTADO: Record<number, string> = {
 /** Mensaje final para el usuario, a partir de cualquier error capturado. */
 export function mensajeDeError(error: unknown, porDefecto = 'No se pudo completar la acción. Inténtalo de nuevo.'): string {
   if (error instanceof ApiError) {
-    if (error.codigoError && MENSAJES_CODIGO[error.codigoError]) return MENSAJES_CODIGO[error.codigoError]
-    // Nunca el texto crudo del servidor (podría traer detalles internos): solo textos propios por estado.
+    // Con código de negocio, el mensaje ya viene curado por el backend (el interceptor de api.ts lo conserva solo en ese caso).
+    if (error.codigoError && error.status < 500) return MENSAJES_CODIGO[error.codigoError] ?? error.message
+    // Sin código nunca se muestra el texto del servidor (podría traer detalles internos): solo textos propios por estado.
     return MENSAJES_ESTADO[error.status] ?? (error.status >= 500 ? MENSAJES_ESTADO[500] : porDefecto)
   }
   return porDefecto
+}
+
+/** Texto de campo apto para mostrar: descarta los mensajes técnicos o sin traducir del servidor. */
+function mensajeCampoSeguro(mensaje: string): string {
+  const tecnico = /^The\b/.test(mensaje) || /SQLSTATE|Exception|stack|\bat \//i.test(mensaje) || mensaje.length > 200
+  return tecnico ? 'El valor ingresado no es válido.' : mensaje
 }
 
 /**
@@ -44,7 +51,7 @@ export function erroresDeServidor(error: unknown): Record<string, string[]> {
     const mensajes = (Array.isArray(valor) ? valor : [valor]).filter(
       (m): m is string => typeof m === 'string' && m.trim() !== '',
     )
-    if (mensajes.length > 0) resultado[campo] = mensajes
+    if (mensajes.length > 0) resultado[campo] = mensajes.map(mensajeCampoSeguro)
   }
   return resultado
 }
