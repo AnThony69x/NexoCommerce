@@ -109,8 +109,12 @@ export default function CheckoutPage() {
         setErrorPedido('El precio cambió. Revisa el total actualizado y confirma de nuevo.')
         return
       }
-      // Los errores 422 se pegan a su campo; el resto se muestra como resumen.
-      const sueltos = aplicarErroresServidor(methods.setError, falla, {
+      // Los errores 422 se pegan a su campo (el foco va al primero); el resto se muestra como resumen.
+      let yaEnfocado = false
+      const sueltos = aplicarErroresServidor<keyof DeliveryFormData>((campo, error) => {
+        methods.setError(campo, error, { shouldFocus: !yaEnfocado })
+        yaEnfocado = true
+      }, falla, {
         telefono_contacto: 'telefono',
         direccion_entrega: 'direccion',
         fecha_entrega: 'fechaEntrega',
