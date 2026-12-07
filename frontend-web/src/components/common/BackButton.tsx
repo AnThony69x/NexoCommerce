@@ -32,7 +32,7 @@ export default function BackButton({ fallback = '/' }: BackButtonProps) {
     <button
       type="button"
       onClick={handleBack}
-      className="group inline-flex items-center gap-1.5 rounded text-sm font-medium text-stone-500 transition-colors hover:text-rose-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/40"
+      className="group inline-flex items-center gap-1.5 rounded text-sm font-medium text-brown-soft transition-colors hover:text-rose-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/40"
     >
       <IconoVivo Icono={ArrowLeftIcon} size={16} />
       Volver

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { m, useReducedMotion } from 'motion/react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useCart } from '../../hooks/useCart'
@@ -254,7 +254,7 @@ export default function Header() {
           )}
 
           <Link to="/carrito" aria-label={`Carrito, ${totalItems} productos`} className={`relative ${BOTON_ICONO}`}>
-            <motion.span
+            <m.span
               key={agregados}
               initial={agregados > 0 && !reducirMovimiento ? { scale: 1.45, rotate: -12 } : false}
               animate={{ scale: 1, rotate: 0 }}
@@ -262,7 +262,7 @@ export default function Header() {
               className="flex"
             >
               {ICONO_CARRITO}
-            </motion.span>
+            </m.span>
             {totalItems > 0 && (
               <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-brand-dark px-1 text-xs font-semibold text-white">
                 {totalItems}
