@@ -40,18 +40,18 @@ El compañero planteó, con razón, que el sistema de validaciones y errores se 
 - [x] Acuerdo de validaciones v2 aceptado por las dos zonas (la zona B marca su casilla)
 - [x] **V1 a V5** — Núcleo de validadores, manejo de errores, cambio del 401 en `api.ts`, componentes y pruebas (192 pruebas en verde)
 - [x] **V6** — PR único del núcleo (rama `frontend-web/validaciones`) a `feat/desarrollo`, aprobado por la zona B (#27, integrado)
-- [~] **V7** — Aplicación de las validaciones en los formularios de la tienda (hecho en checkout, personalización y buscador del catálogo; falta confirmar `ProductInfo`/`CartItem` y la prueba con el backend real)
+- [x] **V7** — Aplicación de las validaciones en los formularios de la tienda (checkout, personalización y buscador del catálogo; `ProductInfo` y `CartItem` no tienen campo de texto; checkout probado por API contra el backend local y con pruebas)
 - [x] **V8** — Guía de adopción para la zona B (`GUIA-VALIDACIONES.md`)
-- [ ] *(zona B)* Corrección del cambio de contraseña del perfil y PR del CI para `feat/desarrollo`
+- [x] *(zona B)* Corrección del cambio de contraseña del perfil y PR del CI para `feat/desarrollo` (#28 y #29, integrados)
 - [x] **Fase 0** — Completar tokens y componentes base (hecho: `Insignia`, `EncabezadoSeccion` y la sección 8; los tokens nuevos de `index.css` no hicieron falta, porque las clases de Tailwind ya son consistentes y es un archivo compartido)
 - [x] **Fase 1** — Unificar pantallas viejas (héroes, carrito, checkout, info, 404)
 - [x] **Fase 2** — Rediseño del Detalle de producto
 - [x] **Fase 3** — Pulido de Catálogo y tarjetas
 - [x] **Fase 4** — Navegación y móvil (hecho: hamburguesa y panel móvil, header pegado, filtros plegables, pie en 2 columnas; revisado a 320 y 768 px en Inicio, Catálogo, Detalle y Carrito. Safe-area: no hace falta, porque sin `viewport-fit=cover` el navegador ya respeta la barra inferior de iPhone, y cambiar el `viewport` de `index.html` (archivo compartido) no aporta nada hoy)
-- [ ] **Fase 6** — Accesibilidad y rendimiento
+- [~] **Fase 6** — Accesibilidad y rendimiento (hecho todo lo de código; falta medir Lighthouse, el recorrido con teclado y `srcset`/WebP, que depende del backend)
 - [x] **Fase 5** — Movimiento y microinteracciones
 - [x] **Fase 7** — QA visual y cierre (PR final a `feat/desarrollo`: #30)
-- [ ] `feat/desarrollo` → `main` (con CI en verde y revisión del compañero)
+- [ ] `feat/desarrollo` → `main` (con CI en verde y revisión del compañero). Ya están integrados #27, #28, #29, #30, #31, #32 y #33; falta la zona B (Productos y Categorías en adelante), los datos reales de la tienda (Envíos, Preguntas, Contacto, dominio e imagen para el SEO) y la Fase 6
 
 ## 1. Cómo se evaluó
 
@@ -321,6 +321,10 @@ Observaciones de la zona B al revisar el #30, que no impidieron integrarlo. Se r
 - [x] **Contraste del botón Volver** (`BackButton`, compartido con la zona B, aprobado por ellos): de `stone-500` (4,5) a `brown-soft` (5,4 sobre crema y 5,8 sobre blanco); mismas propiedades y comportamiento.
 - [x] **Datos del plan** actualizados (cantidad de pruebas).
 - [x] **Rama `frontend-web/tienda-2`:** SEO básico (Open Graph, descripción por página, datos estructurados `Product`, `robots.txt`) y carga diferida de animaciones (`LazyMotion`).
+
+## 8c. Entrega a `main`
+
+La salida de `feat/desarrollo` a `main` la hace el compañero (no la zona A) con la lista de [`LISTA-SALIDA-A-MAIN.md`](LISTA-SALIDA-A-MAIN.md). Lo que queda fuera de la tienda está especificado en [`PENDIENTES-OTRAS-ZONAS.md`](PENDIENTES-OTRAS-ZONAS.md). Hecho en la zona A tras la Fase 7: pruebas de la tienda (carrito, catálogo, galería, Inicio, páginas informativas), validación de entrega y cantidad unificada en el núcleo, prueba de accesibilidad básica y SEO.
 
 ## 9. Riesgos
 
