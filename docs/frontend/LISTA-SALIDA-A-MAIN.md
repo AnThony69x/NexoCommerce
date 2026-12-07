@@ -2,7 +2,7 @@
 
 Documento de entrega para quien haga el paso a `main`. **Nada de esto se ejecuta desde la zona A**: `main` no se toca hasta que esta lista esté completa y las dos zonas confirmen.
 
-Estado de partida: `feat/desarrollo` ya integra los PR #27 a #33 (núcleo de validaciones y errores, CI para PR, zona B inicial, tienda completa, SEO, animaciones diferidas, filtros de Login y Registro).
+Estado de partida: `feat/desarrollo` ya integra los PR #27 a #33 (núcleo de validaciones y errores, CI para PR, zona B inicial, tienda completa, SEO, animaciones diferidas, filtros de Login y Registro) y los PR #35 a #39 (pruebas de la tienda, validación de entrega y cantidad en el núcleo, accesibilidad básica, validador de imagen genérico y flujo de trabajo). Falta integrar las entregas V1, V2 y V3 de la zona B y lo que siga (V4 en adelante).
 
 ## 1. Estado del código
 - [ ] `feat/desarrollo` al día con `main` (traer `main` a `feat/desarrollo`, no al revés, y resolver ahí cualquier conflicto).
