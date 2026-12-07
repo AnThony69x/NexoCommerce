@@ -36,7 +36,7 @@ const SECCION: Record<ProductoTipo, { etiqueta: string; to: string }> = {
 /** Marcador de espacio mientras llega el producto: misma forma que la página final. */
 function EsqueletoDetalle() {
   return (
-    <div role="status" className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+    <div role="status" className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
       <span className="sr-only">Cargando producto…</span>
       <Esqueleto className="aspect-square rounded-3xl" />
       <div className="space-y-5">
@@ -156,8 +156,8 @@ export default function ProductDetailPage() {
           ]}
         />
 
-        <section className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
-          <div className="lg:sticky lg:top-6 lg:self-start">
+        <section className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
+          <div className="lg:sticky lg:top-24 lg:self-start">
             <ProductGallery images={imagenesGaleria} />
           </div>
 

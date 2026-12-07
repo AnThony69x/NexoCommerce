@@ -75,11 +75,7 @@ export default function ProductCustomization({
       <h2 className="font-display text-xl font-semibold text-brown sm:text-2xl">
         Personaliza tu producto
       </h2>
-      <p className="mt-3 text-base leading-7 text-brown-soft">
-        Las opciones disponibles corresponden a las configuraciones registradas para este producto.
-      </p>
-
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {product.torta && (
           <>
             <p className="text-sm text-brown-soft">Sabor: <span className="font-medium text-brown">{product.torta.sabor}</span></p>
