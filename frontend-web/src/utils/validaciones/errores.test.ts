@@ -19,8 +19,11 @@ describe('mensajeDeError', () => {
     expect(mensajeDeError(new ApiError(422, 'The given data was invalid.'))).toContain('Revisa los datos')
   })
 
-  it('en otros 4xx deja pasar el mensaje legible del backend', () => {
-    expect(mensajeDeError(new ApiError(400, 'Stock insuficiente.'))).toBe('Stock insuficiente.')
+  it('en 4xx no muestra el texto crudo del backend: usa el del estado o el de por defecto', () => {
+    expect(mensajeDeError(new ApiError(409, 'SQLSTATE[23505] llave duplicada en users_email_key'))).toBe(
+      'Esta acción ya se realizó o entra en conflicto con otra. Recarga e inténtalo de nuevo.',
+    )
+    expect(mensajeDeError(new ApiError(400, 'Detalle interno'), 'Texto propio')).toBe('Texto propio')
   })
 
   it('maneja errores que no son de la API', () => {

@@ -74,6 +74,13 @@ describe('apiClient: errores 401', () => {
     },
   )
 
+  it('un 401 en una URL absoluta de otro origen sí expira la sesión', async () => {
+    responderCon(401, { success: false })
+    await apiClient.post('https://otro-servidor.example/auth/login', {}).catch(() => undefined)
+    expect(cargarToken()).toBeNull()
+    expect(alExpirar).toHaveBeenCalledTimes(1)
+  })
+
   it('en 5xx nunca muestra el texto del servidor', async () => {
     responderCon(500, { success: false, message: 'SQLSTATE[08006] conexión rechazada en 10.0.0.5' })
     const error = await apiClient.get('/productos').catch((e: unknown) => e)

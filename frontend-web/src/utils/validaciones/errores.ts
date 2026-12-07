@@ -24,11 +24,8 @@ const MENSAJES_ESTADO: Record<number, string> = {
 export function mensajeDeError(error: unknown, porDefecto = 'No se pudo completar la acción. Inténtalo de nuevo.'): string {
   if (error instanceof ApiError) {
     if (error.codigoError && MENSAJES_CODIGO[error.codigoError]) return MENSAJES_CODIGO[error.codigoError]
-    // En 4xx de negocio el backend manda un mensaje legible; en 5xx se usa uno propio.
-    if (error.status >= 500 || error.status === 0) return MENSAJES_ESTADO[error.status] ?? MENSAJES_ESTADO[500]
-    if (error.status === 422 || !error.message) return MENSAJES_ESTADO[error.status] ?? porDefecto
-    // 4xx de negocio: texto legible del backend, solo si es un texto corto.
-    return typeof error.message === 'string' && error.message.length <= 200 ? error.message : (MENSAJES_ESTADO[error.status] ?? porDefecto)
+    // Nunca el texto crudo del servidor (podría traer detalles internos): solo textos propios por estado.
+    return MENSAJES_ESTADO[error.status] ?? (error.status >= 500 ? MENSAJES_ESTADO[500] : porDefecto)
   }
   return porDefecto
 }
