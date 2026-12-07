@@ -47,7 +47,7 @@ import { validarTelefono } from '../../utils/validaciones'
 | Comentario | `validarComentario` | 2.000 es regla solo del frontend |
 | Referencia de pago | `validarReferenciaPago` | 4 a 255 |
 | Cantidad / monto | `validarCantidad(v, stock)` / `validarMonto` | |
-| Imagen / comprobante | `validarImagenDiseno` / `validarComprobante` | tipo, extensión y 5 MB |
+| Imagen / comprobante | `validarImagen(archivo, 'La portada')` (mensaje con el nombre del campo), `validarImagenDiseno` (diseño del cliente) y `validarComprobante` | tipo, extensión y 5 MB |
 | Cédula / RUC | `validarCedulaEcuador` / `validarRucEcuador` | **solo frontend**: el backend no guarda el dato todavía; es una heurística, no para bloquear sin permitir corregir |
 
 ## 4. Errores de la API
