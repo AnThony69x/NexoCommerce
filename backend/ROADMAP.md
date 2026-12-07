@@ -217,6 +217,8 @@ No existen `opciones_personalizacion`, `valores_personalizacion`, `slug` ni `sto
 
 ## FASE 6: Publicaciones
 
+- [x] Corregir reactivacion de publicaciones archivadas y conservar la fecha original. PostgreSQL local: 9 pruebas y 80 aserciones. (Completado: 2026-12-07 02:57)
+
 Estado: Completado (2026-09-23 23:24)
 Dependencias: Fase 2, Fase 4
 Especificacion: [11-publicaciones.spec.md](../docs/04-api/specs/11-publicaciones.spec.md)

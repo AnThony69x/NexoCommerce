@@ -13,6 +13,7 @@ use App\Infraestructura\Persistencia\Eloquent\Modelos\UsuarioModelo;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -207,6 +208,36 @@ class PublicacionesTest extends TestCase
         $this->withHeaders(['Authorization' => ''])->getJson("/api/v1/publicaciones/{$publicacion->id}")
             ->assertNotFound()
             ->assertJsonPath('codigo_error', 'PUB_NO_ENCONTRADA');
+    }
+
+    public function test_reactivar_publicacion_archivada_preserva_fecha_y_reaparece_en_listado_publico(): void
+    {
+        $fechaOriginal = now()->subDays(3)->startOfSecond();
+        $publicacion = PublicacionModelo::factory()->create([
+            'estado' => 'ARCHIVADA',
+            'publicada_en' => $fechaOriginal,
+        ]);
+        $admin = $this->tokenAdmin();
+        $rutaAdmin = "/api/v1/admin/publicaciones/{$publicacion->id}";
+
+        $this->getJson("/api/v1/publicaciones/{$publicacion->id}")->assertNotFound();
+        $this->putJson($rutaAdmin, ['activo' => true])->assertUnauthorized();
+        $this->withToken($this->tokenCliente())->putJson($rutaAdmin, ['activo' => true])->assertForbidden();
+        Auth::forgetGuards();
+
+        $this->withToken($admin)->putJson($rutaAdmin, ['activo' => true])
+            ->assertOk()
+            ->assertJsonPath('data.id', $publicacion->id)
+            ->assertJsonPath('data.activo', true);
+
+        $publicacion->refresh();
+        $this->assertSame('PUBLICADA', $publicacion->estado);
+        $this->assertTrue($publicacion->publicada_en->equalTo($fechaOriginal));
+
+        Auth::forgetGuards();
+        $this->withHeaders(['Authorization' => ''])->getJson('/api/v1/publicaciones')
+            ->assertOk()
+            ->assertJsonFragment(['id' => $publicacion->id, 'titulo' => $publicacion->titulo]);
     }
 
     public function test_rutas_administrativas_exigen_token_y_rol_admin(): void

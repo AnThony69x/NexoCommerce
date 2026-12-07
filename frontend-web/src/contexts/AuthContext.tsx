@@ -169,9 +169,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   function logout() {
-    // La revocación remota inicia ANTES de borrar el token: el interceptor
-    // de api.ts lo lee al enviar la petición; si se borra antes, el POST
-    // /auth/logout sale sin Authorization y el token nunca se revoca.
+    // El servicio captura el token antes de limpiar la sesión local.
     const revocacion = cerrarSesion()
     setUser(null)
     setToken(null)
