@@ -7,6 +7,7 @@ use App\Http\Controllers\Carrito\CarritoController;
 use App\Http\Controllers\Categorias\CategoriaController;
 use App\Http\Controllers\Multimedia\MultimediaController;
 use App\Http\Controllers\Notificaciones\NotificacionController;
+use App\Http\Controllers\ObservabilidadController;
 use App\Http\Controllers\Pagos\PagoController;
 use App\Http\Controllers\Pedidos\PedidoController;
 use App\Http\Controllers\Produccion\ProduccionController;
@@ -28,7 +29,8 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('health', static fn () => response()->json(['status' => 'ok']));
+Route::get('health', [ObservabilidadController::class, 'health']);
+Route::get('ready', [ObservabilidadController::class, 'ready']);
 
 Route::prefix('v1')->group(function (): void {
 

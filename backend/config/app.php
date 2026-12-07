@@ -72,6 +72,8 @@ return [
 
     'timezone' => 'UTC',
 
+    'instance_id' => env('APP_INSTANCE_ID', gethostname()),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
