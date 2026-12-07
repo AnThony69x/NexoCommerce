@@ -20,6 +20,34 @@ Este documento tiene dos partes: la **evaluación** del diseño actual y el **pl
 
 El compañero planteó, con razón, que el sistema de validaciones y errores se acuerde **antes** de que los dos avancen, para que tienda y panel se comporten igual. Por eso la Fase V no empieza hasta que el acuerdo esté firmado; mientras tanto la Fase H no toca formularios.
 
+### Checklist general (se actualiza en cada paso)
+
+**Hecho**
+- [x] Logo sin fondo, favicon y marca en el frontend
+- [x] Páginas del pie: Envíos, Preguntas frecuentes, Contacto, Privacidad y Términos
+- [x] Guías por zona (`README-tienda.md`, `README-admin.md`) y ramas
+- [x] Evaluación del diseño y plan por fases (este documento)
+- [x] Borrador del acuerdo de validaciones y del núcleo (sin pruebas)
+- [x] **H1 — Hero**
+
+**Pendiente, en orden**
+- [ ] **H2** — Categorías del Inicio
+- [ ] **H3** — Destacados
+- [ ] **H4** — Personalización
+- [ ] **H5** — Beneficios
+- [ ] Cierre de la Fase H (lint, test, build y PR a `feat/desarrollo`)
+- [ ] Acuerdo de validaciones firmado por las dos zonas
+- [ ] **Fase V** — Validaciones y manejo de errores (núcleo, componentes, aplicación, pruebas y guía)
+- [ ] **Fase 0** — Completar tokens y componentes base
+- [ ] **Fase 1** — Unificar pantallas viejas (héroes, carrito, checkout, info, 404)
+- [ ] **Fase 2** — Rediseño del Detalle de producto
+- [ ] **Fase 3** — Pulido de Catálogo y tarjetas
+- [ ] **Fase 4** — Navegación y móvil
+- [ ] **Fase 6** — Accesibilidad y rendimiento
+- [ ] **Fase 5** — Movimiento y microinteracciones
+- [ ] **Fase 7** — QA visual y cierre (PR final a `feat/desarrollo`)
+- [ ] `feat/desarrollo` → `main` (con CI en verde y revisión del compañero)
+
 ## 1. Cómo se evaluó
 
 - Capturas con Chrome headless sobre el servidor de desarrollo local, con datos del seeder demo: Inicio, Catálogo, Repostería, Detalle de producto, Carrito vacío, Contacto (escritorio, 1440 px) e Inicio y Catálogo en móvil (390 px).
@@ -71,7 +99,7 @@ Prioridad alta · primera en ejecutarse · esfuerzo: 2 a 3 sesiones · resuelve 
 
 Se avanza en el orden en que se ve la página al hacer scroll. Solo se crea de la Fase 0 lo que el Inicio necesita: el token del botón principal, `Boton`, `Insignia` y `EncabezadoSeccion` en `components/ui-tienda/`.
 
-- [ ] **H1 — Hero** (`components/home/HeroSection.tsx`):
+- [x] **H1 — Hero** (`components/home/HeroSection.tsx`):
   - Etiqueta superior de 11 px → 12 px, y revisar la escala del titular y el espaciado.
   - Botones con `Boton` (principal rosa y secundario) y una flecha animada.
   - La línea de confianza ("Pagos con tarjeta o transferencia · Envíos a toda Ecuador") con íconos animados de camión y tarjeta.
