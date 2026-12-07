@@ -1,4 +1,5 @@
 import BackButton from '../common/BackButton'
+import Insignia from './Insignia'
 import TituloPagina from './TituloPagina'
 
 type Props = {
@@ -17,9 +18,7 @@ export default function EncabezadoPagina({ titulo, etiqueta, descripcion, volver
       <div className="relative mx-auto flex w-full max-w-[90rem] flex-col items-start gap-3">
         <BackButton fallback={volverA} />
         {etiqueta && (
-          <p className="inline-block rounded-full bg-rose-soft px-3.5 py-1.5 text-sm font-semibold uppercase tracking-[0.16em] text-rose-brand-ink">
-            {etiqueta}
-          </p>
+          <Insignia tamano="etiqueta">{etiqueta}</Insignia>
         )}
         <TituloPagina>{titulo}</TituloPagina>
         {descripcion && <p className="max-w-2xl text-base leading-7 text-brown-soft sm:text-lg sm:leading-8">{descripcion}</p>}

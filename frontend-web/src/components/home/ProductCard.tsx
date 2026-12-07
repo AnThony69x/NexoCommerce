@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Insignia from '../ui-tienda/Insignia'
 import { STOCK_CARRITO_SIN_LIMITE } from '../../contexts/CartContext'
 import { useCart } from '../../hooks/useCart'
 import { formatPrice } from '../../utils/formatPrice'
@@ -64,18 +65,14 @@ export default function ProductCard({
             className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
           {badge && !agotado && (
-            <span
-              className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white ${
-                badge === 'Más pedido' ? 'bg-rose-brand-dark' : 'bg-brown'
-              }`}
-            >
+            <Insignia tono={badge === 'Más pedido' ? 'rosa' : 'marron'} className="absolute left-3 top-3">
               {badge}
-            </span>
+            </Insignia>
           )}
           {agotado && (
-            <span className="absolute left-3 top-3 rounded-full bg-brown/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
+            <Insignia tono="oscuro" className="absolute left-3 top-3">
               Agotado
-            </span>
+            </Insignia>
           )}
         </div>
       </Link>

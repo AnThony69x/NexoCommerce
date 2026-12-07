@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import EncabezadoSeccion from '../ui-tienda/EncabezadoSeccion'
 import CatalogProductCard from '../catalog/CatalogProductCard'
 import { ApiErrorState } from '../common/RequestState'
 import { ArrowRightIcon } from '../icons/arrow-right'
@@ -55,23 +56,19 @@ export default function FeaturedProductsSection({
   return (
     <section className="bg-cream-rose px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
       <div className="mx-auto w-full max-w-[90rem]">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="mb-3 inline-block rounded-full bg-rose-soft px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-rose-brand-ink">
-              Favoritos de la semana
-            </p>
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-brown sm:text-4xl">
-              Pequeños lujos para compartir
-            </h2>
-          </div>
-          <Link
-            to="/catalogo"
-            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-rose-brand-dark transition-colors hover:text-rose-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/50"
-          >
-            Ver todos los productos
-            <IconoVivo Icono={ArrowRightIcon} size={16} />
-          </Link>
-        </div>
+        <EncabezadoSeccion
+          etiqueta="Favoritos de la semana"
+          titulo="Pequeños lujos para compartir"
+          accion={
+            <Link
+              to="/catalogo"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-rose-brand-dark transition-colors hover:text-rose-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/50"
+            >
+              Ver todos los productos
+              <IconoVivo Icono={ArrowRightIcon} size={16} />
+            </Link>
+          }
+        />
 
         {loading ? (
           <EsqueletoDestacados />

@@ -1,4 +1,5 @@
 import { ArrowRightIcon } from '../icons/arrow-right'
+import Insignia from '../ui-tienda/Insignia'
 import { HandHeartIcon } from '../icons/hand-heart'
 import IconoVivo from '../ui-tienda/IconoAnimado'
 import Boton from '../ui-tienda/Boton'
@@ -34,9 +35,9 @@ export default function CustomizationSection({ imagen }: { imagen?: string }) {
         </div>
 
         <div className="max-w-xl">
-          <p className="mb-4 inline-block rounded-full bg-rose-soft px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-rose-brand-ink">
+          <Insignia tamano="etiqueta" className="mb-4">
             Taller a medida
-          </p>
+          </Insignia>
           <h2 className="font-display text-3xl font-semibold leading-tight tracking-tight text-brown sm:text-4xl">
             Personalizamos cada pieza para contar{' '}
             <span className="italic text-rose-brand-dark">tu historia.</span>

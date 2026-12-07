@@ -43,7 +43,7 @@ El compañero planteó, con razón, que el sistema de validaciones y errores se 
 - [ ] **V7** — Aplicación de las validaciones en los formularios de la tienda
 - [ ] **V8** — Guía de adopción para la zona B
 - [ ] *(zona B)* Corrección del cambio de contraseña del perfil y PR del CI para `feat/desarrollo`
-- [ ] **Fase 0** — Completar tokens y componentes base
+- [x] **Fase 0** — Completar tokens y componentes base (hecho: `Insignia`, `EncabezadoSeccion` y la sección 8; los tokens nuevos de `index.css` no hicieron falta, porque las clases de Tailwind ya son consistentes y es un archivo compartido)
 - [x] **Fase 1** — Unificar pantallas viejas (héroes, carrito, checkout, info, 404)
 - [x] **Fase 2** — Rediseño del Detalle de producto
 - [x] **Fase 3** — Pulido de Catálogo y tarjetas
@@ -286,7 +286,30 @@ Esfuerzo: 1 sesión
 
 ## 8. Cómo usar los componentes base (completar en la Fase 0)
 
-> Pendiente: ejemplos de uso de `Boton`, `TituloPagina`, `TarjetaSuperficie`, `Insignia`, `EstadoVacio`, `EncabezadoSeccion` y `Migas`, con sus propiedades.
+Todos viven en `src/components/ui-tienda/`. Importa siempre desde ahí; no repitas estas clases a mano.
+
+| Componente | Para qué | Propiedades principales |
+|---|---|---|
+| `Boton` | Acción principal, secundaria o enlace | `variante` (`principal`, `secundario`, `fantasma`), `tamano` (`md`, `lg`), `animado`, `to` (lo vuelve enlace), `estado` |
+| `TituloPagina` | `h1` de cada página, en la fuente de titulares | `children` |
+| `EncabezadoPagina` | Banda de encabezado de una sección de la tienda (con "Volver") | `titulo`, `etiqueta`, `descripcion`, `volverA` |
+| `EncabezadoSeccion` | Etiqueta, título y acción de una sección del Inicio | `etiqueta`, `titulo`, `accion` |
+| `TarjetaSuperficie` | Contenedor estándar con borde, radio y sombra | `className` |
+| `Insignia` | "Más pedido", "Agotado", "Personalizado", etiquetas | `tono` (`rosa`, `marron`, `oscuro`, `suave`), `tamano` (`sello` sobre imágenes, `etiqueta` sobre fondos) |
+| `EstadoVacio` | Carrito vacío, sin resultados, 404 | `icono`, `titulo`, `texto`, acciones |
+| `Migas` | Migas de pan | `items: { etiqueta, to? }[]` |
+| `Esqueleto` / `ImagenSuave` | Carga: bloque pulsante e imagen con fundido | `className` / `src`, `alt`, `envoltura` |
+| `IconoAnimado` | Ícono de Lucide Animated que se mueve solo | `Icono`, `size` |
+
+Ejemplos:
+
+```tsx
+<EncabezadoSeccion etiqueta="Favoritos" titulo="Pequeños lujos" accion={<Link to="/catalogo">Ver todos</Link>} />
+<Insignia tono="rosa" className="absolute left-3 top-3">Más pedido</Insignia>
+<Boton to="/catalogo" tamano="lg" animado>Ver catálogo</Boton>
+```
+
+Regla: si una pantalla necesita una variante nueva, se agrega aquí (archivo propio de la zona A) y no con clases sueltas.
 
 ## 9. Riesgos
 
