@@ -41,9 +41,12 @@ describe('CartItem', () => {
     expect(decreaseQuantity).toHaveBeenCalledWith('p1')
   })
 
-  it('no deja bajar de 1', () => {
-    render(<CartItem producto={producto({ cantidad: 1 })} onEliminar={vi.fn()} />)
-    expect((screen.getByRole('button', { name: /Disminuir cantidad/ }) as HTMLButtonElement).disabled).toBe(true)
+  it('con una sola unidad, restar pide confirmar la eliminación en vez de bajar a 0', () => {
+    const onEliminar = vi.fn()
+    render(<CartItem producto={producto({ cantidad: 1 })} onEliminar={onEliminar} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar Torta de chocolate del carrito' }))
+    expect(onEliminar).toHaveBeenCalledTimes(1)
+    expect(decreaseQuantity).not.toHaveBeenCalled()
   })
 
   it('no deja pasar del stock', () => {

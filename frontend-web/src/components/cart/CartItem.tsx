@@ -59,9 +59,10 @@ export default function CartItem({ producto, onEliminar }: CartItemProps) {
         <div className="flex items-center gap-2 sm:justify-end">
           <button
             type="button"
-            aria-label={`Disminuir cantidad de ${nombre}`}
-            onClick={() => decreaseQuantity(id)}
-            disabled={cargando || cantidad <= 1}
+            aria-label={cantidad <= 1 ? `Quitar ${nombre} del carrito` : `Disminuir cantidad de ${nombre}`}
+            // Con una sola unidad, restar equivale a quitar el producto: se pide confirmación.
+            onClick={() => (cantidad <= 1 ? onEliminar() : decreaseQuantity(id))}
+            disabled={cargando}
             className={BOTON_CANTIDAD}
           >
             -

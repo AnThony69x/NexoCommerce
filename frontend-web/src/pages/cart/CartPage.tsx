@@ -103,8 +103,8 @@ export default function CartPage() {
             abierto
             titulo={accion.tipo === 'eliminar' ? 'Eliminar producto' : 'Vaciar carrito'}
             descripcion={accion.tipo === 'eliminar'
-              ? `Se quitará «${accion.producto.nombre}${accion.producto.configuracion?.nombre ? ` · ${accion.producto.configuracion.nombre}` : ''}» del carrito.`
-              : 'Se quitarán todos los productos del carrito.'}
+              ? `¿Seguro que quieres quitar «${accion.producto.nombre}${accion.producto.configuracion?.nombre ? ` · ${accion.producto.configuracion.nombre}` : ''}» del carrito?`
+              : '¿Seguro que quieres quitar todos los productos del carrito?'}
             textoConfirmar={accion.tipo === 'eliminar' ? 'Eliminar' : 'Vaciar carrito'}
             onConfirmar={confirmar}
             onCancelar={() => setAccion(undefined)}
