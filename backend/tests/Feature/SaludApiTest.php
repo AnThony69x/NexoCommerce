@@ -12,6 +12,6 @@ final class SaludApiTest extends TestCase
     {
         $this->getJson('/api/health')
             ->assertOk()
-            ->assertExactJson(['status' => 'down']);
+            ->assertExactJson(['status' => 'ok']);
     }
 }
