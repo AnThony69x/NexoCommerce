@@ -46,7 +46,7 @@ El compañero planteó, con razón, que el sistema de validaciones y errores se 
 - [ ] **Fase 0** — Completar tokens y componentes base
 - [x] **Fase 1** — Unificar pantallas viejas (héroes, carrito, checkout, info, 404)
 - [x] **Fase 2** — Rediseño del Detalle de producto
-- [ ] **Fase 3** — Pulido de Catálogo y tarjetas
+- [x] **Fase 3** — Pulido de Catálogo y tarjetas
 - [ ] **Fase 4** — Navegación y móvil
 - [ ] **Fase 6** — Accesibilidad y rendimiento
 - [ ] **Fase 5** — Movimiento y microinteracciones
@@ -204,13 +204,15 @@ Prioridad alta · esfuerzo: 2 sesiones · resuelve P3
 ### Fase 3 — Inicio y Catálogo: pulido fino
 Prioridad media · esfuerzo: 2 sesiones · resuelve P4 y P5
 
-- [ ] **Categorías del Inicio** (`components/home/CategoriesSection.tsx`, `CategoryCard.tsx`): la rejilla se adapta al número de tarjetas (sin huérfanas) y, si falta la imagen, muestra un fondo de marca sin el texto encimado.
-- [ ] **Tarjetas de producto** (`components/home/ProductCard.tsx`, `components/catalog/CatalogProductCard.tsx`): proporción 1:1 o 4:3, efecto hover (elevación y segunda acción), botón "Ver y personalizar" más legible, insignias con `Insignia`, precio más destacado.
-- [ ] **Filtros del catálogo** (`components/catalog/CatalogFilters.tsx`): barra lateral pegajosa en escritorio y filtros activos como chips.
-- [ ] **Estados de carga y vacío:** esqueletos de carga en las rejillas y mensaje claro cuando no hay resultados (`CatalogPage.tsx`, `ProductGrid.tsx`).
-- [ ] **Hero del Inicio** (`components/home/HeroSection.tsx`): ajustar espaciados y revisar la composición en pantallas intermedias.
+- [x] **Categorías del Inicio** (`components/home/CategoriesSection.tsx`, `CategoryCard.tsx`): la rejilla se adapta al número de tarjetas (sin huérfanas) y, si falta la imagen, muestra un fondo de marca sin el texto encimado.
+- [x] **Tarjetas de producto** (`components/home/ProductCard.tsx`, `components/catalog/CatalogProductCard.tsx`): proporción 1:1 o 4:3, efecto hover (elevación y segunda acción), botón "Ver y personalizar" más legible, insignias con `Insignia`, precio más destacado.
+- [x] **Filtros del catálogo** (`components/catalog/CatalogFilters.tsx`): barra lateral pegajosa en escritorio y filtros activos como chips.
+- [x] **Estados de carga y vacío:** esqueletos de carga en las rejillas y mensaje claro cuando no hay resultados (`CatalogPage.tsx`, `ProductGrid.tsx`).
+- [x] **Hero del Inicio** (`components/home/HeroSection.tsx`): ajustar espaciados y revisar la composición en pantallas intermedias.
 
 **Criterio de terminado:** el catálogo muestra al menos 4 columnas útiles en escritorio y ninguna sección del Inicio deja huecos.
+
+**Hecho en la Fase 3** (además de lo ya hecho en H2 y H3): encabezado del catálogo con el estilo de marca, buscador con ícono y textos de 16 px, filtros fijos al hacer scroll en escritorio con opciones más grandes y esqueleto de carga de categorías, chips de filtros más legibles, esqueleto de carga de la rejilla, estado sin resultados con botón "Quitar filtros" y 4 columnas desde 1536 px (3 en pantallas menores). El cajón de filtros para móvil queda en la Fase 4.
 
 ### Fase 4 — Navegación y móvil
 Prioridad media · esfuerzo: 1 a 2 sesiones · resuelve P7
