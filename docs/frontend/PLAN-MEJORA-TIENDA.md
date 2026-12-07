@@ -45,7 +45,7 @@ El compañero planteó, con razón, que el sistema de validaciones y errores se 
 - [ ] *(zona B)* Corrección del cambio de contraseña del perfil y PR del CI para `feat/desarrollo`
 - [ ] **Fase 0** — Completar tokens y componentes base
 - [x] **Fase 1** — Unificar pantallas viejas (héroes, carrito, checkout, info, 404)
-- [ ] **Fase 2** — Rediseño del Detalle de producto
+- [x] **Fase 2** — Rediseño del Detalle de producto
 - [ ] **Fase 3** — Pulido de Catálogo y tarjetas
 - [ ] **Fase 4** — Navegación y móvil
 - [ ] **Fase 6** — Accesibilidad y rendimiento
@@ -185,19 +185,21 @@ Prioridad alta · esfuerzo: 2 a 3 sesiones · resuelve P1, P2 y P6
 
 **Criterio de terminado:** ninguna pantalla de tienda tiene un `<h1>` en Inter ni un botón principal oscuro.
 
-**Hecho en la Fase 1 (componentes creados en `components/ui-tienda/`):** `TituloPagina`, `TarjetaSuperficie`, `EstadoVacio` y `EncabezadoPagina`. `Boton` ganó la prop `estado`. Quedan para la Fase 0 `Insignia`, `EncabezadoSeccion` y `Migas`. Las pantallas de checkout solo cambiaron de aspecto; sus validaciones van en la Fase V (V7).
+**Hecho en la Fase 1 (componentes creados en `components/ui-tienda/`):** `TituloPagina`, `TarjetaSuperficie`, `EstadoVacio` y `EncabezadoPagina`. `Boton` ganó la prop `estado`. `Migas` se creó en la Fase 2. Quedan para la Fase 0 `Insignia` y `EncabezadoSeccion`. Las pantallas de checkout solo cambiaron de aspecto; sus validaciones van en la Fase V (V7).
 
 ### Fase 2 — Rediseño del Detalle de producto
 Prioridad alta · esfuerzo: 2 sesiones · resuelve P3
 
-- [ ] **Galería** (`components/catalog/ProductGallery.tsx`): imagen principal con miniaturas, columna pegajosa en escritorio, zoom suave.
-- [ ] **Panel de compra** (`components/catalog/ProductInfo.tsx`): categoría, título en tipografía de titulares, precio destacado, selector de cantidad con botones − y +, botón principal rosa, bloque de confianza (envío, pago, entrega).
-- [ ] **Migas de pan** con `Migas` en `pages/catalog/ProductDetailPage.tsx`.
-- [ ] **Personalización** (`components/catalog/ProductCustomization.tsx`): presentarla por pasos o en acordeón, con vista previa del resumen de opciones.
-- [ ] **Relacionados** (`components/catalog/RelatedProducts.tsx`): rejilla de hasta 4 tarjetas con el mismo tamaño que el catálogo.
-- [ ] **Barra de compra fija en móvil** con precio y botón.
+- [x] **Galería** (`components/catalog/ProductGallery.tsx`): imagen principal con miniaturas, columna pegajosa en escritorio, zoom suave.
+- [x] **Panel de compra** (`components/catalog/ProductInfo.tsx`): categoría, título en tipografía de titulares, precio destacado, selector de cantidad con botones − y +, botón principal rosa, bloque de confianza (envío, pago, entrega).
+- [x] **Migas de pan** con `Migas` en `pages/catalog/ProductDetailPage.tsx`.
+- [x] **Personalización** (`components/catalog/ProductCustomization.tsx`): presentarla por pasos o en acordeón, con vista previa del resumen de opciones.
+- [x] **Relacionados** (`components/catalog/RelatedProducts.tsx`): rejilla de hasta 4 tarjetas con el mismo tamaño que el catálogo.
+- [x] **Barra de compra fija en móvil** con precio y botón.
 
 **Criterio de terminado:** sin espacios vacíos grandes a 1440 px, y el botón de compra siempre visible en móvil.
+
+**Hecho en la Fase 2:** galería con miniaturas y zoom suave (columna fija en escritorio), panel de compra con precio en la fuente de titulares, selector de cantidad con − y +, bloque de garantías con íconos animados, migas de pan (`Migas`, nuevo en `ui-tienda`), personalización dentro del panel, 4 productos relacionados, esqueleto de carga del detalle, estado vacío si no existe el producto y barra de compra fija en móvil (el carrito flotante se oculta ahí). La personalización cambió solo de aspecto; sus validaciones van en la Fase V (V7).
 
 ### Fase 3 — Inicio y Catálogo: pulido fino
 Prioridad media · esfuerzo: 2 sesiones · resuelve P4 y P5

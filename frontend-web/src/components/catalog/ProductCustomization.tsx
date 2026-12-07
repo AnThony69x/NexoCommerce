@@ -3,6 +3,7 @@ import type { CartItemConfiguration } from '../../contexts/CartContext'
 import type { ProductDetalle } from '../../types/product'
 import { crearDisenoPersonalizado } from '../../services/personalizationService'
 import { formatPrice } from '../../utils/formatPrice'
+import { CLASE_CONTROL } from '../formularios/CampoFormulario'
 
 type ProductCustomizationProps = {
   product: ProductDetalle
@@ -72,25 +73,25 @@ export default function ProductCustomization({
     : plantillas.find((plantilla) => plantilla.id === value.plantilla_diseno_id)?.costo_adicional ?? 0
 
   return (
-    <section className="rounded-xl border border-stone-200 bg-white p-5 sm:p-6">
-      <h2 className="text-lg font-semibold text-stone-800 sm:text-xl">
+    <section className="rounded-2xl border border-rose-brand/20 bg-cream-rose p-5 sm:p-6">
+      <h2 className="font-display text-xl font-semibold text-brown sm:text-2xl">
         Personaliza tu producto
       </h2>
-      <p className="mt-3 text-sm leading-6 text-stone-600">
+      <p className="mt-3 text-base leading-7 text-brown-soft">
         Las opciones disponibles corresponden a las configuraciones registradas para este producto.
       </p>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         {product.torta && (
           <>
-            <p className="text-sm text-stone-600">Sabor: <span className="font-medium text-stone-800">{product.torta.sabor}</span></p>
-            <p className="text-sm text-stone-600">Tamaño: <span className="font-medium text-stone-800">{product.torta.tamano}</span> · {product.torta.porciones} porciones</p>
-            <label className="flex flex-col gap-2 text-sm text-stone-600 sm:col-span-2">
+            <p className="text-sm text-brown-soft">Sabor: <span className="font-medium text-brown">{product.torta.sabor}</span></p>
+            <p className="text-sm text-brown-soft">Tamaño: <span className="font-medium text-brown">{product.torta.tamano}</span> · {product.torta.porciones} porciones</p>
+            <label className="flex flex-col gap-2 text-sm text-brown-soft sm:col-span-2">
               <span>Diseño de torta</span>
               <select
                 value={value.diseno_torta_id ?? ''}
                 onChange={(event) => seleccionarDiseno(event.target.value ? Number(event.target.value) : undefined)}
-                className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-stone-700"
+                className={CLASE_CONTROL}
               >
                 <option value="">Sin diseño adicional</option>
                 {disenosTorta.map((diseno) => (
@@ -99,20 +100,20 @@ export default function ProductCustomization({
                   </option>
                 ))}
               </select>
-              {disenosTorta.length === 0 && <span className="text-xs text-stone-500">No hay diseños adicionales activos para esta torta.</span>}
+              {disenosTorta.length === 0 && <span className="text-sm text-brown-soft">No hay diseños adicionales activos para esta torta.</span>}
             </label>
           </>
         )}
 
         {product.sublimacion && (
           <>
-            <p className="text-sm text-stone-600 sm:col-span-2">Material: <span className="font-medium text-stone-800">{product.sublimacion.tipo_material}</span></p>
-            <label className="flex flex-col gap-2 text-sm text-stone-600 sm:col-span-2">
+            <p className="text-sm text-brown-soft sm:col-span-2">Material: <span className="font-medium text-brown">{product.sublimacion.tipo_material}</span></p>
+            <label className="flex flex-col gap-2 text-sm text-brown-soft sm:col-span-2">
               <span>Plantilla</span>
               <select
                 value={value.plantilla_diseno_id ?? ''}
                 onChange={(event) => seleccionarDiseno(event.target.value ? Number(event.target.value) : undefined)}
-                className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-stone-700"
+                className={CLASE_CONTROL}
               >
                 <option value="">Sin plantilla</option>
                 {plantillas.map((plantilla) => (
@@ -123,23 +124,23 @@ export default function ProductCustomization({
               </select>
             </label>
             {(
-              <label className="flex flex-col gap-2 text-sm text-stone-600 sm:col-span-2">
+              <label className="flex flex-col gap-2 text-sm text-brown-soft sm:col-span-2">
                 <span>O sube tu propio diseño (JPG, PNG o WebP; máximo 5 MB)</span>
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   disabled={subiendo || !autenticado}
                   onChange={subirDiseno}
-                  className="block w-full text-sm text-stone-600 file:mr-3 file:min-h-10 file:rounded-lg file:border-0 file:bg-stone-100 file:px-4 file:font-medium file:text-stone-700 hover:file:bg-stone-200 disabled:opacity-60"
+                  className="block w-full text-sm text-brown-soft file:mr-3 file:min-h-10 file:rounded-lg file:border-0 file:bg-stone-100 file:px-4 file:font-medium file:text-brown hover:file:bg-stone-200 disabled:opacity-60"
                 />
-                {value.diseno_personalizado_id && <span className="text-xs text-emerald-700">Diseño personalizado guardado y listo para agregar al carrito.</span>}
-                {!autenticado && <span className="text-xs text-stone-500">Inicia sesión como cliente para usar esta opción.</span>}
+                {value.diseno_personalizado_id && <span className="text-sm text-emerald-700">Diseño personalizado guardado y listo para agregar al carrito.</span>}
+                {!autenticado && <span className="text-sm text-brown-soft">Inicia sesión como cliente para usar esta opción.</span>}
               </label>
             )}
           </>
         )}
 
-        <label className="flex flex-col gap-2 text-sm text-stone-600 sm:col-span-2">
+        <label className="flex flex-col gap-2 text-sm text-brown-soft sm:col-span-2">
           <span>Indicaciones adicionales</span>
           <textarea
             rows={3}
@@ -147,13 +148,13 @@ export default function ProductCustomization({
             onChange={(event) => onChange({ ...value, comentario: event.target.value })}
             maxLength={2000}
             placeholder="Escribe detalles para preparar este producto."
-            className="rounded-lg border border-stone-300 px-3 py-3 text-sm text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-500"
+            className={CLASE_CONTROL}
           />
         </label>
       </div>
-      {costoExtra > 0 && <p className="mt-4 text-sm text-stone-600">Costo adicional del diseño seleccionado: <span className="font-semibold text-stone-800">{formatPrice(costoExtra)}</span>. El carrito mostrará el precio calculado por el servidor.</p>}
-      {subiendo && <p role="status" className="mt-3 text-sm text-stone-600">Subiendo y registrando tu diseño…</p>}
-      {error && <p role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
+      {costoExtra > 0 && <p className="mt-4 text-sm text-brown-soft">Costo adicional del diseño seleccionado: <span className="font-semibold text-brown">{formatPrice(costoExtra)}</span>. El carrito mostrará el precio calculado por el servidor.</p>}
+      {subiendo && <p role="status" className="mt-3 text-sm text-brown-soft">Subiendo y registrando tu diseño…</p>}
+      {error && <p role="alert" className="mt-3 rounded-xl border border-rose-700/30 bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
     </section>
   )
 }

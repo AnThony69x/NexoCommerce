@@ -13,11 +13,14 @@ export default function FloatingCartButton() {
     return null
   }
 
+  // En el detalle de producto, la barra de compra fija ocupa el borde inferior del móvil.
+  const enDetalle = location.pathname.startsWith('/productos/')
+
   return (
     <Link
       to="/carrito"
       aria-label={`Ir al carrito, ${totalItems} productos`}
-      className="fixed bottom-6 right-6 z-20 flex h-12 items-center gap-2 rounded-full bg-rose-brand-dark px-4 text-sm font-medium text-white shadow-xl shadow-rose-brand/30 transition-all hover:-translate-y-0.5 hover:bg-rose-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/50 focus-visible:ring-offset-2"
+      className={`fixed bottom-6 right-6 z-20 flex ${enDetalle ? 'max-lg:hidden' : ''} h-12 items-center gap-2 rounded-full bg-rose-brand-dark px-4 text-sm font-medium text-white shadow-xl shadow-rose-brand/30 transition-all hover:-translate-y-0.5 hover:bg-rose-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/50 focus-visible:ring-offset-2`}
     >
       <IconoVivo Icono={CartIcon} size={20} />
       {totalItems > 0 && (
