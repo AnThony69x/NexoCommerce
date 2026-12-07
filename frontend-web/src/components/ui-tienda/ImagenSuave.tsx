@@ -30,6 +30,8 @@ export default function ImagenSuave({
         <img
           ref={ref}
           alt={alt}
+          loading="lazy"
+          decoding="async"
           {...props}
           onLoad={(event) => {
             setLista(true)

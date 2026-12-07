@@ -17,7 +17,7 @@ const VARIANTES: Record<Variante, string> = {
   principal: 'bg-rose-brand-dark text-white hover:bg-rose-brand-ink hover:shadow-lg hover:shadow-rose-brand/30',
   secundario:
     'border border-stone-300 bg-white text-brown hover:border-rose-brand hover:text-rose-brand-dark hover:shadow-md',
-  fantasma: 'text-rose-brand-dark hover:bg-rose-soft',
+  fantasma: 'text-rose-brand-ink hover:bg-rose-soft',
 }
 
 const EnlaceAnimado = motion.create(Link)

@@ -138,7 +138,7 @@ export default function Header() {
         </button>
 
         <Link to="/" className="inline-flex items-center gap-2.5">
-          <img src={logo} alt="" aria-hidden="true" className="h-10 w-10" />
+          <img src={logo} alt="" aria-hidden="true" width={256} height={256} className="h-10 w-10" />
           <span className="inline-flex flex-col leading-none">
             <span className="font-display text-xl font-semibold text-brown">Dulces Aesca</span>
             <span className="mt-1 hidden text-xs font-medium uppercase tracking-[0.22em] text-brown-soft sm:block">

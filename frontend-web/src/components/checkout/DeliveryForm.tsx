@@ -125,7 +125,7 @@ export default function DeliveryForm() {
               {errors.fechaEntrega.message}
             </span>
           )}
-          <span className="text-xs text-stone-400">
+          <span className="text-xs text-brown-soft">
             Los pedidos deben realizarse con mínimo 3 días de anticipación.
           </span>
         </label>

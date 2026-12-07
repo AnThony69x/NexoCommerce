@@ -11,7 +11,7 @@ export default function Footer() {
         {/* Marca */}
         <div className="col-span-2 lg:col-span-1">
           <Link to="/" className="inline-flex items-center gap-2 font-display text-xl font-semibold text-white">
-            <img src={logo} alt="" aria-hidden="true" className="h-9 w-9" />
+            <img src={logo} alt="" aria-hidden="true" width={256} height={256} className="h-9 w-9" />
             Dulces Aesca
           </Link>
           <p className="mt-3 max-w-xs text-sm leading-6 text-stone-400">

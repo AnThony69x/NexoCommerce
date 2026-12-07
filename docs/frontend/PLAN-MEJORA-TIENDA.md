@@ -238,10 +238,10 @@ Prioridad baja · esfuerzo: 1 sesión
 ### Fase 6 — Accesibilidad y rendimiento
 Prioridad alta · transversal · esfuerzo: 1 a 2 sesiones · resuelve P8 y P9
 
-- [ ] **Texto mínimo de 12 px:** cambiar los 11 `text-[8..11px]` en `Header`, `CatalogProductCard`, `ProductCard`, `HeroSection`, `FeaturedProductsSection` y `CustomizationSection`.
-- [ ] **Contraste AA** de textos secundarios y de los botones sobre fondos de color.
-- [ ] **Imágenes:** `width`/`height` (o `aspect-ratio`), `loading="lazy"` y `decoding="async"` en los 10 `<img>` de la tienda, salvo la imagen principal del hero.
-- [ ] **Fuentes:** reemplazar el `@import` de `index.css` por `<link rel="preconnect">` y `<link>` con `display=swap` en `index.html` (archivo compartido: cambio mínimo y avisado).
+- [x] **Texto mínimo de 12 px** (hecho en la zona A; quedan `AuthLayout` y `AdminLayout`, de la zona B): cambiar los 11 `text-[8..11px]` en `Header`, `CatalogProductCard`, `ProductCard`, `HeroSection`, `FeaturedProductsSection` y `CustomizationSection`.
+- [x] **Contraste AA** (calculado con los tokens: todos los textos de la tienda ≥ 4,5; se corrigieron `text-stone-400` en el checkout y el botón fantasma en hover. `rose-brand` sobre blanco da 3,67 y solo se usa en íconos y bordes) de textos secundarios y de los botones sobre fondos de color.
+- [x] **Imágenes** (`ImagenSuave` ahora trae `loading="lazy"` y `decoding="async"` por defecto; logos y tarjeta con `width`/`height`): `width`/`height` (o `aspect-ratio`), `loading="lazy"` y `decoding="async"` en los 10 `<img>` de la tienda, salvo la imagen principal del hero.
+- [x] **Fuentes** (hecho: `<link>` con preconnect en `index.html` y se quitó el `@import` de `index.css`; ambos archivos son compartidos y el cambio es mínimo): reemplazar el `@import` de `index.css` por `<link rel="preconnect">` y `<link>` con `display=swap` en `index.html` (archivo compartido: cambio mínimo y avisado).
 - [ ] **Formatos:** usar `srcset` o WebP si el backend lo permite.
 - [ ] Revisar con teclado el recorrido completo: cabecera, catálogo, detalle, carrito y checkout.
 

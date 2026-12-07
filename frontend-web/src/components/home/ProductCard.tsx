@@ -60,6 +60,9 @@ export default function ProductCard({
         <div className="relative overflow-hidden rounded-2xl bg-cream-soft">
           <img
             loading="lazy"
+            decoding="async"
+            width={640}
+            height={480}
             src={imagen}
             alt={nombre}
             className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -79,7 +82,7 @@ export default function ProductCard({
 
       <div className="mt-3 flex items-start justify-between gap-3">
         <Link to={`/productos/${id}`} className="min-w-0">
-          <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-brown-soft">
+          <p className="text-xs font-medium uppercase tracking-[0.14em] text-brown-soft">
             {categoria}
           </p>
           <h3 className="mt-1 font-display text-base font-semibold text-brown">
