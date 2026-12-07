@@ -58,22 +58,23 @@ export const SESION_EXPIRADA_EVENTO = 'nexo:sesion-expirada'
  */
 const RUTAS_DE_ACCESO = ['/auth/login', '/auth/registro', '/auth/oauth']
 
-/** Ruta absoluta (sin origen ni query) de una petición, resuelta contra la base de Axios. */
-function rutaDe(url: string | undefined): string {
-  const base = (baseURL ?? '').replace(/\/+$/, '')
-  const completa = /^https?:\/\//i.test(url ?? '') ? (url as string) : `${base}/${(url ?? '').replace(/^\/+/, '')}`
+/**
+ * Ruta de acceso exacta de una petición, o `undefined` si no es de acceso.
+ * Se resuelve la URL contra la base efectiva de Axios (`config.baseURL`) y se exige el mismo origen
+ * y la misma ruta: una URL absoluta de otro servidor o una ruta distinta con el mismo final no cuentan.
+ */
+function rutaDeAcceso(config: { baseURL?: string; url?: string } | undefined): string | undefined {
   try {
-    return new URL(completa, window.location.origin).pathname.replace(/\/+$/, '')
+    const base = new URL((config?.baseURL ?? '').replace(/\/+$/, '') + '/', window.location.origin)
+    const url = config?.url ?? ''
+    const destino = /^[a-z][a-z\d+.-]*:/i.test(url) ? new URL(url) : new URL(url.replace(/^\/+/, ''), base)
+    if (destino.origin !== base.origin) return undefined
+    const ruta = destino.pathname.replace(/\/+$/, '')
+    const prefijo = base.pathname.replace(/\/+$/, '')
+    return RUTAS_DE_ACCESO.find((acceso) => ruta === `${prefijo}${acceso}`)
   } catch {
-    return ''
+    return undefined
   }
-}
-
-/** Ruta de acceso exacta de una petición, o `undefined` si no es de acceso. */
-function rutaDeAcceso(url: string | undefined): string | undefined {
-  const ruta = rutaDe(url)
-  const prefijo = rutaDe('')
-  return RUTAS_DE_ACCESO.find((acceso) => ruta === `${prefijo}${acceso}`)
 }
 
 /** Texto seguro para un 401 de acceso: cada flujo habla de lo suyo. */
@@ -106,7 +107,7 @@ apiClient.interceptors.response.use(
       const axiosError = error as AxiosError<ApiErrorForma>
       const status = axiosError.response?.status ?? 0
 
-      const acceso = status === 401 ? rutaDeAcceso(axiosError.config?.url) : undefined
+      const acceso = status === 401 ? rutaDeAcceso(axiosError.config) : undefined
       const accesoFallido = acceso !== undefined
 
       // 401 = token inválido/expirado: se limpia para forzar re-login.

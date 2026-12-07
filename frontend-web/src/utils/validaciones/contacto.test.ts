@@ -45,6 +45,8 @@ describe('validarTelefono', () => {
     ['(+593) 991234567', 'un + al inicio'],
     ['099.123.4567', 'solo puede tener números'],
     ['099\t1234567', 'solo puede tener números'],
+    ['\t0991234567', 'solo puede tener números'],
+    ['0991234567\n', 'solo puede tener números'],
     ['--------', 'válido'],
   ])('rechaza "%s"', (telefono, parte) => {
     expect(validarTelefono(telefono) as string).toContain(parte)

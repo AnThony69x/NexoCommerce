@@ -29,7 +29,7 @@ export function validarCorreo(valor: string): Resultado {
 
 /** Quita los separadores permitidos (espacio, paréntesis y guion): "(099) 123-4567" → "0991234567". */
 export function normalizarTelefono(valor: string): string {
-  return valor.trim().replace(/[ ()-]/g, '')
+  return valor.replace(/[ ()-]/g, '')
 }
 
 /**
@@ -38,8 +38,8 @@ export function normalizarTelefono(valor: string): string {
  */
 export function validarTelefono(valor: string, opciones: { obligatorio?: boolean } = {}): Resultado {
   const { obligatorio = true } = opciones
-  const original = (valor ?? '').trim()
-  if (!original) return obligatorio ? 'El teléfono es obligatorio.' : true
+  const original = valor ?? ''
+  if (/^ *$/.test(original)) return obligatorio ? 'El teléfono es obligatorio.' : true
   // Se valida lo que escribió la persona, con separadores explícitos; el + solo puede ser el primer carácter.
   if (!/^\+?[0-9 ()-]+$/.test(original)) {
     return 'El teléfono solo puede tener números, espacios, ( ) y guiones, y un + al inicio.'
