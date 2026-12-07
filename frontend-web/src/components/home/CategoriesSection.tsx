@@ -1,4 +1,3 @@
-import placeholderGenerico from '../../assets/hero-placeholder.svg'
 import { useAsync } from '../../hooks/useAsync'
 import { listarCategorias } from '../../services/categoriesRepository'
 import {
@@ -9,7 +8,8 @@ import {
 import type { CategoryNode } from '../../types/category'
 import type { Product } from '../../types/product'
 import { incluirCategoriasActivas } from '../../utils/categoryTree'
-import { ApiErrorState, LoadingState } from '../common/RequestState'
+import { ApiErrorState } from '../common/RequestState'
+import Esqueleto from '../ui-tienda/Esqueleto'
 import CategoryCard from './CategoryCard'
 
 /**
@@ -26,6 +26,34 @@ function rutaDeCategoria(categoria: CategoryNode): string {
   return RUTAS_CATEGORIAS[categoria.nombre] ?? '/catalogo'
 }
 
+/**
+ * Foto de cada categoría: la de su primer producto o la propia de la categoría. Si no tiene,
+ * toma una foto real de otro producto que ninguna otra tarjeta esté usando (así no se repiten).
+ */
+function imagenesDeCategorias(categorias: CategoryNode[], productos: Product[]) {
+  const propias = categorias.map((categoria) => {
+    const ids = new Set<number>()
+    incluirCategoriasActivas(categoria, ids)
+    const producto = productos.find((item) => ids.has(item.categoria.id))
+    return producto?.imagen ?? categoria.imagen?.url ?? undefined
+  })
+  const usadas = new Set(propias.filter(Boolean))
+  const libres = productos.flatMap((item) => (item.imagen && !usadas.has(item.imagen) ? [item.imagen] : []))
+  let siguiente = 0
+  return categorias.map((categoria, i) => ({
+    categoria,
+    imagen: propias[i] ?? libres[siguiente++ % Math.max(libres.length, 1)],
+  }))
+}
+
+/** Columnas según cuántas categorías hay, para no dejar una tarjeta huérfana en la última fila. */
+function columnasPara(total: number): string {
+  if (total <= 1) return 'mx-auto max-w-md'
+  if (total === 2) return 'sm:grid-cols-2'
+  if (total === 4) return 'sm:grid-cols-2 lg:grid-cols-4'
+  return 'sm:grid-cols-2 lg:grid-cols-3'
+}
+
 export default function CategoriesSection({ productos }: { productos: Product[] }) {
   const {
     data: categorias,
@@ -36,32 +64,31 @@ export default function CategoriesSection({ productos }: { productos: Product[] 
 
   return (
     <section className="bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-      <div className="mx-auto">
+      <div className="mx-auto w-full max-w-[90rem]">
         <h2 className="mb-8 font-display text-3xl font-semibold tracking-tight text-brown sm:text-4xl">
           Elige cómo quieres celebrar
         </h2>
 
         {loading ? (
-          <LoadingState mensaje="Cargando categorías…" />
+          <div role="status" aria-label="Cargando categorías" className={`grid gap-6 sm:grid-cols-2 lg:grid-cols-4`}>
+            {Array.from({ length: 4 }, (_, i) => (
+              <Esqueleto key={i} className="aspect-[4/3] rounded-3xl lg:aspect-[3/4]" />
+            ))}
+          </div>
         ) : error ? (
           <ApiErrorState mensaje={error} onReintentar={recargar} />
         ) : categorias && categorias.length > 0 ? (
-          <div className="grid gap-6 md:grid-cols-3">
-            {categorias.map((categoria) => {
-              const ids = new Set<number>()
-              incluirCategoriasActivas(categoria, ids)
-              const producto = productos.find((item) => ids.has(item.categoria.id))
-
-              return (
-                <CategoryCard
-                  key={categoria.id}
-                  title={categoria.nombre}
-                  description={categoria.descripcion ?? ''}
-                  image={producto?.imagen ?? categoria.imagen?.url ?? placeholderGenerico}
-                  href={rutaDeCategoria(categoria)}
-                />
-              )
-            })}
+          <div className={`grid gap-6 ${columnasPara(categorias.length)}`}>
+            {imagenesDeCategorias(categorias, productos).map(({ categoria, imagen }) => (
+              <CategoryCard
+                key={categoria.id}
+                title={categoria.nombre}
+                description={categoria.descripcion ?? ''}
+                image={imagen}
+                vertical={categorias.length === 4}
+                href={rutaDeCategoria(categoria)}
+              />
+            ))}
           </div>
         ) : (
           <p

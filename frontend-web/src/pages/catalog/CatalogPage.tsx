@@ -6,13 +6,15 @@ import CatalogFilters, {
 import CatalogPagination from '../../components/catalog/CatalogPagination'
 import CatalogSearch from '../../components/catalog/CatalogSearch'
 import ProductGrid from '../../components/catalog/ProductGrid'
-import { ApiErrorState, LoadingState } from '../../components/common/RequestState'
+import { ApiErrorState } from '../../components/common/RequestState'
+import EncabezadoPagina from '../../components/ui-tienda/EncabezadoPagina'
+import Esqueleto from '../../components/ui-tienda/Esqueleto'
 import { useAsync } from '../../hooks/useAsync'
 import { listarCategorias } from '../../services/categoriesRepository'
 import { listarProductos } from '../../services/productsRepository'
 import type { Product } from '../../types/product'
 import { incluirCategoriasActivas } from '../../utils/categoryTree'
-import IconoVivo from '../../components/icons/IconoVivo'
+import IconoVivo from '../../components/ui-tienda/IconoAnimado'
 import { LayoutGridIcon } from '../../components/icons/layout-grid'
 
 type OrdenCatalogo = 'destacados' | 'precio-asc' | 'precio-desc'
@@ -67,6 +69,7 @@ export default function CatalogPage() {
   const [soloDisponible, setSoloDisponible] = useState(false)
   const [orden, setOrden] = useState<OrdenCatalogo>('destacados')
   const [currentPage, setCurrentPage] = useState(1)
+  const [filtrosAbiertos, setFiltrosAbiertos] = useState(false)
 
   // Sincroniza la búsqueda que llega desde el header
   // (navigate('/catalogo?search=x')) estando ya en el catálogo: sin esto la
@@ -143,14 +146,14 @@ export default function CatalogPage() {
   }
 
   return (
-    <main className="min-h-screen bg-cream px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mx-auto space-y-8">
-        <section>
-          <h1 className="font-display text-4xl font-semibold text-brown sm:text-5xl">
-            Tienda
-          </h1>
-        </section>
-
+    <main className="min-h-screen bg-cream">
+      <EncabezadoPagina
+        etiqueta="Todo el catálogo"
+        titulo="Tienda"
+        descripcion="Tortas, regalos personalizados y sublimación en un solo lugar. Filtra, ordena y encuentra lo ideal."
+        volverA="/"
+      />
+      <div className="mx-auto w-full max-w-[90rem] space-y-8 px-4 py-10 sm:px-6 lg:px-8">
         {/* Buscador + orden */}
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
           <CatalogSearch
@@ -164,7 +167,7 @@ export default function CatalogPage() {
           <div className="sm:w-64">
             <label
               htmlFor="orden-catalogo"
-              className="block text-xs font-semibold uppercase tracking-[0.14em] text-brown-soft"
+              className="block text-sm font-semibold uppercase tracking-[0.14em] text-brown-soft"
             >
               Ordenar por
             </label>
@@ -175,7 +178,7 @@ export default function CatalogPage() {
                 setOrden(event.target.value as OrdenCatalogo)
                 setCurrentPage(1)
               }}
-              className="mt-3 min-h-11 w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm text-brown outline-none focus:border-rose-brand"
+              className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-base text-brown outline-none transition-colors focus:border-rose-brand focus-visible:ring-2 focus-visible:ring-rose-brand/30"
             >
               {OPCIONES_ORDEN.map((opcion) => (
                 <option key={opcion.valor} value={opcion.valor}>
@@ -199,7 +202,7 @@ export default function CatalogPage() {
                 setCurrentPage(1)
               }}
               aria-label={`Quitar filtro ${nombre}`}
-              className="inline-flex items-center gap-2 rounded-full bg-rose-brand-dark px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-rose-brand-ink"
+              className="inline-flex items-center gap-2 rounded-full bg-rose-brand-dark px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-rose-brand-ink"
             >
               {nombre}
               <span aria-hidden="true">×</span>
@@ -214,7 +217,7 @@ export default function CatalogPage() {
                 setCurrentPage(1)
               }}
               aria-label="Quitar filtro de precio"
-              className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-brown-soft transition-colors hover:border-rose-brand hover:text-rose-brand-dark"
+              className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-brown-soft transition-colors hover:border-rose-brand hover:text-rose-brand-dark"
             >
               {ETIQUETAS_PRECIO[rangoPrecio]}
               <span aria-hidden="true">×</span>
@@ -229,7 +232,7 @@ export default function CatalogPage() {
                 setCurrentPage(1)
               }}
               aria-label="Quitar filtro de disponibilidad"
-              className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-brown-soft transition-colors hover:border-rose-brand hover:text-rose-brand-dark"
+              className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-brown-soft transition-colors hover:border-rose-brand hover:text-rose-brand-dark"
             >
               Disponible ahora
               <span aria-hidden="true">×</span>
@@ -240,7 +243,7 @@ export default function CatalogPage() {
             <button
               type="button"
               onClick={limpiarFiltros}
-              className="ml-1 text-xs font-medium text-brown-soft underline underline-offset-2 transition-colors hover:text-rose-brand-dark"
+              className="ml-1 text-sm font-medium text-brown-soft underline underline-offset-2 transition-colors hover:text-rose-brand-dark"
             >
               Limpiar filtros
             </button>
@@ -249,6 +252,17 @@ export default function CatalogPage() {
 
         {/* Sidebar + resultados */}
         <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
+          <button
+            type="button"
+            onClick={() => setFiltrosAbiertos((abierto) => !abierto)}
+            aria-expanded={filtrosAbiertos}
+            aria-controls="filtros-catalogo"
+            className="flex min-h-12 items-center justify-between rounded-2xl border border-stone-200 bg-white px-5 text-base font-semibold text-brown shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/40 lg:hidden"
+          >
+            Filtros
+            <span aria-hidden="true">{filtrosAbiertos ? '−' : '+'}</span>
+          </button>
+          <div id="filtros-catalogo" className={`${filtrosAbiertos ? 'block' : 'hidden'} lg:block`}>
           <CatalogFilters
             categorias={nombresCategorias}
             categoriasSeleccionadas={categoriasSeleccionadas}
@@ -270,20 +284,33 @@ export default function CatalogPage() {
               setCurrentPage(1)
             }}
           />
+          </div>
 
           <div>
             {loading ? (
-              <LoadingState mensaje="Cargando catálogo…" />
+              <div role="status">
+                <span className="sr-only">Cargando catálogo…</span>
+                <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <div key={i}>
+                      <Esqueleto className="aspect-square rounded-2xl" />
+                      <Esqueleto className="mt-4 h-3 w-1/3 rounded" />
+                      <Esqueleto className="mt-2 h-5 w-3/4 rounded" />
+                      <Esqueleto className="mt-2 h-4 w-1/4 rounded" />
+                    </div>
+                  ))}
+                </div>
+              </div>
             ) : error ? (
               <ApiErrorState mensaje={error} onReintentar={recargar} />
             ) : (
               <>
                 <div className="mb-6 flex items-center justify-between gap-4">
-                  <p className="text-sm text-brown-soft">
+                  <p className="text-base text-brown-soft">
                     {orderedProducts.length} producto
                     {orderedProducts.length === 1 ? '' : 's'}
                   </p>
-                  <span className="flex items-center gap-1.5 text-xs text-brown-soft">
+                  <span className="flex items-center gap-1.5 text-sm text-brown-soft">
                     Cuadrícula
                     <IconoVivo Icono={LayoutGridIcon} size={16} />
                   </span>
@@ -292,6 +319,7 @@ export default function CatalogPage() {
                 <ProductGrid
                   productos={paginatedProducts}
                   badgeDestacado={orden === 'destacados'}
+                  onLimpiarFiltros={hayFiltrosActivos ? limpiarFiltros : undefined}
                 />
 
                 <div className="mt-10">

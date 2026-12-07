@@ -1,24 +1,33 @@
 import CatalogProductCard from './CatalogProductCard'
+import { SearchIcon } from '../icons/search'
+import Boton from '../ui-tienda/Boton'
+import EstadoVacio from '../ui-tienda/EstadoVacio'
+import IconoAnimado from '../ui-tienda/IconoAnimado'
 import type { Product } from '../../types/product'
 
 type ProductGridProps = {
   productos: Product[]
   /** Badge "Más pedido" para el producto id 1 (torta jardín del catálogo). */
   badgeDestacado: boolean
+  /** Si se da, el estado vacío ofrece quitar los filtros. */
+  onLimpiarFiltros?: () => void
 }
 
 export default function ProductGrid({
   productos,
   badgeDestacado,
+  onLimpiarFiltros,
 }: ProductGridProps) {
   if (productos.length === 0) {
     return (
-      <p
-        role="status"
-        className="rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center text-sm text-brown-soft"
-      >
-        No se encontraron productos con esos filtros.
-      </p>
+      <div role="status">
+        <EstadoVacio
+          icono={<IconoAnimado Icono={SearchIcon} size={36} />}
+          titulo="No encontramos productos"
+          texto="Prueba con otra búsqueda o quita algunos filtros para ver más opciones."
+          acciones={onLimpiarFiltros ? <Boton onClick={onLimpiarFiltros}>Quitar filtros</Boton> : undefined}
+        />
+      </div>
     )
   }
 

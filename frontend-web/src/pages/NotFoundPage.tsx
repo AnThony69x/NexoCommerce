@@ -1,5 +1,8 @@
-import { Link } from 'react-router-dom'
 import BackButton from '../components/common/BackButton'
+import { SearchIcon } from '../components/icons/search'
+import Boton from '../components/ui-tienda/Boton'
+import EstadoVacio from '../components/ui-tienda/EstadoVacio'
+import IconoAnimado from '../components/ui-tienda/IconoAnimado'
 
 export default function NotFoundPage() {
   return (
@@ -7,27 +10,21 @@ export default function NotFoundPage() {
       <div className="mx-auto max-w-2xl space-y-6">
         <BackButton fallback="/" />
 
-        <section className="rounded-xl border border-stone-200 bg-white p-6 text-center sm:p-10">
-          <p className="text-6xl font-semibold tracking-tight text-stone-800">
-            404
-          </p>
-          <h1 className="mt-3 text-2xl font-semibold text-stone-800">
-            Página no encontrada
-          </h1>
-          <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-stone-600">
-            La ruta que intentas visitar no existe o fue movida. Revisa la
-            dirección o vuelve a un lugar seguro.
-          </p>
-
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link
-              to="/"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-stone-800 px-5 py-3 text-sm font-medium text-white hover:bg-stone-700"
-            >
-              Volver al inicio
-            </Link>
-          </div>
-        </section>
+        <EstadoVacio
+          icono={<IconoAnimado Icono={SearchIcon} size={40} />}
+          titulo="Página no encontrada"
+          texto="La ruta que intentas visitar no existe o fue movida. Revisa la dirección o vuelve a un lugar seguro."
+          acciones={
+            <>
+              <Boton to="/" tamano="lg" animado>
+                Volver al inicio
+              </Boton>
+              <Boton to="/catalogo" tamano="lg" variante="secundario">
+                Ir al catálogo
+              </Boton>
+            </>
+          }
+        />
       </div>
     </main>
   )

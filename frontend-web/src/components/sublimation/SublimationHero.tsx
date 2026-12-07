@@ -1,12 +1,11 @@
-import BackButton from '../common/BackButton'
+import EncabezadoPagina from '../ui-tienda/EncabezadoPagina'
 
 export default function SublimationHero() {
   return (
-    <section className="flex flex-col items-start gap-2 border-b border-stone-200 bg-stone-50 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
-      <BackButton fallback="/" />
-      <h1 className="text-3xl font-semibold leading-tight tracking-tight text-stone-800 sm:text-4xl">
-        Sublimación
-      </h1>
-    </section>
+    <EncabezadoPagina
+      etiqueta="Con tu diseño"
+      titulo="Sublimación"
+      descripcion="Tazas, vasos y bolsas con tu diseño, listos para regalar."
+    />
   )
 }

@@ -9,13 +9,13 @@ export default function SublimationProductGrid({
   products,
 }: SublimationProductGridProps) {
   return (
-    <section className="border-b border-stone-200 bg-white px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
-      <div className="mx-auto">
+    <section className="px-4 pb-14 pt-6 sm:px-6 sm:pb-16 lg:px-8 lg:pb-20">
+      <div className="mx-auto w-full max-w-[90rem]">
         <div className="mb-6 flex items-end justify-between gap-4">
-          <h2 className="text-2xl font-semibold tracking-tight text-stone-800 sm:text-3xl">
+          <h2 className="font-display text-2xl font-semibold tracking-tight text-brown sm:text-3xl">
             Productos de sublimación
           </h2>
-          <span className="text-xs text-stone-500">Nuestra selección</span>
+          <span className="text-sm text-brown-soft">{products.length} {products.length === 1 ? 'producto' : 'productos'}</span>
         </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

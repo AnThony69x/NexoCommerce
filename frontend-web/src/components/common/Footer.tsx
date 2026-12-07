@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import IconoVivo from '../icons/IconoVivo'
+import IconoVivo from '../ui-tienda/IconoAnimado'
 import { GithubIcon } from '../icons/github'
 import logo from '../../assets/logo.png'
 
@@ -7,11 +7,11 @@ import logo from '../../assets/logo.png'
 export default function Footer() {
   return (
     <footer className="bg-brown px-4 py-12 text-stone-300 sm:px-6 lg:px-8">
-      <div className="mx-auto grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mx-auto w-full max-w-[90rem] grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-5 lg:gap-10">
         {/* Marca */}
-        <div>
+        <div className="col-span-2 lg:col-span-1">
           <Link to="/" className="inline-flex items-center gap-2 font-display text-xl font-semibold text-white">
-            <img src={logo} alt="" aria-hidden="true" className="h-9 w-9" />
+            <img src={logo} alt="" aria-hidden="true" width={256} height={256} className="h-9 w-9" />
             Dulces Aesca
           </Link>
           <p className="mt-3 max-w-xs text-sm leading-6 text-stone-400">
@@ -22,7 +22,7 @@ export default function Footer() {
 
         {/* Comprar */}
         <div>
-          <h2 className="text-sm font-semibold text-white">Comprar</h2>
+          <h2 className="text-base font-semibold text-white">Comprar</h2>
           <ul className="mt-3 space-y-2 text-sm text-stone-400">
             <li>
               <Link to="/catalogo" className="transition-colors hover:text-white">
@@ -55,7 +55,7 @@ export default function Footer() {
 
         {/* Ayuda */}
         <div>
-          <h2 className="text-sm font-semibold text-white">Ayuda</h2>
+          <h2 className="text-base font-semibold text-white">Ayuda</h2>
           <ul className="mt-3 space-y-2 text-sm text-stone-400">
             <li>
               <Link to="/envios" className="transition-colors hover:text-white">
@@ -77,7 +77,7 @@ export default function Footer() {
 
         {/* Tiendas */}
         <div>
-          <h2 className="text-sm font-semibold text-white">Tiendas</h2>
+          <h2 className="text-base font-semibold text-white">Tiendas</h2>
           <div className="mt-3 space-y-2 text-sm leading-6 text-stone-400">
             <p>Lunes a viernes: 9:00 – 18:00</p>
             <p>Sábados: 10:00 – 14:00</p>
@@ -85,8 +85,8 @@ export default function Footer() {
         </div>
 
         {/* Colaboradores */}
-        <div>
-          <h2 className="text-sm font-semibold text-white">Colaboradores</h2>
+        <div className="col-span-2 lg:col-span-1">
+          <h2 className="text-base font-semibold text-white">Colaboradores</h2>
           <ul className="mt-3 space-y-2 text-sm leading-6 text-stone-300">
             <li>
               <a
@@ -143,7 +143,7 @@ export default function Footer() {
       </div>
 
       {/* Copyright */}
-      <div className="mx-auto mt-10 border-t border-white/10 pt-5 text-xs text-stone-500">
+      <div className="mx-auto w-full max-w-[90rem] mt-10 border-t border-white/10 pt-5 text-sm text-stone-400">
         © 2026 Dulces Aesca. Todos los derechos reservados.{' '}
         <Link to="/privacidad" className="hover:text-white">
           Privacidad

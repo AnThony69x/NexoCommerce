@@ -1,5 +1,6 @@
 import CatalogProductCard from './CatalogProductCard'
-import { ApiErrorState, LoadingState } from '../common/RequestState'
+import { ApiErrorState } from '../common/RequestState'
+import Esqueleto from '../ui-tienda/Esqueleto'
 import { useAsync } from '../../hooks/useAsync'
 import { listarRelacionados } from '../../services/productsRepository'
 
@@ -19,27 +20,30 @@ export default function RelatedProducts({
     loading,
     error,
     recargar,
-  } = useAsync(() => listarRelacionados(categoriaId, excluirId, 3), [
+  } = useAsync(() => listarRelacionados(categoriaId, excluirId, 4), [
     categoriaId,
     excluirId,
   ])
 
   return (
     <section>
-      <h2 className="text-lg font-semibold text-stone-800 sm:text-xl">
+      <h2 className="font-display text-2xl font-semibold tracking-tight text-brown sm:text-3xl">
         También te puede gustar
       </h2>
 
       {loading ? (
-        <div className="mt-4">
-          <LoadingState mensaje="Cargando relacionados…" />
+        <div role="status" className="mt-6 grid grid-cols-2 gap-6 lg:grid-cols-4">
+          <span className="sr-only">Cargando relacionados…</span>
+          {Array.from({ length: 4 }, (_, i) => (
+            <Esqueleto key={i} className="aspect-square rounded-2xl" />
+          ))}
         </div>
       ) : error ? (
         <div className="mt-4">
           <ApiErrorState mensaje={error} onReintentar={recargar} />
         </div>
-      ) : (
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      ) : (relacionados ?? []).length === 0 ? null : (
+        <div className="mt-6 grid grid-cols-2 gap-6 lg:grid-cols-4">
           {(relacionados ?? []).map((producto) => (
             <CatalogProductCard
               key={producto.id}
