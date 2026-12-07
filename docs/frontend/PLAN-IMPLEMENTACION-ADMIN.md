@@ -85,3 +85,52 @@ El núcleo de Anthony está en frontend-web/validaciones, HEAD 7b29c0d. El check
 ## Segunda revisión del PR #27
 
 Adopción pendiente de integrar el #27. Empezar por autenticación y perfil, luego catálogo y producción, configuración y multimedia, y finalmente pagos y acciones restantes. Parametrizar cantidades por operación y stock, montos por contrato, y archivos por destino. Probar alias simultáneos, índices con IDs estables, foco del primer control inválido tras submit, resumen de huérfanos, teclado y lector de pantalla. El #28 espera revisión cruzada de Anthony.
+
+### Orden de adopción tras integrar el núcleo
+
+El PR #27 fue aprobado en 7572fac e integrado en 86733de. La suite del PR pasó 217 pruebas y la rama administrativa sincronizada pasó 220. La casilla de Zona B está preparada en el commit documental 22d4186.
+
+La guía GUIA-VALIDACIONES.md se consultó en aad4ea8 de origin/frontend-web/tienda. Su ejemplo de checkout sirve como referencia. Aplicar las reglas de obligatoriedad, rangos y formatos del contrato de cada operación.
+
+| Orden | Pantallas | Trabajo previsto |
+|---|---|---|
+| 1 | Login, Registro y Perfil | CampoFormulario con React Hook Form. Contraseña de login sin máximo nuevo. Validar teléfono antes de normalizar, respetar campos opcionales y preservar password_nueva_confirmation. |
+| 2 | Productos, Categorías, Publicaciones y Producción | Mapear 422 anidados por camino, usar IDs estables y validar cantidades, existencias y decimales según la operación. |
+| 3 | Configuración, Usuarios y Multimedia | Respetar opcionalidad por endpoint y validar tipos y límites de archivo por destino. |
+| 4 | Mis pedidos, Pagos y acciones administrativas | Distinguir montos de pago de totales esperados. Usar AlertaError y mensajes de negocio del catálogo. |
+
+Por pantalla, probar envío inválido sin solicitud, aria-invalid, alias 422, resumen de errores sin campo, foco tras enviar y conservación de datos. No aplicar heurísticas de cédula o RUC sin campos respaldados por contrato. La adopción se implementará en la siguiente fase.
+
+### Base de V1 y seguimiento de la revisión cruzada
+
+El PR #30 quedó integrado en `4a266f5`. La guía `docs/frontend/GUIA-VALIDACIONES.md` ya está disponible en la rama de integración. V1 queda preparada para Login, Registro, Perfil y Cambio de contraseña. V2–V8 continúan en espera de sus fases respectivas.
+
+| Pendiente | Seguimiento |
+|---|---|
+| Foco tras recibir un 422 | Enfocar el primer control con error después del envío. Usar el resumen para errores sin campo visible. |
+| Dimensiones de diseños | Alinear la validación con el mínimo configurable y explicar el rechazo de un archivo demasiado pequeño. |
+| Referencias de pago | Confirmar el mínimo con el proveedor y distinguir el límite contractual de la regla de interfaz. |
+| Contraste de BackButton | Coordinar el color de «Volver», medido en 4,49:1 en checkout. |
+| Plan de tienda | Reconciliar las marcas de V6, el conteo de pruebas y la descripción del catálogo de mensajes. |
+| 422 del backend en inglés | Mantener los mensajes seguros del núcleo y registrar la traducción pendiente del servidor. |
+| Anticipación de entrega | Checkout exige tres días. Laravel acepta desde hoy. Alinear el contrato mediante coordinación con backend. |
+
+## Adopción V1 y sincronización del PR #31
+
+V1 parcial. Perfil y Cambio de contraseña adoptados localmente. Login y Registro siguen pendientes de revisar los filtros cuando exista una referencia remota. No integrar una rama de filtros directamente. La aprobación documental se publicó en el PR #32 para revisión cruzada. Línea base después del #31: 260 pruebas, cero errores de lint y siete advertencias, build correcto. Con la adopción parcial: 265 pruebas, mismo lint y build correcto. V2 queda fuera de alcance.
+
+### Verificación de cierre de V1
+
+V1 continúa parcial. Pendientes: publicación y revisión de filtros, adopción de Login y Registro, y comprobación con lector de pantalla. La suite de cierre confirmó 265 pruebas en 32 archivos, lint con cero errores y siete advertencias, y build correcto. La base de integración sigue en 09c9aaa. Preparar el PR funcional completo después de cerrar los formularios pendientes.
+
+### Revisión del PR #33 y validación de V1
+
+Base local sincronizada con 5e5f98a. V1 sigue parcial: Perfil y Cambio de contraseña adoptados, Login y Registro pendientes del #33. La suite local mantiene 265 pruebas, cero errores de lint y siete advertencias, y build correcto. En Chromium pasaron login ADMIN y CLIENT, 401 real por credencial incorrecta, expiración inducida, registro real válido y duplicado 422, foco en envío vacío, edición y restauración de perfil y contraseña, y 422 inducido en perfil. Capturas en el directorio externo V1. Pendiente sesión de lector de pantalla. V2 sigue en espera.
+
+## Estado de salida por entregas
+
+- V1. Cuenta y autenticación listas para revisión preventiva. Confirmar recorrido con Orca y dar seguimiento a los avisos del layout detectados por axe.
+- V2. Productos y Categorías publicados para revisión preventiva. Los tres avisos de lint de catálogo se corrigieron en la rama de V2.
+- V3. Publicaciones y Producción tienen contratos y recursos propios disponibles en la base común. No dependen de integrar los cambios de formularios de V2.
+- V4 a V8. Mantener como pendientes el resto de formularios y listados, las pruebas de pedidos, notificaciones y pagos, los avisos de lint fuera de catálogo y la revisión final de accesibilidad. Confirmar alcance por entrega antes de intervenir.
+- Salida a main. Coordinar las decisiones de backend sobre idioma de errores, anticipación, imágenes y base de pruebas. Contenido, SEO, Lighthouse y revisión formal siguen el checklist de ambas zonas.
