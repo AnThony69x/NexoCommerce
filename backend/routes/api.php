@@ -28,6 +28,8 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+Route::get('health', static fn () => response()->json(['status' => 'ok']));
+
 Route::prefix('v1')->group(function (): void {
 
     // -------------------------------------------------------------------------
