@@ -83,3 +83,7 @@ Perfil adopta CampoFormulario, AlertaError, normalización de nombre y teléfono
 ### Verificación de cierre de V1
 
 La verificación funcional de Login y Registro corresponde a su implementación existente. Sus filas conservan el estado de adopción parcial hasta revisar los filtros y aplicar el núcleo donde corresponda. El cierre comprobó de nuevo el envío de null en teléfono opcional en pruebas de Perfil y la conservación del valor tras un 422.
+
+### Revisión del PR #33 y validación de V1
+
+Revisión de filtros #33: la conversión a minúsculas ya existe en autenticación. Borrar espacios interiores o truncar el correo al editar cambia el dato y debe sustituirse por validación. Registro debe aceptar los símbolos que permite su validador y respetar el teléfono opcional y los números nacionales e internacionales admitidos por la API. Perfil conserva la política existente y null para teléfono vacío.

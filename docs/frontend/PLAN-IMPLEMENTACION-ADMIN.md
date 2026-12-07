@@ -122,3 +122,7 @@ V1 parcial. Perfil y Cambio de contraseña adoptados localmente. Login y Registr
 ### Verificación de cierre de V1
 
 V1 continúa parcial. Pendientes: publicación y revisión de filtros, adopción de Login y Registro, y comprobación con lector de pantalla. La suite de cierre confirmó 265 pruebas en 32 archivos, lint con cero errores y siete advertencias, y build correcto. La base de integración sigue en 09c9aaa. Preparar el PR funcional completo después de cerrar los formularios pendientes.
+
+### Revisión del PR #33 y validación de V1
+
+Base local sincronizada con 5e5f98a. V1 sigue parcial: Perfil y Cambio de contraseña adoptados, Login y Registro pendientes del #33. La suite local mantiene 265 pruebas, cero errores de lint y siete advertencias, y build correcto. En Chromium pasaron login ADMIN y CLIENT, 401 real por credencial incorrecta, expiración inducida, registro real válido y duplicado 422, foco en envío vacío, edición y restauración de perfil y contraseña, y 422 inducido en perfil. Capturas en el directorio externo V1. Pendiente sesión de lector de pantalla. V2 sigue en espera.
