@@ -44,3 +44,11 @@ export function filtrarTelefonoEcuador(valor: string): string {
   if (digitos && digitos[0] !== '9') return ''
   return digitos.slice(0, 9)
 }
+
+/**
+ * Correo en el inicio de sesión: solo minúsculas, sin espacios y con el tope de longitud. No quita símbolos:
+ * una cuenta existente puede tener cualquier carácter que permita `validarCorreo`, y el login no debe impedírselo.
+ */
+export function filtrarCorreoAcceso(valor: string): string {
+  return valor.replace(/\s/g, '').toLowerCase().slice(0, CORREO_MAX)
+}

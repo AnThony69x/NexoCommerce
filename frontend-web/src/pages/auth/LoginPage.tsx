@@ -8,7 +8,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { ApiError } from '../../types/api'
 import {
   CORREO_MAX,
-  filtrarCorreo,
+  filtrarCorreoAcceso,
   validarCorreo,
   validarPasswordLogin,
 } from '../../utils/validaciones'
@@ -97,7 +97,7 @@ export default function LoginPage() {
             maxLength={CORREO_MAX}
             {...campoCorreo}
             onChange={(event) => {
-              event.target.value = filtrarCorreo(event.target.value)
+              event.target.value = filtrarCorreoAcceso(event.target.value)
               void campoCorreo.onChange(event)
             }}
             className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-500 aria-invalid:border-rose-700"

@@ -105,7 +105,7 @@ Validar al enviar no basta si el campo deja escribir `32432` como nombre o `dafs
 />
 ```
 
-Los filtros **no reemplazan** a los validadores: al enviar, el validador sigue decidiendo (por ejemplo, un nombre de una sola letra pasa el filtro y no el validador). El filtro del correo es más estricto que el validador a propósito: bloquea símbolos que ningún correo real usa.
+Los filtros **no reemplazan** a los validadores: al enviar, el validador sigue decidiendo (por ejemplo, un nombre de una sola letra pasa el filtro y no el validador). El filtro del correo es más estricto que el validador a propósito (bloquea símbolos que ningún correo real usa), pero **solo en el registro**: en el inicio de sesión se usa `filtrarCorreoAcceso`, que solo quita espacios y pasa a minúsculas, para no impedir que una cuenta existente con un correo válido inicie sesión.
 
 ## 8. Lista de comprobación para adoptar una pantalla
 

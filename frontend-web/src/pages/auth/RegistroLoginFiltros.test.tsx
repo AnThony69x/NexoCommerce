@@ -78,9 +78,9 @@ describe('Registro: entrada filtrada', () => {
 })
 
 describe('Login: entrada filtrada', () => {
-  it('limpia el correo mientras se escribe', () => {
+  it('pasa el correo a minúsculas y quita espacios, sin quitar símbolos válidos de cuentas existentes', () => {
     abrir(<LoginPage />)
-    escribir('login-email', " Ana{}''@Correo.COM ")
-    expect(valor('login-email')).toBe('ana@correo.com')
+    escribir('login-email', " O'Brien+Ventas_1!@Correo.COM ")
+    expect(valor('login-email')).toBe("o'brien+ventas_1!@correo.com")
   })
 })

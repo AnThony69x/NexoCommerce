@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filtrarCorreo, filtrarNombre, filtrarTelefono, filtrarTelefonoEcuador } from './filtros'
+import { filtrarCorreo, filtrarCorreoAcceso, filtrarNombre, filtrarTelefono, filtrarTelefonoEcuador } from './filtros'
 import { telefonoEcuadorParaApi, validarCorreo, validarNombrePersona, validarTelefono, validarTelefonoEcuador } from './index'
 
 describe('filtrarNombre', () => {
@@ -95,5 +95,17 @@ describe('validarTelefonoEcuador', () => {
     expect(api).toBe('+593991234567')
     expect(/^\+?[0-9]{7,15}$/.test(api)).toBe(true)
     expect(validarTelefono(api)).toBe(true)
+  })
+})
+
+describe('filtrarCorreoAcceso', () => {
+  it('no quita ningún carácter que el validador acepte', () => {
+    const correo = "o'brien+ventas_1!#$%&*/=?^`{|}~-x@correo.com"
+    expect(validarCorreo(correo)).toBe(true)
+    expect(filtrarCorreoAcceso(correo)).toBe(correo)
+  })
+  it('quita espacios, pasa a minúsculas y limita a 150', () => {
+    expect(filtrarCorreoAcceso(' Ana @Correo.COM ')).toBe('ana@correo.com')
+    expect(filtrarCorreoAcceso('a'.repeat(200))).toHaveLength(150)
   })
 })
