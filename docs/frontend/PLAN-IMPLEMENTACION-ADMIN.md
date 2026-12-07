@@ -100,3 +100,17 @@ La guía GUIA-VALIDACIONES.md se consultó en aad4ea8 de origin/frontend-web/tie
 | 4 | Mis pedidos, Pagos y acciones administrativas | Distinguir montos de pago de totales esperados. Usar AlertaError y mensajes de negocio del catálogo. |
 
 Por pantalla, probar envío inválido sin solicitud, aria-invalid, alias 422, resumen de errores sin campo, foco tras enviar y conservación de datos. No aplicar heurísticas de cédula o RUC sin campos respaldados por contrato. La adopción se implementará en la siguiente fase.
+
+### Base de V1 y seguimiento de la revisión cruzada
+
+El PR #30 quedó integrado en `4a266f5`. La guía `docs/frontend/GUIA-VALIDACIONES.md` ya está disponible en la rama de integración. V1 queda preparada para Login, Registro, Perfil y Cambio de contraseña. V2–V8 continúan en espera de sus fases respectivas.
+
+| Pendiente | Seguimiento |
+|---|---|
+| Foco tras recibir un 422 | Enfocar el primer control con error después del envío. Usar el resumen para errores sin campo visible. |
+| Dimensiones de diseños | Alinear la validación con el mínimo configurable y explicar el rechazo de un archivo demasiado pequeño. |
+| Referencias de pago | Confirmar el mínimo con el proveedor y distinguir el límite contractual de la regla de interfaz. |
+| Contraste de BackButton | Coordinar el color de «Volver», medido en 4,49:1 en checkout. |
+| Plan de tienda | Reconciliar las marcas de V6, el conteo de pruebas y la descripción del catálogo de mensajes. |
+| 422 del backend en inglés | Mantener los mensajes seguros del núcleo y registrar la traducción pendiente del servidor. |
+| Anticipación de entrega | Checkout exige tres días. Laravel acepta desde hoy. Alinear el contrato mediante coordinación con backend. |
