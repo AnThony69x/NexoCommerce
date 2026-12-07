@@ -322,3 +322,196 @@ El frontend continúa utilizando Backend 1 directamente.
 Las pruebas realizadas corresponden al entorno Debian
 de pruebas. No se realizaron cambios en EC2, Docker,
 Coolify ni en la infraestructura de producción.
+
+---
+
+## Validación de escalabilidad horizontal — 2026-12-07
+
+### Incorporación de Backend 2
+
+Se incorporó un segundo backend Debian 13 mediante clonación,
+regeneración de identidades y registro independiente en Tailscale.
+
+Ambos nodos utilizan el commit:
+
+714050b05535deb50591eb7ec89cd74abc21e243
+
+Se verificó la coincidencia de APP_KEY, configuración
+de autenticación y acceso a PostgreSQL y SFTP.
+
+### PostgreSQL
+
+| Métrica | Backend 1 | Backend 2 |
+|---|---:|---:|
+| Consulta SQL inicial | 261.47 ms | 25.94 ms |
+| Promedio de consultas posteriores | 46.76 ms | 2.16 ms |
+| Productos disponibles | 15 | 15 |
+
+Backend 2 presentó conectividad directa hacia PostgreSQL
+con una latencia observada de aproximadamente 1 ms.
+
+### Integridad SFTP
+
+Backend 2 recuperó correctamente la imagen de prueba.
+
+- Tamaño: 2359730 bytes.
+- Tiempo de lectura: 6.577 segundos.
+- Velocidad: 0.342 MiB/s.
+- SHA-256:
+
+c32e5b15a3da0363b294ecd4730b79ee99fc013722dbe57ce8efd25a8353d4d8
+
+La conexión inicialmente utilizó DERP.
+Los resultados dependen de las condiciones de red.
+
+### Rendimiento local del catálogo
+
+| Métrica | Backend 1 | Backend 2 |
+|---|---:|---:|
+| Mediana secuencial | 693.17 ms | 64.86 ms |
+| Promedio secuencial | 2338.27 ms | 80.84 ms |
+| Tiempo total de cuatro solicitudes concurrentes | 695 ms | 191 ms |
+
+Las pruebas corresponden a muestras reducidas y no
+constituyen una prueba exhaustiva de carga.
+
+### HAProxy Round Robin
+
+Se configuraron dos servidores con peso 1 y límite
+de ocho conexiones simultáneas por servidor.
+
+- Backend 1: UP.
+- Backend 2: UP.
+- Health checks: L7OK.
+- Verificación TLS: habilitada.
+- Solicitudes acumuladas: 22.
+- Solicitudes Backend 1: 11.
+- Solicitudes Backend 2: 11.
+- Distribución observada: 50/50.
+
+| Catálogo mediante HAProxy | Tiempo promedio |
+|---|---:|
+| Backend 1 | 698.10 ms |
+| Backend 2 | 66.94 ms |
+
+Se observaron diez respuestas HTTP 200 consecutivas,
+alternando correctamente entre ambos servidores.
+
+### Failover y recuperación
+
+Se realizó una interrupción controlada de PHP-FPM
+en Backend 2, manteniendo su conectividad Tailscale.
+
+El operador confirmó el funcionamiento del failover.
+No se conservó la salida del estado DOWN en el registro
+de esta validación.
+
+Tras restaurar PHP-FPM se observaron seis respuestas
+HTTP 200, tres por cada backend, sin reiniciar HAProxy.
+
+La recuperación automática quedó comprobada.
+
+### Integración del frontend
+
+Nginx fue actualizado para utilizar como upstream:
+
+https://loadbalancer.tail364ad0.ts.net
+
+Se mantuvieron la validación TLS, las rutas existentes,
+la caché multimedia y la configuración de React.
+
+Las comprobaciones públicas de frontend y backend
+resultaron exitosas.
+
+Se observaron seis solicitudes públicas al catálogo,
+todas HTTP 200 y distribuidas equitativamente.
+
+| Catálogo público | Tiempo promedio |
+|---|---:|
+| Backend 1 | 1.471 s |
+| Backend 2 | 0.907 s |
+
+### Caché multimedia posterior a la integración
+
+| Solicitud | Estado | Tiempo |
+|---|---|---:|
+| 1 | MISS | 4.734399 s |
+| 2 | HIT | 0.001480 s |
+| 3 | HIT | 0.001188 s |
+| 4 | HIT | 0.001248 s |
+
+Todas las respuestas devolvieron HTTP 200 y 2359730 bytes.
+
+Promedio HIT: 1.305 ms.
+
+Reducción observada del tiempo local: 99.97 %.
+
+Estas mediciones corresponden al frontend local,
+no a descargas desde Internet.
+
+### Autenticación distribuida
+
+Se realizaron pruebas con tokens Bearer de Laravel Sanctum.
+
+| Escenario | PASS | FAIL |
+|---|---:|---:|
+| Backend 1 hacia Backend 2 | 6 | 0 |
+| Backend 2 hacia Backend 1 | 6 | 0 |
+| Acceso HTTPS mediante frontend y HAProxy | 12 | 0 |
+| Total | 24 | 0 |
+
+Se verificaron:
+
+- Generación de tokens.
+- Reconocimiento de tokens entre nodos.
+- Consultas autenticadas distribuidas.
+- Revocación de tokens desde otro backend.
+- Respuestas HTTP 401 posteriores a la revocación.
+
+No se requiere afinidad de sesión para el mecanismo
+Bearer validado.
+
+Script reproducible:
+
+    python3 infra/debian/validation/test-distributed-auth.py
+
+El script solicita las credenciales interactivamente.
+
+### CI/CD Backend 2
+
+Se activó el temporizador nexocommerce-deploy.timer.
+
+Primera ejecución observada: 2026-12-07 02:18:21 -05.
+
+- Result: success.
+- ExecMainStatus: 0.
+- Commit instalado y remoto: idénticos.
+- Resultado: no hay actualizaciones disponibles.
+
+No se realizó un despliegue de una versión nueva
+ni una prueba de rollback real.
+
+### Auditoría Laravel
+
+No se encontraron configuraciones explícitas de
+trusted proxies ni usos directos de los patrones
+de caché y rate limiting inspeccionados.
+
+No se modificó el código funcional de Laravel.
+
+### Limitaciones y mejoras pendientes
+
+- Configuración segura de trusted proxies y cabeceras HTTPS.
+- Coordinación de despliegues entre ambos backends.
+- Validación de despliegue y rollback reales.
+- Recuperación integral de transacciones CD.
+- Health checks de PostgreSQL y SFTP.
+- Endurecimiento de exportadores.
+- Evaluación de caché distribuida si resulta necesaria.
+- Redundancia de PostgreSQL, SFTP, HAProxy y frontend.
+
+La infraestructura dispone de redundancia en la capa
+backend, pero no de alta disponibilidad integral.
+
+EC2, Docker y Coolify permanecieron sin modificaciones
+durante esta intervención.

@@ -6,36 +6,39 @@ Este directorio documenta la instalación distribuida en VMs Debian 13 Trixie. L
 
 | Mecanismo | Alcance | Documentación |
 |---|---|---|
-| Debian nativo | Frontend, backend, PostgreSQL y SFTP en VMs | Esta guía |
+| Debian nativo | Frontend, HAProxy, dos backends, PostgreSQL y SFTP en VMs | Esta guía |
 | Docker/EC2 | Flujo de imágenes Docker | `docs/INFRASTRUCTURE_AUDIT.md` |
 | Coolify | Compose dedicado | `docs/COOLIFY_DEPLOYMENT.md` |
 
-No se cambiaron workflows. El despliegue de VM sigue `main` y verifica el workflow `docker-release.yml` para el SHA exacto. El frontend sigue apuntando directamente a Backend 1. HAProxy no es upstream activo y Backend 2 no existe.
+No se cambiaron workflows. El despliegue de VM sigue `main` y verifica el workflow `docker-release.yml` para el SHA exacto. El frontend utiliza HAProxy como upstream activo y distribuye solicitudes entre Backend 1 y Backend 2.
 
 ## Arquitectura
 
 ```mermaid
 flowchart TD
-  U[Internet] --> F[Tailscale Funnel]
+  U[Internet] --> F[Tailscale Funnel HTTPS]
   F --> FE[Frontend: Nginx + React]
-  FE -->|HTTPS MagicDNS directo| B1[Backend 1: Nginx + PHP-FPM]
-  B1 --> DB[(PostgreSQL 17 remoto)]
-  B1 --> FS[SFTP remoto]
-  FE -. upstream futuro, no activo .-> LB[Serve privado + HAProxy]
-  LB --> B1
+  FE --> C[Cache multimedia]
+  FE -->|HTTPS privado| LB[HAProxy Round Robin]
+  LB --> B1[Backend 1: Nginx + PHP-FPM]
+  LB --> B2[Backend 2: Nginx + PHP-FPM]
+  B1 --> DB[(PostgreSQL 17)]
+  B2 --> DB
+  B1 --> FS[SFTP File Server]
+  B2 --> FS
 ```
 
-Objetivo futuro: Funnel → frontend con caché → HAProxy → Backend 1 y Backend 2 → PostgreSQL/SFTP compartidos. No cambiar upstream hasta crear y validar Backend 2 y aprobar el corte.
+Arquitectura implementada: Funnel → frontend con caché → HAProxy → Backend 1 y Backend 2 → PostgreSQL/SFTP compartidos. El cambio de upstream fue implementado y validado el 2026-12-07.
 
 ## Inventario y versiones
 
-IPs académicas parametrizables: frontend `100.126.174.50`, backend `100.102.235.126`, PostgreSQL `100.81.83.27`, file-server `100.72.123.30`, loadbalancer `100.87.249.44`. No son valores para instalaciones generales.
+IPs académicas parametrizables: frontend `100.126.174.50`, backend `100.102.235.126`, backend2 `100.125.123.80`, PostgreSQL `100.81.83.27`, file-server `100.72.123.30`, loadbalancer `100.87.249.44`. No son valores para instalaciones generales.
 
 | Rol | Paquetes confirmados en export | Estado reportado |
 |---|---|---|
 | Frontend | Nginx 1.26.3-3+deb13u12; Tailscale 1.102.4; Node 24.21.0 (reportado, fnm) | Nginx activo/habilitado; Funnel público |
 | Backend | Nginx 1.26.3-3+deb13u12; PHP 8.5.13-3+debsuryorg13.1+1 CLI/FPM | Nginx y `php8.5-fpm.service` activos; Artisan Serve histórico inactivo |
-| Load Balancer | HAProxy 3.0.11-1+deb13u5; Tailscale 1.102.3 | HAProxy activo/habilitado; Backend 1 solamente |
+| Load Balancer | HAProxy 3.0.11-1+deb13u5; Tailscale 1.102.3 | HAProxy activo/habilitado; Backend 1 y Backend 2 |
 
 Los exportadores iniciales no registraron Node/fnm ni el inventario completo de unidades activas; Node 24.21.0 proviene del estado confirmado, no del manifiesto. Versiones de React/Vite/npm deben leerse del lockfile y `fnm` en la VM; no se infieren del paquete Debian.
 
@@ -52,9 +55,9 @@ Los manifiestos completos y nombres de paquetes se conservan solo en el área lo
 
 ## Frontend
 
-Nginx sirve `/var/www/nexocommerce/current`, escucha en 80 y hace SPA fallback. `/health` responde estado frontend; `/backend-health` consulta `/up`. `/api/` usa HTTPS validado hacia `backend.tail364ad0.ts.net`; no se ha activado el upstream del balanceador. MagicDNS resuelve con `100.100.100.100`.
+Nginx sirve `/var/www/nexocommerce/current`, escucha en 80 y hace SPA fallback. `/health` responde estado frontend; `/backend-health` consulta `/up`. `/api/` usa HTTPS validado hacia `loadbalancer.tail364ad0.ts.net`, con balanceo entre ambos backends. MagicDNS resuelve con `100.100.100.100`.
 
-La caché se limita a `/api/v1/multimedia/publico/`: zona `nexo_media`, 10 MB de índices, hasta 1 GB, inactividad 7 días, cache status 200 por 60 s, GET/HEAD, bloqueo 15 s, Authorization/Cookie excluidos, tipos JPEG/PNG/WebP, cabecera `X-Cache-Status`; no stale ni background update. La respuesta Laravel `Cache-Control: public, max-age=60` se respeta. Se observaron 503 como MISS; MISS→HIT con imagen real sigue pendiente.
+La caché se limita a `/api/v1/multimedia/publico/`: zona `nexo_media`, 10 MB de índices, hasta 1 GB, inactividad 7 días, cache status 200 por 60 s, GET/HEAD, bloqueo 15 s, Authorization/Cookie excluidos, tipos JPEG/PNG/WebP, cabecera `X-Cache-Status`; no stale ni background update. La respuesta Laravel `Cache-Control: public, max-age=60` se respeta. Se observaron inicialmente respuestas 503 como MISS. Posteriormente se validó MISS→HIT con una imagen real.
 
 Drop-in `nginx.service.d/nexocommerce.conf` ordena tras red y Tailscale, con reinicio ante fallo y 10 s. Funnel público `https://frontend.tail364ad0.ts.net` → `http://127.0.0.1:80`.
 
@@ -66,7 +69,7 @@ Nginx escucha solo en `127.0.0.1:8000` y dirige a `public/index.php` por FastCGI
 
 ## Balanceador
 
-HAProxy escucha en `127.0.0.1:8080`, stats privadas en `127.0.0.1:8404/stats`, runtime socket `/run/haproxy/admin.sock`. Round Robin está configurado, pero solo existe `backend1`. Health check GET `/up`, estado HTTP 200, checks cada 5 s, fallos 3, recuperación 2. TLS upstream es obligatorio con CA del sistema, SNI/Host `backend.tail364ad0.ts.net`; no usa `verify none`. Límite global 2048, frontend 1024 y backend1 8. Tailscale Serve privado `https://loadbalancer.tail364ad0.ts.net` → `http://127.0.0.1:8080`. No habilitar Funnel.
+HAProxy escucha en `127.0.0.1:8080`, stats privadas en `127.0.0.1:8404/stats`, runtime socket `/run/haproxy/admin.sock`. Round Robin está operativo con `backend1` y `backend2`, ambos con peso 1. Health check GET `/up`, estado HTTP 200, checks cada 5 s, fallos 3, recuperación 2. TLS upstream es obligatorio con CA del sistema, SNI y verifyhost individuales por servidor, con Host común `frontend.tail364ad0.ts.net`; no usa `verify none`. Límite global 2048, frontend 1024 y ocho conexiones por cada backend. Tailscale Serve privado `https://loadbalancer.tail364ad0.ts.net` → `http://127.0.0.1:8080`. No habilitar Funnel.
 
 El drop-in `network.conf` espera red y tailscaled, reinicia ante fallo (5 s). El cambio ya se aplicó y una solicitud devolvió HTTP 200 con `X-Backend-Server: backend1`; la persistencia después de reinicio con este drop-in sigue pendiente.
 
@@ -93,7 +96,7 @@ Los permisos sudoers exportados permiten reiniciar PHP-FPM y también el servici
 5. Configurar Serve/Funnel desde procedimiento declarativo del sistema administrador, no copiando identidad Tailscale.
 6. Ejecutar health checks y revisar logs. No automatizar migraciones ni cambiar variables productivas.
 
-Los dominios/valores actuales están fijados en los archivos reales. La parametrización para instalaciones nuevas debe hacerse en plantillas separadas y revisadas, sin cambiar el upstream desplegado.
+Los dominios/valores actuales están fijados en los archivos reales. La parametrización para instalaciones nuevas debe hacerse en plantillas separadas y revisadas, preservando el upstream actualmente desplegado.
 
 ## Acceso administrativo académico
 
@@ -107,7 +110,7 @@ ssh -J user@127.0.0.1:2222 user@100.102.235.126  # Backend por ProxyJump
 
 No contienen credenciales. El fingerprint SSH coincidente observado para Backend 1, File Server y otras entradas es indicio de posible reutilización de claves de host tras clonación. Pendiente verificar de forma independiente; no regenerar claves durante esta fase.
 
-## Backend 2 futuro
+## Procedimiento de aprovisionamiento de Backend 2
 
 Clonar sin copiar identidad: MAC propia, `/etc/machine-id` regenerado según procedimiento Debian, claves host SSH nuevas, alta/autorización Tailscale independiente. No copiar `/var/lib/tailscale` ni claves. Instalar misma versión de aplicación y configuración compatible; distribuir `APP_KEY` de forma segura fuera del repositorio. Validar sesiones/auth, caché, colas, almacenamiento SFTP compartido y estrategia de despliegue coordinado; evitar releases incompatibles durante despliegues escalonados. Asignar IP/FQDN/certificado/SNI/Host propios; agregar solo después de health checks. Probar Round Robin y caída de un nodo antes del cambio reversible del upstream.
 
@@ -134,7 +137,9 @@ La diferencia no demuestra que HAProxy causara por sí solo la mejora. RTT obser
 
 Implementado/validado según evidencia proporcionada: frontend Nginx/React/Funnel, backend Nginx+PHP-FPM/OPcache/Serve, timers persistentes tras reinicio previo, caché configurada y exclusión observada de 503, HAProxy con Backend 1 y recuperación de conectividad. Esta consolidación no volvió a probar las VM.
 
-Pendiente: caché MISS→HIT; nuevo despliegue tras migración PHP-FPM; rollback controlado; salud actual PostgreSQL; recuperar File Server; optimizar ruta DB; corregir y probar transacción CI/CD; reinicio con drop-in HAProxy nuevo; identidad SSH duplicada; Backend 2, Round Robin/failover y activación upstream. No declarar completos ni correr estas pruebas en producción en este cambio.
+Completado: recuperación y validación de PostgreSQL y File Server; caché MISS→HIT; incorporación de Backend 2; Round Robin; failover confirmado por el operador; recuperación automática; activación del upstream HAProxy y autenticación distribuida 24/24.
+
+Pendiente: despliegue de un nuevo commit; rollback controlado; endurecimiento integral de la transacción CI/CD; reinicio con el nuevo drop-in HAProxy; revisión de identidades SSH originales; trusted proxies; health checks de dependencias y coordinación de despliegues. No ejecutar estas pruebas en producción.
 
 ## Validación local
 
@@ -155,3 +160,65 @@ Hallazgos adicionales: **Alto** — estado/transacción backend no protege todas
 Consultar [VALIDATION.md](./VALIDATION.md) para los resultados
 de las pruebas de conectividad, PostgreSQL v4.3.2, SFTP,
 PHP-FPM, concurrencia, caché multimedia y CI/CD.
+
+---
+
+## Arquitectura operativa — actualización 2026-12-07
+
+La infraestructura distribuida está implementada sobre seis
+máquinas virtuales Debian 13 Trixie.
+
+    Internet
+       |
+    Tailscale Funnel (HTTPS)
+       |
+    Frontend (React + Nginx + Cache)
+       |
+    HAProxy (Round Robin + Failover)
+       |
+       +------------------+
+       |                  |
+    Backend 1          Backend 2
+    Laravel            Laravel
+    PHP-FPM 8.5        PHP-FPM 8.5
+       |                  |
+       +------------------+
+       |                  |
+    PostgreSQL 17      File Server SFTP
+
+### Nodos operativos
+
+| Servicio | Hostname | IP Tailscale |
+|---|---|---|
+| Frontend | frontend | 100.126.174.50 |
+| Load Balancer | loadbalancer | 100.87.249.44 |
+| Backend 1 | backend | 100.102.235.126 |
+| Backend 2 | backend2 | 100.125.123.80 |
+| PostgreSQL | postgresql | 100.81.83.27 |
+| File Server | file-server | 100.72.123.30 |
+
+### Resultados de implementación
+
+- Dos backends operativos con HTTPS independiente.
+- Balanceo Round Robin con distribución observada 50/50.
+- Failover y recuperación automática de Backend 2.
+- PostgreSQL y SFTP compartidos.
+- Acceso público mediante Tailscale Funnel.
+- Caché multimedia Nginx validada mediante MISS y HIT.
+- Autenticación distribuida: 24/24 pruebas exitosas.
+- CI/CD mediante temporizadores systemd independientes.
+- Verificación estricta de certificados TLS.
+
+### Documentación complementaria
+
+- [Backend 2](backend2/README.md).
+- [Resultados de validación](VALIDATION.md).
+- [Prueba de autenticación](validation/test-distributed-auth.py).
+
+Esta sección actualiza el estado de la arquitectura
+descrito en las secciones históricas anteriores.
+
+La infraestructura dispone de redundancia en la capa backend,
+pero no de alta disponibilidad integral.
+
+EC2, Docker y Coolify permanecen independientes.

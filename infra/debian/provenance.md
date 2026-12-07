@@ -19,7 +19,7 @@ La sanitización automática no encontró marcadores evidentes de credenciales e
 
 El paquete backend indicado arriba conserva la versión exportada anterior. El 2026-12-06 a las 23:15:39 Ecuador (2026-12-07 04:15:39 UTC), se aplicó manualmente en Backend 1 la corrección de los dos formatos `printf`. La versión local vigente es `backend/scripts/nexocommerce-deploy.sh`, SHA-256 `81deb4593f463ccf83a61689eb93dff8fcc1fe1b50fc1b5e667b7dfbb5a4efb1`. La copia anterior se conserva en `backend/historical/nexocommerce-deploy-export-20261207T030200Z.sh`, SHA-256 `4d86957a0b86d275bdd6cabf32928df17ec2d71696a4d3c72b5c83d7131472d9`.
 
-Durante la aplicación se reportaron exitosos pausa/reactivación del timer, `flock`, ausencia de transacciones pendientes, respaldo, sustitución atómica, sintaxis, SHA posterior y health check `{"status":"up"}`. Respaldo remoto: `/home/user/.local/bin/nexocommerce-deploy.sh.backup.20261207T041539Z`. Son resultados reportados, no repetidos en esta sesión. Ejecución automática posterior, despliegue de un nuevo commit y rollback real siguen pendientes. La guía de reversión está en `backend/proposed/APPLY-BACKEND-PRINTF-FIX.md`.
+Durante la aplicación se reportaron exitosos pausa/reactivación del timer, `flock`, ausencia de transacciones pendientes, respaldo, sustitución atómica, sintaxis, SHA posterior y health check `{"status":"up"}`. Respaldo remoto: `/home/user/.local/bin/nexocommerce-deploy.sh.backup.20261207T041539Z`. Son resultados reportados, no repetidos en esta sesión. La ejecución automática posterior fue validada correctamente en ambos backends, sin actualizaciones disponibles. El despliegue de un nuevo commit y rollback real siguen pendientes. La guía de reversión está en `backend/proposed/APPLY-BACKEND-PRINTF-FIX.md`.
 
 ### Validación posterior a la corrección del CD backend
 
@@ -39,3 +39,33 @@ Se confirma el funcionamiento automático del script corregido
 en la ruta sin actualizaciones disponibles. Las pruebas de un
 nuevo despliegue, recuperación de transacciones y rollback
 real en producción continúan pendientes.
+
+## Actualización de configuraciones — 2026-12-07
+
+Las configuraciones operativas fueron recuperadas mediante
+SCP desde las máquinas virtuales correspondientes.
+
+| Archivo versionado | Procedencia |
+|---|---|
+| loadbalancer/haproxy/haproxy.cfg | VM loadbalancer |
+| frontend/nginx/nexocommerce.conf | VM frontend |
+| frontend/nginx/nexocommerce-cache.conf | VM frontend |
+| validation/test-distributed-auth.py | Script ejecutado en loadbalancer |
+| backend2/README.md | Aprovisionamiento y validaciones de Backend 2 |
+
+Los archivos HAProxy y Nginx representan la configuración
+posterior a la integración de Backend 2.
+
+La configuración de caché multimedia no presentó cambios
+respecto a la versión previamente consolidada.
+
+Los archivos históricos se conservan como evidencia
+de las etapas anteriores de implementación.
+
+La prueba de autenticación distribuida obtuvo 24 PASS
+y 0 FAIL.
+
+Los resultados completos se documentan en VALIDATION.md.
+
+No se incorporan archivos .env, credenciales, tokens,
+claves privadas ni paquetes de exportación privados.
