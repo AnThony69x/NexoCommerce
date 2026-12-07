@@ -1,0 +1,16 @@
+name: "Práctica individual 4.2 · CI Laravel"
+
+on:
+  push:
+    branches: [practicas-individuales]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar-api:
+    if: github.event_name == 'push' || github.head_ref == 'practicas-individuales' || github.base_ref == 'practicas-individuales'
+    uses: ./.github/workflows/backend-ci.yml
+    with:
+      probar-salud: true

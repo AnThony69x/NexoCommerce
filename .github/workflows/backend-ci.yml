@@ -13,6 +13,11 @@ on:
 
   workflow_dispatch:
   workflow_call:
+    inputs:
+      probar-salud:
+        description: Ejecutar la prueba de salud como paso independiente
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -172,6 +177,10 @@ jobs:
           find app routes config database tests \
             -name '*.php' -print0 | \
             xargs -0 -n1 php -l
+
+      - name: Verificar GET /api/health
+        if: ${{ inputs.probar-salud }}
+        run: php artisan test --testdox tests/Feature/SaludApiTest.php
 
       - name: Verificar base de datos
         run: php artisan bd:verificar
