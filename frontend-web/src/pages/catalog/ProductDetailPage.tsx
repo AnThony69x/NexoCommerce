@@ -5,7 +5,14 @@ import ProductGallery from '../../components/catalog/ProductGallery'
 import ProductCustomization from '../../components/catalog/ProductCustomization'
 import ProductInfo from '../../components/catalog/ProductInfo'
 import RelatedProducts from '../../components/catalog/RelatedProducts'
-import { ApiErrorState, LoadingState } from '../../components/common/RequestState'
+import { ApiErrorState } from '../../components/common/RequestState'
+import AlertaError from '../../components/formularios/AlertaError'
+import { SearchIcon } from '../../components/icons/search'
+import Boton from '../../components/ui-tienda/Boton'
+import EstadoVacio from '../../components/ui-tienda/EstadoVacio'
+import Esqueleto from '../../components/ui-tienda/Esqueleto'
+import IconoAnimado from '../../components/ui-tienda/IconoAnimado'
+import Migas from '../../components/ui-tienda/Migas'
 import { useAsync } from '../../hooks/useAsync'
 import { useCart } from '../../hooks/useCart'
 import { STOCK_CARRITO_SIN_LIMITE } from '../../contexts/CartContext'
@@ -13,6 +20,35 @@ import { obtenerProducto } from '../../services/productsRepository'
 import { imagenProducto } from '../../utils/imagenProducto'
 import { useAuth } from '../../hooks/useAuth'
 import type { CartItemConfiguration } from '../../contexts/CartContext'
+import type { ProductoTipo } from '../../types/product'
+
+const MAIN = 'min-h-screen bg-stone-50 px-4 py-6 pb-28 sm:px-6 sm:py-8 lg:px-8 lg:pb-14'
+const CONTENEDOR = 'mx-auto w-full max-w-[90rem]'
+
+/** Sección de la tienda a la que pertenece cada tipo de producto (para las migas de pan). */
+const SECCION: Record<ProductoTipo, { etiqueta: string; to: string }> = {
+  TORTA: { etiqueta: 'Repostería', to: '/reposteria' },
+  DETALLE: { etiqueta: 'Detalles personalizados', to: '/detalles' },
+  SUBLIMACION: { etiqueta: 'Sublimación', to: '/sublimacion' },
+}
+
+/** Marcador de espacio mientras llega el producto: misma forma que la página final. */
+function EsqueletoDetalle() {
+  return (
+    <div role="status" className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+      <span className="sr-only">Cargando producto…</span>
+      <Esqueleto className="aspect-square rounded-3xl" />
+      <div className="space-y-5">
+        <Esqueleto className="h-4 w-32" />
+        <Esqueleto className="h-12 w-3/4" />
+        <Esqueleto className="h-10 w-40" />
+        <Esqueleto className="h-24 w-full" />
+        <Esqueleto className="h-40 w-full rounded-2xl" />
+        <Esqueleto className="h-14 w-full rounded-full" />
+      </div>
+    </div>
+  )
+}
 
 export default function ProductDetailPage() {
   const { addItem, error: errorCarrito } = useCart()
@@ -29,10 +65,10 @@ export default function ProductDetailPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-stone-50 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <div className="mx-auto max-w-7xl space-y-8">
+      <main className={MAIN}>
+        <div className={`${CONTENEDOR} space-y-8`}>
           <BackButton fallback="/catalogo" />
-          <LoadingState mensaje="Cargando producto…" />
+          <EsqueletoDetalle />
         </div>
       </main>
     )
@@ -40,8 +76,8 @@ export default function ProductDetailPage() {
 
   if (error) {
     return (
-      <main className="min-h-screen bg-stone-50 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <div className="mx-auto max-w-7xl space-y-8">
+      <main className={MAIN}>
+        <div className={`${CONTENEDOR} space-y-8`}>
           <BackButton fallback="/catalogo" />
           <ApiErrorState mensaje={error} onReintentar={recargar} />
         </div>
@@ -51,17 +87,19 @@ export default function ProductDetailPage() {
 
   if (!product) {
     return (
-      <main className="min-h-screen bg-stone-50 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <div className="mx-auto max-w-7xl space-y-8">
+      <main className={MAIN}>
+        <div className={`${CONTENEDOR} space-y-8`}>
           <BackButton fallback="/catalogo" />
-          <section className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8">
-            <h1 className="text-3xl font-semibold text-stone-800">
-              Producto no encontrado
-            </h1>
-            <p className="mt-3 text-sm leading-6 text-stone-600">
-              El producto solicitado no existe o no está disponible.
-            </p>
-          </section>
+          <EstadoVacio
+            icono={<IconoAnimado Icono={SearchIcon} size={40} />}
+            titulo="Producto no encontrado"
+            texto="El producto solicitado no existe o no está disponible."
+            acciones={
+              <Boton to="/catalogo" tamano="lg" animado>
+                Ver el catálogo
+              </Boton>
+            }
+          />
         </div>
       </main>
     )
@@ -69,6 +107,7 @@ export default function ProductDetailPage() {
 
   // Etiqueta de categoría: nombre resuelto; si falta, se usa el tipo.
   const etiquetaCategoria = product.categoria.nombre ?? product.tipo
+  const seccion = SECCION[product.tipo]
 
   // Galería desde las imágenes del producto (mínimo una para la galería).
   const imagenesGaleria =
@@ -80,11 +119,20 @@ export default function ProductDetailPage() {
       : [{ src: imagenProducto(null), alt: product.nombre }]
 
   return (
-    <main className="min-h-screen bg-stone-50 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-10">
-        <BackButton fallback="/catalogo" />
-        <section className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-          <ProductGallery images={imagenesGaleria} />
+    <main className={MAIN}>
+      <div className={`${CONTENEDOR} space-y-12`}>
+        <Migas
+          items={[
+            { etiqueta: 'Inicio', to: '/' },
+            { etiqueta: seccion.etiqueta, to: seccion.to },
+            { etiqueta: product.nombre },
+          ]}
+        />
+
+        <section className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+          <div className="lg:sticky lg:top-6 lg:self-start">
+            <ProductGallery images={imagenesGaleria} />
+          </div>
 
           <div>
             <ProductInfo
@@ -110,21 +158,19 @@ export default function ProductDetailPage() {
                   configuracion,
                 )
               }
-            />
+            >
+              <ProductCustomization
+                product={product}
+                value={configuracion}
+                autenticado={user?.role === 'CLIENTE'}
+                onChange={setConfiguracion}
+              />
+            </ProductInfo>
             {errorCarrito && (
-              <p role="alert" className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
-                {errorCarrito}
-              </p>
+              <AlertaError titulo="No pudimos agregar el producto" mensaje={errorCarrito} className="mt-4" />
             )}
           </div>
         </section>
-
-        <ProductCustomization
-          product={product}
-          value={configuracion}
-          autenticado={user?.role === 'CLIENTE'}
-          onChange={setConfiguracion}
-        />
 
         <RelatedProducts categoriaId={product.categoria.id} excluirId={product.id} />
       </div>

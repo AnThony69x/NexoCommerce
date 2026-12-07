@@ -1,4 +1,4 @@
-import IconoVivo from '../icons/IconoVivo'
+import IconoVivo from '../ui-tienda/IconoAnimado'
 import { ChevronLeftIcon } from '../icons/chevron-left'
 import { ChevronRightIcon } from '../icons/chevron-right'
 type CatalogPaginationProps = {
