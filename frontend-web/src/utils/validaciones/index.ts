@@ -1,6 +1,7 @@
 export * from './archivos'
 export * from './contacto'
 export * from './errores'
+export * from './filtros'
 export * from './mensajes'
 export * from './identidad'
 export * from './numeros'
