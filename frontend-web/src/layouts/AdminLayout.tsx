@@ -12,6 +12,7 @@ import { LayoutGridIcon } from '../components/icons/layout-grid'
 import { SettingsIcon } from '../components/icons/settings'
 import { UsersIcon } from '../components/icons/users'
 import { useAuth } from '../hooks/useAuth'
+import logo from '../assets/logo.png'
 
 const navegacion = [
   { titulo: 'Dashboard', href: '/admin', Icono: LayoutGridIcon },
@@ -63,9 +64,7 @@ function SidebarContenido({ onNavegar }: { onNavegar?: () => void }) {
         onClick={onNavegar}
         className="mb-4 flex items-center gap-2 px-2 pt-1"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-700 text-sm font-bold text-white">
-          D
-        </span>
+        <img src={logo} alt="" aria-hidden="true" className="h-8 w-8" />
         <span className="leading-tight">
           <span className="block text-sm font-semibold text-white">
             Dulces Aesca

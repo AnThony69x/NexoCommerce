@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import logo from '../../assets/logo.png'
 
 type AuthLayoutProps = {
   children: ReactNode
@@ -39,6 +40,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
         </div>
 
         <div className="relative">
+          <img src={logo} alt="" aria-hidden="true" className="mb-4 h-20 w-20" />
           <p className="font-display text-2xl font-semibold text-white">
             Dulces Aesca
           </p>
@@ -66,7 +68,8 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
             <span aria-hidden="true">←</span>
             Volver a la tienda
           </Link>
-          <span className="font-display text-lg font-semibold text-brown lg:hidden">
+          <span className="inline-flex items-center gap-2 font-display text-lg font-semibold text-brown lg:hidden">
+            <img src={logo} alt="" aria-hidden="true" className="h-8 w-8" />
             Dulces Aesca
           </span>
         </div>

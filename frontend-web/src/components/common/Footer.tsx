@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import IconoVivo from '../icons/IconoVivo'
 import { GithubIcon } from '../icons/github'
+import logo from '../../assets/logo.png'
 
 
 export default function Footer() {
@@ -9,7 +10,8 @@ export default function Footer() {
       <div className="mx-auto grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
         {/* Marca */}
         <div>
-          <Link to="/" className="font-display text-xl font-semibold text-white">
+          <Link to="/" className="inline-flex items-center gap-2 font-display text-xl font-semibold text-white">
+            <img src={logo} alt="" aria-hidden="true" className="h-9 w-9" />
             Dulces Aesca
           </Link>
           <p className="mt-3 max-w-xs text-sm leading-6 text-stone-400">

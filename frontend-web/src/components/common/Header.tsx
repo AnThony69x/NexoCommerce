@@ -6,6 +6,7 @@ import IconoVivo from '../icons/IconoVivo'
 import { SearchIcon } from '../icons/search'
 import { UserIcon } from '../icons/user'
 import { CartIcon } from '../icons/cart'
+import logo from '../../assets/logo.png'
 
 /**
  * Estilo compartido por los botones circulares del header (buscar, cuenta,
@@ -85,12 +86,15 @@ export default function Header() {
   return (
     <header className="border-b border-stone-200 bg-cream px-4 py-3 sm:px-6 lg:px-8">
       <div className="mx-auto flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <Link to="/" className="inline-flex flex-col leading-none">
+        <Link to="/" className="inline-flex items-center gap-2.5">
+          <img src={logo} alt="" aria-hidden="true" className="h-10 w-10" />
+          <span className="inline-flex flex-col leading-none">
           <span className="font-display text-xl font-semibold text-brown">
             Dulces Aesca
           </span>
           <span className="mt-1 text-[9px] font-medium uppercase tracking-[0.3em] text-brown-soft">
             Hecho para celebrar
+          </span>
           </span>
         </Link>
 
