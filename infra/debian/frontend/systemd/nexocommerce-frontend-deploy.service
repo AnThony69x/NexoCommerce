@@ -1,0 +1,15 @@
+[Unit]
+Description=NexoCommerce Frontend Continuous Deployment
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=user
+Group=user
+Environment=HOME=/home/user
+Environment=PATH=/home/user/.local/share/fnm/node-versions/v24.21.0/installation/bin:/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=/home/user/proyecto/NexoCommerce
+ExecStart=/home/user/.local/bin/nexocommerce-frontend-deploy.sh
+TimeoutStartSec=20min
+UMask=0022

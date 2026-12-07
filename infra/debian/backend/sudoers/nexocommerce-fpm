@@ -1,0 +1,1 @@
+user ALL=(root) NOPASSWD: /usr/bin/systemctl restart php8.5-fpm.service

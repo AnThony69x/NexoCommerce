@@ -1,0 +1,11 @@
+[Unit]
+Description=NexoCommerce Frontend automatic deployment timer
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+AccuracySec=10s
+Unit=nexocommerce-frontend-deploy.service
+
+[Install]
+WantedBy=timers.target

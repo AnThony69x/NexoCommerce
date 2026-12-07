@@ -1,0 +1,15 @@
+[Unit]
+Description=NexoCommerce Continuous Deployment
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=user
+Group=user
+Environment=HOME=/home/user
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=/home/user/proyecto/NexoCommerce
+ExecStart=/home/user/.local/bin/nexocommerce-deploy.sh
+TimeoutStartSec=15min
+UMask=0077
