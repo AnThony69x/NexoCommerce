@@ -1,8 +1,10 @@
-import { CORREO_MAX } from './contacto'
 import { NOMBRE_MAX } from './texto'
 
 /**
  * Filtros de escritura: bloquean la tecla que no corresponde mientras la persona escribe.
+ * El correo NO se filtra al escribir (ni en Login ni en Registro): se conserva tal cual y lo valida `validarCorreo`,
+ * porque un filtro puede quitar un carácter válido (por ejemplo el apóstrofo) y registrar otra dirección.
+ *
  * Reglas de diseño (acordadas en la revisión del PR de Login y Registro):
  *  - Solo se bloquea lo que se TECLEA (un carácter nuevo). Lo que se PEGA, se borra o se autocompleta
  *    se conserva tal cual: nunca se cambia en silencio la dirección o el nombre de alguien.
@@ -39,20 +41,6 @@ export function escrituraNombre(anterior: string, nuevo: string): string {
     if (antes === '') return /\p{L}/u.test(c)
     return !(c === ' ' && antes.endsWith(' '))
   })
-}
-
-/** Correo al registrarse: al teclear solo letras, números y `. _ % + - @` (una sola `@`). */
-export function escrituraCorreo(anterior: string, nuevo: string): string {
-  return filtrarEscritura(anterior, nuevo, (c, antes) => {
-    if (antes.length >= CORREO_MAX) return false
-    if (c === '@') return !antes.includes('@') && antes !== ''
-    return /[A-Za-z0-9._%+-]/.test(c)
-  })
-}
-
-/** Correo al iniciar sesión: solo se ignora el espacio al teclear; no se bloquea ningún símbolo válido. */
-export function escrituraCorreoAcceso(anterior: string, nuevo: string): string {
-  return filtrarEscritura(anterior, nuevo, (c, antes) => antes.length < CORREO_MAX && /\S/.test(c))
 }
 
 /**

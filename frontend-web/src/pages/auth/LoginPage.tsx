@@ -7,7 +7,6 @@ import PasswordInput from '../../components/common/PasswordInput'
 import { useAuth } from '../../hooks/useAuth'
 import { ApiError } from '../../types/api'
 import {
-  escrituraCorreoAcceso,
   normalizarCorreo,
   validarCorreo,
   validarPasswordLogin,
@@ -30,10 +29,9 @@ export default function LoginPage() {
   const { login } = useAuth()
   const {
     register,
-    getValues,
     handleSubmit,
     formState: { errors },
-  } = useForm<LoginFormData>()
+  } = useForm<LoginFormData>({ mode: 'onTouched' })
 
   const campoCorreo = register('email', { validate: (valor) => validarCorreo(valor) })
 
@@ -96,10 +94,6 @@ export default function LoginPage() {
             aria-invalid={!!errors.email}
             aria-describedby={errors.email ? 'login-error-email' : undefined}
             {...campoCorreo}
-            onChange={(event) => {
-              event.target.value = escrituraCorreoAcceso(getValues('email') ?? '', event.target.value)
-              void campoCorreo.onChange(event)
-            }}
             className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-500 aria-invalid:border-rose-700"
           />
           {errors.email && (

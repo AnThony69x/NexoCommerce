@@ -8,7 +8,6 @@ import { useAuth } from '../../hooks/useAuth'
 import { ApiError } from '../../types/api'
 import {
   PREFIJO_TELEFONO_EC,
-  escrituraCorreo,
   escrituraNombre,
   escrituraTelefonoEcuador,
   normalizarCorreo,
@@ -41,7 +40,7 @@ export default function RegisterPage() {
     getValues,
     handleSubmit,
     formState: { errors },
-  } = useForm<RegisterFormData>()
+  } = useForm<RegisterFormData>({ mode: 'onTouched' })
 
   const campoNombre = register('fullName', { validate: (valor) => validarNombrePersona(valor, 'El nombre completo') })
   const campoCorreo = register('email', { validate: (valor) => validarCorreo(valor) })
@@ -143,10 +142,6 @@ export default function RegisterPage() {
               errors.email ? 'register-error-email' : undefined
             }
             {...campoCorreo}
-            onChange={(event) => {
-              event.target.value = escrituraCorreo(getValues('email') ?? '', event.target.value)
-              void campoCorreo.onChange(event)
-            }}
             className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-500 aria-invalid:border-rose-700"
           />
           {errors.email && (

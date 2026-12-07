@@ -25,14 +25,22 @@ describe('Registro: escritura filtrada', () => {
     login.mockReset()
   })
 
-  it('al teclear no entran números en el nombre, símbolos raros en el correo ni letras en el teléfono', () => {
+  it('al teclear no entran números en el nombre ni letras en el teléfono', () => {
     abrir(<RegisterPage />)
     teclear('register-fullname', '3434')
-    teclear('register-email', "asdf;'{}")
     teclear('register-phone', 'dsfasdf')
     expect(valor('register-fullname')).toBe('')
-    expect(valor('register-email')).toBe('asdf')
     expect(valor('register-phone')).toBe('')
+  })
+
+  it('el correo se conserva carácter por carácter (también el apóstrofo) y se valida, no se filtra', async () => {
+    abrir(<RegisterPage />)
+    teclear('register-email', "o'brien+x@correo.com")
+    expect(valor('register-email')).toBe("o'brien+x@correo.com")
+    teclear('register-email', ';')
+    expect(valor('register-email')).toBe("o'brien+x@correo.com;")
+    fireEvent.blur(campo('register-email'))
+    expect(await screen.findByText(/Ingresa un correo válido|no puede contener espacios/)).toBeTruthy()
   })
 
   it('el teléfono muestra +593, no admite empezar con 0 al teclear y se limita a 9 dígitos', () => {
@@ -97,17 +105,15 @@ describe('Registro: escritura filtrada', () => {
   })
 })
 
-describe('Login: escritura filtrada', () => {
-  it('al teclear ignora el espacio pero deja los símbolos válidos de cuentas existentes', () => {
-    abrir(<LoginPage />)
-    teclear('login-email', "O'Brien ")
-    expect(valor('login-email')).toBe("O'Brien")
-  })
-
-  it('un correo pegado con espacios interiores se rechaza en vez de eliminarse en silencio', async () => {
+describe('Login: el correo no se filtra', () => {
+  it('conserva carácter por carácter lo escrito, incluidos símbolos válidos y espacios, y lo valida', async () => {
     login.mockReset()
     abrir(<LoginPage />)
-    pegar('login-email', 'ana @correo.com')
+    teclear('login-email', "O'Brien")
+    expect(valor('login-email')).toBe("O'Brien")
+    // Un espacio interior pegado (los campos type=email recortan los espacios de los extremos al teclear).
+    pegar('login-email', "O'Brien ana@correo.com")
+    expect(valor('login-email')).toBe("O'Brien ana@correo.com")
     pegar('login-password', 'cualquiera')
     fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
     expect(await screen.findByText('El correo no puede contener espacios.')).toBeTruthy()
@@ -118,9 +124,9 @@ describe('Login: escritura filtrada', () => {
     login.mockReset()
     login.mockResolvedValue({ role: 'CLIENTE' })
     abrir(<LoginPage />)
-    pegar('login-email', ' Ana@Correo.COM ')
+    pegar('login-email', " O'Brien@Correo.COM ")
     pegar('login-password', 'cualquiera')
     fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
-    await waitFor(() => expect(login).toHaveBeenCalledWith('ana@correo.com', 'cualquiera'))
+    await waitFor(() => expect(login).toHaveBeenCalledWith("o'brien@correo.com", 'cualquiera'))
   })
 })

@@ -92,8 +92,7 @@ Validar al enviar no basta si el campo deja teclear `32432` como nombre o `dafsf
 | Filtro | Al teclear permite | Al pegar |
 |---|---|---|
 | `escrituraNombre` | letras (con tildes y ñ), espacio, `'`, `.` y `-`; empieza con letra | se conserva; el validador explica |
-| `escrituraCorreo` (registro) | letras, números y `. _ % + - @` (una sola `@`, no al inicio) | se conserva; el validador explica |
-| `escrituraCorreoAcceso` (login) | todo menos el espacio (no bloquea símbolos válidos de cuentas existentes) | se conserva; un espacio interior lo rechaza el validador |
+| **Correo** (login y registro) | **no se filtra**: se conserva tal cual y lo valida `validarCorreo` (errores al salir del campo y luego en vivo) | se conserva; al enviar se normaliza a minúsculas y sin espacios en los extremos. Un filtro puede quitar un carácter válido (el apóstrofo de `o'brien@…`) y registrar otra dirección |
 | `escrituraTelefonoEcuador` | dígitos; el primero 9; hasta 9 | con `+593`, `593`, `0` inicial o separadores deja los 9 dígitos; si no es un móvil de Ecuador se conserva y lo rechaza el validador |
 
 ```tsx

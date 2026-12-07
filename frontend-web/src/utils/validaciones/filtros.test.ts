@@ -1,13 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import {
-  escrituraCorreo,
-  escrituraCorreoAcceso,
   escrituraNombre,
   escrituraTelefonoEcuador,
   filtrarEscritura,
   limpiarTelefonoEcuadorPegado,
 } from './filtros'
 import { telefonoEcuadorParaApi, validarCorreo, validarTelefono, validarTelefonoEcuador } from './index'
+
+describe('validarCorreo con lo que el filtro ya no toca', () => {
+  it.each(["o'brien+x@correo.com", 'ana_perez-1%x@correo.com'])('acepta %s', (correo) => {
+    expect(validarCorreo(correo)).toBe(true)
+  })
+  it.each(['ana @correo.com', 'josé@correo.com', 'ana;@correo.com', 'ana@@correo.com'])('rechaza %s', (correo) => {
+    expect(typeof validarCorreo(correo)).toBe('string')
+  })
+})
 
 /** Simula teclear un carácter al final. */
 const teclear = (fn: (a: string, n: string) => string, antes: string, c: string) => fn(antes, antes + c)
@@ -44,40 +51,6 @@ describe('escrituraNombre', () => {
     const pegado = escrituraNombre('', 'Ana 2')
     expect(pegado).toBe('Ana 2')
     expect(typeof validarNombrePersona(pegado)).toBe('string')
-  })
-})
-
-describe('escrituraCorreo (registro)', () => {
-  it('bloquea al teclear los símbolos que ningún correo real usa', () => {
-    expect(teclear(escrituraCorreo, 'ana', '{')).toBe('ana')
-    expect(teclear(escrituraCorreo, 'ana', "'")).toBe('ana')
-    expect(teclear(escrituraCorreo, 'ana', ' ')).toBe('ana')
-  })
-  it('deja . _ % + - y una sola @ (no al inicio)', () => {
-    for (const c of ['.', '_', '%', '+', '-']) expect(teclear(escrituraCorreo, 'ana', c)).toBe(`ana${c}`)
-    expect(teclear(escrituraCorreo, 'ana', '@')).toBe('ana@')
-    expect(teclear(escrituraCorreo, 'ana@x', '@')).toBe('ana@x')
-    expect(teclear(escrituraCorreo, '', '@')).toBe('')
-  })
-  it('un correo pegado NUNCA se modifica: se conserva y decide el validador', () => {
-    for (const pegado of ["o'brien+x@correo.com", 'josé@correo.com', 'Ana@Correo.COM', ' ana@correo.com']) {
-      expect(escrituraCorreo('', pegado)).toBe(pegado)
-    }
-    expect(validarCorreo("o'brien+x@correo.com")).toBe(true)
-    expect(typeof validarCorreo('josé@correo.com')).toBe('string')
-  })
-})
-
-describe('escrituraCorreoAcceso (login)', () => {
-  it('solo ignora el espacio al teclear; ningún símbolo válido', () => {
-    expect(teclear(escrituraCorreoAcceso, 'ana', ' ')).toBe('ana')
-    expect(teclear(escrituraCorreoAcceso, 'o', "'")).toBe("o'")
-    expect(teclear(escrituraCorreoAcceso, 'a', '!')).toBe('a!')
-  })
-  it('un correo pegado con espacios interiores se conserva y el validador lo rechaza', () => {
-    const pegado = escrituraCorreoAcceso('', 'ana @correo.com')
-    expect(pegado).toBe('ana @correo.com')
-    expect(validarCorreo(pegado)).toBe('El correo no puede contener espacios.')
   })
 })
 
