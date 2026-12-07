@@ -254,29 +254,29 @@ export default function PerfilPage() {
           ) : (
             <dl className="mt-4 text-sm">
               <div className="flex flex-wrap justify-between gap-2 border-b border-stone-100 py-3">
-                <dt className="text-stone-500">Nombre completo</dt>
+                <dt className="text-stone-600">Nombre completo</dt>
                 <dd className="font-medium text-stone-800">
                   {user.nombre_completo}
                 </dd>
               </div>
               <div className="flex flex-wrap justify-between gap-2 border-b border-stone-100 py-3">
-                <dt className="text-stone-500">Correo</dt>
+                <dt className="text-stone-600">Correo</dt>
                 <dd className="font-medium text-stone-800">{user.correo}</dd>
               </div>
               <div className="flex flex-wrap justify-between gap-2 border-b border-stone-100 py-3">
-                <dt className="text-stone-500">Teléfono</dt>
+                <dt className="text-stone-600">Teléfono</dt>
                 <dd className="font-medium text-stone-800">
                   {user.telefono ?? 'Sin teléfono'}
                 </dd>
               </div>
               <div className="flex flex-wrap justify-between gap-2 border-b border-stone-100 py-3">
-                <dt className="text-stone-500">Tipo de cuenta</dt>
+                <dt className="text-stone-600">Tipo de cuenta</dt>
                 <dd className="font-medium text-stone-800">
                   {ETIQUETA_ROL[user.role] ?? user.role}
                 </dd>
               </div>
               <div className="flex flex-wrap justify-between gap-2 py-3">
-                <dt className="text-stone-500">Correo verificado</dt>
+                <dt className="text-stone-600">Correo verificado</dt>
                 <dd className="font-medium text-stone-800">
                   {user.correo_verificado ? 'Sí' : 'Pendiente'}
                 </dd>

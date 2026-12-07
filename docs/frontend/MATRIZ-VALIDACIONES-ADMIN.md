@@ -87,3 +87,7 @@ La verificación funcional de Login y Registro corresponde a su implementación 
 ### Revisión del PR #33 y validación de V1
 
 Revisión de filtros #33: la conversión a minúsculas ya existe en autenticación. Borrar espacios interiores o truncar el correo al editar cambia el dato y debe sustituirse por validación. Registro debe aceptar los símbolos que permite su validador y respetar el teléfono opcional y los números nacionales e internacionales admitidos por la API. Perfil conserva la política existente y null para teléfono vacío.
+
+## Verificación de V1
+
+Login y Registro asocian el 422 a campos y enfocan el primero en orden visual. Registro verifica el celular ecuatoriano opcional. Perfil usa `validarTelefono` del núcleo y admite fijo e internacional, comprobados contra la API local. Cambio de contraseña conserva `password_nueva_confirmation`. La auditoría detalla los recorridos ejecutados y lo pendiente de lector de pantalla.

@@ -185,7 +185,7 @@ export default function RegisterPage() {
               className="min-h-11 w-full rounded-r-lg border border-stone-300 bg-white px-3 text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-500 aria-invalid:border-rose-700"
             />
           </span>
-          <span id="register-help-phone" className="text-xs text-stone-500">
+          <span id="register-help-phone" className="text-xs text-stone-600">
             Móvil sin el 0 inicial: 9 dígitos que empiezan con 9.
           </span>
           {errors.phone && (

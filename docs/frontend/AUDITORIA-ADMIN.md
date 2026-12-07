@@ -150,3 +150,9 @@ Nueva consulta de cierre: frontend-web/filtros sigue sin referencia remota ni PR
 ### Revisión del PR #33 y validación de V1
 
 El #32 se integró en 5e5f98a con aprobación formal de Anthony. El #33 e2d21f8 pasó 294 pruebas independientes, lint y build. Su CI por pull_request probó la base anterior 09c9aaa. Chromium confirmó que Login conserva los símbolos del correo complejo, pero borra espacios interiores. Registro borra símbolos válidos de ese correo, descarta teléfonos fijos e internacionales y reduce el ejemplo +593991234567 a 99123 al introducirlo completo. Los cambios de identidad y pérdida de teléfonos contractualmente válidos impiden integrar el #33. Los términos abren /terminos por teclado sin marcar la casilla.
+
+## Cierre preventivo de V1
+
+Chromium con Laravel y PostgreSQL locales verificó Login ADMIN y CLIENT, credenciales incorrectas (401), registro con y sin celular (201), correo duplicado (422), foco y conservación del correo, teléfonos fijo e internacional en Perfil, y cambio con restauración de contraseña. La expiración se comprobó con una respuesta 401 inducida. Axe detectó contraste 4,49:1 en el layout de acceso. Tras oscurecer el texto, Login y Registro quedaron sin avisos en la vista móvil comprobada. Perfil conservó avisos de contraste y de elementos del layout público en la comprobación automatizada.
+
+Orca 51.2 está disponible. Para la comprobación manual, iniciar Orca y Chromium gráfico, recorrer Login, Registro y Perfil con Tab y Mayús+Tab, provocar errores de campo y verificar que se anuncian etiqueta, estado, ayuda y error. Confirmar que el foco queda en el primer campo inválido y que la alerta general se anuncia una vez.

@@ -126,3 +126,11 @@ V1 continúa parcial. Pendientes: publicación y revisión de filtros, adopción
 ### Revisión del PR #33 y validación de V1
 
 Base local sincronizada con 5e5f98a. V1 sigue parcial: Perfil y Cambio de contraseña adoptados, Login y Registro pendientes del #33. La suite local mantiene 265 pruebas, cero errores de lint y siete advertencias, y build correcto. En Chromium pasaron login ADMIN y CLIENT, 401 real por credencial incorrecta, expiración inducida, registro real válido y duplicado 422, foco en envío vacío, edición y restauración de perfil y contraseña, y 422 inducido en perfil. Capturas en el directorio externo V1. Pendiente sesión de lector de pantalla. V2 sigue en espera.
+
+## Estado de salida por entregas
+
+- V1. Cuenta y autenticación listas para revisión preventiva. Confirmar recorrido con Orca y dar seguimiento a los avisos del layout detectados por axe.
+- V2. Productos y Categorías publicados para revisión preventiva. Los tres avisos de lint de catálogo se corrigieron en la rama de V2.
+- V3. Publicaciones y Producción tienen contratos y recursos propios disponibles en la base común. No dependen de integrar los cambios de formularios de V2.
+- V4 a V8. Mantener como pendientes el resto de formularios y listados, las pruebas de pedidos, notificaciones y pagos, los avisos de lint fuera de catálogo y la revisión final de accesibilidad. Confirmar alcance por entrega antes de intervenir.
+- Salida a main. Coordinar las decisiones de backend sobre idioma de errores, anticipación, imágenes y base de pruebas. Contenido, SEO, Lighthouse y revisión formal siguen el checklist de ambas zonas.
