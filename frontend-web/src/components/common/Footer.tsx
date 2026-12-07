@@ -55,15 +55,20 @@ export default function Footer() {
         <div>
           <h2 className="text-sm font-semibold text-white">Ayuda</h2>
           <ul className="mt-3 space-y-2 text-sm text-stone-400">
-            <li>Envíos y entregas</li>
-            <li>Preguntas frecuentes</li>
             <li>
-              <a
-                href="mailto:contacto@dulcesaesca.com"
-                className="transition-colors hover:text-white"
-              >
+              <Link to="/envios" className="transition-colors hover:text-white">
+                Envíos y entregas
+              </Link>
+            </li>
+            <li>
+              <Link to="/preguntas-frecuentes" className="transition-colors hover:text-white">
+                Preguntas frecuentes
+              </Link>
+            </li>
+            <li>
+              <Link to="/contacto" className="transition-colors hover:text-white">
                 Contacto
-              </a>
+              </Link>
             </li>
           </ul>
         </div>
@@ -74,22 +79,6 @@ export default function Footer() {
           <div className="mt-3 space-y-2 text-sm leading-6 text-stone-400">
             <p>Lunes a viernes: 9:00 – 18:00</p>
             <p>Sábados: 10:00 – 14:00</p>
-            <p>
-              <a
-                href="tel:+00000000000"
-                className="transition-colors hover:text-white"
-              >
-                +00 000 000 000
-              </a>
-            </p>
-            <p>
-              <a
-                href="mailto:contacto@dulcesaesca.com"
-                className="transition-colors hover:text-white"
-              >
-                contacto@dulcesaesca.com
-              </a>
-            </p>
           </div>
         </div>
 
@@ -153,8 +142,14 @@ export default function Footer() {
 
       {/* Copyright */}
       <div className="mx-auto mt-10 border-t border-white/10 pt-5 text-xs text-stone-500">
-        © 2026 Dulces Aesca. Todos los derechos reservados. Privacidad ·
-        Términos
+        © 2026 Dulces Aesca. Todos los derechos reservados.{' '}
+        <Link to="/privacidad" className="hover:text-white">
+          Privacidad
+        </Link>{' '}
+        ·{' '}
+        <Link to="/terminos" className="hover:text-white">
+          Términos
+        </Link>
       </div>
     </footer>
   )

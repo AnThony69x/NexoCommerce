@@ -23,6 +23,8 @@ const CartPage = lazy(() => import('../pages/cart/CartPage'))
 const CheckoutPage = lazy(() => import('../pages/checkout/CheckoutPage'))
 const LoginPage = lazy(() => import('../pages/auth/LoginPage'))
 const RegisterPage = lazy(() => import('../pages/auth/RegisterPage'))
+const PaginaInfo = lazy(() => import('../pages/info/PaginaInfo'))
+const ContactoPage = lazy(() => import('../pages/info/ContactoPage'))
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
 const PerfilPage = lazy(() => import('../pages/perfil/PerfilPage'))
 const MisPedidosPage = lazy(() => import('../pages/orders/MisPedidosPage'))
@@ -59,6 +61,11 @@ const TITULOS_POR_RUTA: Record<string, string> = {
   '/perfil': 'Mi perfil',
   '/pedidos': 'Mis pedidos',
   '/notificaciones': 'Notificaciones',
+  '/envios': 'Envíos y entregas',
+  '/preguntas-frecuentes': 'Preguntas frecuentes',
+  '/contacto': 'Contacto',
+  '/privacidad': 'Política de privacidad',
+  '/terminos': 'Términos y condiciones',
   '/admin': 'Panel de administración',
 }
 
@@ -117,6 +124,11 @@ export default function AppRouter() {
           <Route path="/sublimacion" element={<SublimationPage />} />
           <Route path="/productos/:id" element={<ProductDetailPage />} />
           <Route path="/carrito" element={<CartPage />} />
+          <Route path="/envios" element={<PaginaInfo clave="envios" />} />
+          <Route path="/preguntas-frecuentes" element={<PaginaInfo clave="preguntas-frecuentes" />} />
+          <Route path="/contacto" element={<ContactoPage />} />
+          <Route path="/privacidad" element={<PaginaInfo clave="privacidad" />} />
+          <Route path="/terminos" element={<PaginaInfo clave="terminos" />} />
 
           <Route element={<ProtectedRoute />}>
             <Route path="/checkout" element={<CheckoutPage />} />
