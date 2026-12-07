@@ -134,4 +134,4 @@ Pasos:
 - [x] Contraseña: máximo 72 bytes.
 - [x] Cédula y RUC: solo validador en el frontend; el campo en el backend queda pendiente.
 
-Acuerdo de la zona A: ☑  ·  Acuerdo de la zona B: ☐ *(la zona B lo marca tras revisar esta versión 2)*
+Acuerdo de la zona A: ☑  ·  Acuerdo de la zona B: ☑
