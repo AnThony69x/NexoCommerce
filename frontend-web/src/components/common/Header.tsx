@@ -18,7 +18,7 @@ import { sanearBusqueda } from '../../utils/validaciones/texto'
  * teclado.
  */
 const BOTON_ICONO =
-  'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-stone-200 bg-white text-brown transition-colors hover:border-rose-brand hover:bg-rose-50 hover:text-rose-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/40'
+  'flex h-11 w-11 shrink-0 2xl:h-12 2xl:w-12 items-center justify-center rounded-full border border-stone-200 bg-white text-brown transition-colors hover:border-rose-brand hover:bg-rose-50 hover:text-rose-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/40'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Inicio' },
@@ -132,7 +132,7 @@ export default function Header() {
   )
 
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200 bg-cream/95 px-4 py-3 backdrop-blur sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-stone-200 bg-cream/95 px-4 py-3 backdrop-blur sm:px-6 lg:px-8 2xl:py-4">
       <div className="mx-auto flex w-full max-w-[90rem] items-center gap-3">
         {/* Menú (solo en pantallas menores a 1024 px) */}
         <button
@@ -148,24 +148,24 @@ export default function Header() {
         </button>
 
         <Link to="/" className="inline-flex items-center gap-2.5">
-          <img src={logo} alt="" aria-hidden="true" width={256} height={256} className="h-10 w-10" />
+          <img src={logo} alt="" aria-hidden="true" width={256} height={256} className="h-10 w-10 2xl:h-12 2xl:w-12" />
           <span className="inline-flex flex-col leading-none">
-            <span className="font-display text-xl font-semibold text-brown">Dulces Aesca</span>
-            <span className="mt-1 hidden text-xs font-medium uppercase tracking-[0.22em] text-brown-soft sm:block">
+            <span className="font-display text-xl font-semibold text-brown 2xl:text-2xl">Dulces Aesca</span>
+            <span className="mt-1 hidden text-xs font-medium uppercase tracking-[0.22em] text-brown-soft sm:block 2xl:text-[0.8125rem]">
               Hecho para celebrar
             </span>
           </span>
         </Link>
 
         <nav aria-label="Navegación principal" className="mx-auto hidden lg:block">
-          <ul className="flex items-center gap-x-7 text-base">
+          <ul className="flex items-center gap-x-7 text-base 2xl:gap-x-9 2xl:text-[1.0625rem]">
             {NAV_ITEMS.map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
                   end={item.to === '/'}
                   className={({ isActive }) =>
-                    `inline-block border-b-2 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/40 ${
+                    `inline-block whitespace-nowrap border-b-2 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/40 ${
                       isActive
                         ? 'border-rose-brand font-semibold text-rose-brand-dark'
                         : 'border-transparent text-brown-soft hover:border-stone-300 hover:text-rose-brand-dark'
@@ -182,7 +182,7 @@ export default function Header() {
         <div className="ml-auto flex items-center gap-2 text-sm text-brown-soft lg:ml-0">
           <form onSubmit={handleSearch} className="hidden items-center gap-2 lg:flex">
             {campoBusqueda(
-              'h-11 w-44 rounded-full border border-stone-200 bg-white px-4 text-sm text-brown outline-none transition-colors placeholder:text-brown-soft/70 focus:border-rose-brand focus-visible:ring-2 focus-visible:ring-rose-brand/30',
+              'h-11 w-44 rounded-full border border-stone-200 bg-white px-4 text-sm text-brown 2xl:h-12 2xl:w-56 2xl:text-base outline-none transition-colors placeholder:text-brown-soft/70 focus:border-rose-brand focus-visible:ring-2 focus-visible:ring-rose-brand/30',
             )}
             <button type="submit" aria-label="Buscar" className={BOTON_ICONO}>
               {ICONO_BUSCAR}

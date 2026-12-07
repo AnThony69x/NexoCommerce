@@ -42,6 +42,22 @@
   }
 }
 
+/* Entrada de cada página: fundido corto con un leve ascenso. */
+@keyframes pagina-aparece {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pagina-aparece {
+  animation: pagina-aparece 220ms ease-out both;
+}
+
 /* Respeta la preferencia del sistema de reducir animaciones. */
 @media (prefers-reduced-motion: reduce) {
   *,

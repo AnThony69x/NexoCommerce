@@ -26,7 +26,8 @@ export default function CartPage() {
     requestAnimationFrame(() => titulo.current?.focus())
   }
 
-  if (cargando && !accion) {
+  // El esqueleto es solo para la primera carga: al sumar, restar o quitar se mantiene la lista a la vista.
+  if (cargando && items.length === 0 && !accion) {
     return (
       <main className="min-h-screen bg-stone-50 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <div role="status" className="mx-auto max-w-6xl space-y-6">
@@ -77,7 +78,7 @@ export default function CartPage() {
         {error && !accion && <div role="alert" className="rounded-lg bg-rose-50 p-4 text-sm text-rose-700">{error}<button className="ml-3 underline" onClick={() => void recargar()}>Reintentar</button></div>}
 
         <div className="grid gap-8 lg:grid-cols-[1fr_360px] lg:items-start">
-          <section className="space-y-4">
+          <section aria-busy={cargando} className={`space-y-4 transition-opacity duration-200 ${cargando ? 'opacity-70' : ''}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-xl font-semibold text-brown">Lista de productos</h2>
               <Boton variante="secundario" onClick={() => setAccion({ tipo: 'vaciar' })} className="!min-h-10 !px-4 !py-2 text-rose-700">
@@ -102,8 +103,8 @@ export default function CartPage() {
             abierto
             titulo={accion.tipo === 'eliminar' ? 'Eliminar producto' : 'Vaciar carrito'}
             descripcion={accion.tipo === 'eliminar'
-              ? `Se quitará «${accion.producto.nombre}${accion.producto.configuracion?.nombre ? ` · ${accion.producto.configuracion.nombre}` : ''}» del carrito.`
-              : 'Se quitarán todos los productos del carrito.'}
+              ? `¿Seguro que quieres quitar «${accion.producto.nombre}${accion.producto.configuracion?.nombre ? ` · ${accion.producto.configuracion.nombre}` : ''}» del carrito?`
+              : '¿Seguro que quieres quitar todos los productos del carrito?'}
             textoConfirmar={accion.tipo === 'eliminar' ? 'Eliminar' : 'Vaciar carrito'}
             onConfirmar={confirmar}
             onCancelar={() => setAccion(undefined)}

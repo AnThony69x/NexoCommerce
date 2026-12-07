@@ -83,7 +83,7 @@ export default function AdminPaymentsPage() {
           className={claseInput}
         >
           <option value="todos">Todos los métodos</option>
-          <option value="PASARELA">PASARELA</option>
+          <option value="PASARELA">Referencia de pago</option>
           <option value="TRANSFERENCIA">TRANSFERENCIA</option>
         </select>
       </div>
@@ -110,7 +110,7 @@ export default function AdminPaymentsPage() {
               <td className="px-4 py-3 font-medium text-stone-800">
                 {item.pedidoNumero}
               </td>
-              <td className="px-4 py-3 text-stone-600">{item.metodo}</td>
+              <td className="px-4 py-3 text-stone-600">{item.metodo === 'TRANSFERENCIA' ? 'Transferencia' : 'Referencia de pago'}</td>
               <td className="px-4 py-3 text-stone-600">
                 {formatPrice(item.monto)}
               </td>
@@ -118,13 +118,13 @@ export default function AdminPaymentsPage() {
                 <AdminStatusBadge estado={item.estado} />
               </td>
               <td className="px-4 py-3 text-stone-600">{item.referencia || '—'}</td>
-              <td className="px-4 py-3 text-stone-600">{formatearFecha(item.fechaRegistro)}</td>
+              <td className="whitespace-nowrap px-4 py-3 text-stone-600">{formatearFecha(item.fechaRegistro)}</td>
               <td className="px-4 py-3">
-                <div className="flex flex-wrap gap-2 text-sm">
+                <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={(evento) => {
                     evento.currentTarget.focus()
                     setPagoSeleccionadoId(item.id)
-                  }} className="font-medium text-stone-800 hover:underline">
+                  }} className="inline-flex min-h-9 items-center rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 border-stone-300 text-stone-800 hover:bg-stone-100 focus-visible:ring-stone-400">
                     Ver detalle
                   </button>
                   {item.estado === 'PENDIENTE' && (
@@ -134,7 +134,7 @@ export default function AdminPaymentsPage() {
                         onClick={() =>
                           setConfirmando({ pago: item, estado: 'APROBADO' })
                         }
-                        className="font-medium text-emerald-700 hover:underline"
+                        className="inline-flex min-h-9 items-center rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800 focus-visible:ring-emerald-600"
                       >
                         Aprobar
                       </button>
@@ -143,7 +143,7 @@ export default function AdminPaymentsPage() {
                         onClick={() =>
                           setConfirmando({ pago: item, estado: 'RECHAZADO' })
                         }
-                        className="font-medium text-rose-700 hover:underline"
+                        className="inline-flex min-h-9 items-center rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 border-rose-300 text-rose-700 hover:bg-rose-50 focus-visible:ring-rose-400"
                       >
                         Rechazar
                       </button>

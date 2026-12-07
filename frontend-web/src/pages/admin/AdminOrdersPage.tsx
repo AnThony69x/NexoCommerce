@@ -12,6 +12,8 @@ import { useAdminResource } from '../../contexts/AdminContext'
 const claseInput =
   'rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-800 outline-none focus:border-stone-500'
 
+const formatoEntrega = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeZone: 'UTC' })
+
 export default function AdminOrdersPage() {
   const recurso = useAdminResource('pedidos')
   const pedidos = recurso.data ?? []
@@ -56,11 +58,11 @@ export default function AdminOrdersPage() {
           className={claseInput}
         >
           <option value="todos">Todos los estados</option>
-          <option value="PENDIENTE">PENDIENTE</option>
-          <option value="EN_PREPARACION">EN_PREPARACION</option>
-          <option value="LISTO">LISTO</option>
-          <option value="ENTREGADO">ENTREGADO</option>
-          <option value="CANCELADO">CANCELADO</option>
+          <option value="PENDIENTE">Pendiente</option>
+          <option value="EN_PREPARACION">En preparación</option>
+          <option value="LISTO">Listo</option>
+          <option value="ENTREGADO">Entregado</option>
+          <option value="CANCELADO">Cancelado</option>
         </select>
       </div>
 
@@ -85,7 +87,7 @@ export default function AdminOrdersPage() {
             <tr key={item.id} className="border-b border-stone-100">
               <td className="px-4 py-3 font-medium text-stone-800">{item.numero}</td>
               <td className="px-4 py-3 text-stone-600">{item.clienteNombre}</td>
-              <td className="px-4 py-3 text-stone-600">{item.fecha_entrega}</td>
+              <td className="whitespace-nowrap px-4 py-3 text-stone-600">{formatoEntrega.format(new Date(`${item.fecha_entrega}T00:00:00Z`))}</td>
               <td className="px-4 py-3 text-stone-600">
                 {formatPrice(item.subtotal)}
               </td>
@@ -96,9 +98,10 @@ export default function AdminOrdersPage() {
               <td className="px-4 py-3">
                 <Link
                   to={`/admin/pedidos/${item.id}`}
-                  className="text-sm font-medium text-stone-800 hover:underline"
+                  aria-label={`Ver detalle del pedido ${item.numero}`}
+                  className="inline-flex min-h-9 items-center rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 border-amber-300 text-amber-900 hover:bg-amber-50 focus-visible:ring-amber-400"
                 >
-                  Ver
+                  Ver detalle
                 </Link>
               </td>
             </tr>

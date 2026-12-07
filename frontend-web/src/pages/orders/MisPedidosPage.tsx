@@ -7,6 +7,8 @@ import { useAsync } from '../../hooks/useAsync'
 import { listarMisPedidos } from '../../services/ordersService'
 import { formatPrice } from '../../utils/formatPrice'
 
+const formatoEntrega = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeZone: 'UTC' })
+
 export default function MisPedidosPage() {
   const {
     data: pedidos,
@@ -63,7 +65,7 @@ export default function MisPedidosPage() {
           </div>
         ) : (
           <>
-            <section className="grid gap-3 sm:grid-cols-3">
+            <section className={`grid gap-3 ${articulos > 0 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
               <div className="rounded-2xl border border-stone-200 bg-white p-5">
                 <p className="text-xs uppercase tracking-[0.14em] text-stone-500">
                   Pedidos
@@ -72,6 +74,8 @@ export default function MisPedidosPage() {
                   {lista.length}
                 </p>
               </div>
+              {/* El listado puede llegar sin detalles: sin ellos no se muestra un 0 que sería falso. */}
+              {articulos > 0 && (
               <div className="rounded-2xl border border-stone-200 bg-white p-5">
                 <p className="text-xs uppercase tracking-[0.14em] text-stone-500">
                   Artículos
@@ -80,6 +84,7 @@ export default function MisPedidosPage() {
                   {articulos}
                 </p>
               </div>
+              )}
               <div className="rounded-2xl border border-stone-200 bg-white p-5">
                 <p className="text-xs uppercase tracking-[0.14em] text-stone-500">
                   Total comprado
@@ -108,9 +113,9 @@ export default function MisPedidosPage() {
                           {pedido.numero}
                         </p>
                         <p className="mt-1 text-sm text-stone-600">
-                          {articulosPedido}{' '}
-                          {articulosPedido === 1 ? 'artículo' : 'artículos'} ·
-                          entrega {pedido.fecha_entrega}
+                          {articulosPedido > 0 &&
+                            `${articulosPedido} ${articulosPedido === 1 ? 'artículo' : 'artículos'} · `}
+                          Entrega {formatoEntrega.format(new Date(pedido.fecha_entrega))}
                         </p>
                       </div>
                       <AccountStatusBadge estado={pedido.estado} />

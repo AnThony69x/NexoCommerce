@@ -70,7 +70,7 @@ export default function BenefitsSection() {
           <Beneficio
             icono={ICONO_PAGO}
             titulo="Pagos seguros"
-            descripcion="Paga con tarjeta o transferencia con confianza."
+            descripcion="Paga por transferencia con total confianza."
           />
         </ul>
       </div>

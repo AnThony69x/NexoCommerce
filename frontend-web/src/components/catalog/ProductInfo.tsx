@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { formatPrice } from '../../utils/formatPrice'
 import { limitarCantidad } from '../../utils/validaciones'
+import { CheckIcon } from '../icons/check'
 import { CreditCardIcon } from '../icons/credit-card'
 import { HandHeartIcon } from '../icons/hand-heart'
 import { TruckIcon } from '../icons/truck'
@@ -18,6 +19,9 @@ type ProductInfoProps = {
   stock: number | null
   descripción: string | null
   onAddToCart: (quantity: number) => void | Promise<void>
+  /** Unidades que se acaban de agregar al carrito; null = sin aviso. */
+  agregadas?: number | null
+  onCerrarAviso?: () => void
   /** Contenido entre la descripción y la compra (por ejemplo, la personalización). */
   children?: ReactNode
 }
@@ -28,7 +32,7 @@ const BOTON_CANTIDAD =
 const GARANTIAS = [
   { Icono: HandHeartIcon, texto: 'Hecho a mano, con dedicación artesanal' },
   { Icono: TruckIcon, texto: 'Envíos a toda Ecuador' },
-  { Icono: CreditCardIcon, texto: 'Pago con tarjeta o transferencia' },
+  { Icono: CreditCardIcon, texto: 'Transferencia segura' },
 ]
 
 export default function ProductInfo({
@@ -39,6 +43,8 @@ export default function ProductInfo({
   requiereConfiguracion = false,
   descripción,
   onAddToCart,
+  agregadas = null,
+  onCerrarAviso,
   children,
 }: ProductInfoProps) {
   const [quantity, setQuantity] = useState(1)
@@ -65,7 +71,7 @@ export default function ProductInfo({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-rose-brand-ink">{categoría}</p>
         <TituloPagina className="mt-2">{nombre}</TituloPagina>
@@ -83,16 +89,6 @@ export default function ProductInfo({
         {descripción && <p className="mt-5 text-base leading-7 text-brown-soft">{descripción}</p>}
       </div>
 
-      <ul className="grid gap-3 rounded-2xl bg-cream-rose p-4 sm:grid-cols-1">
-        {GARANTIAS.map(({ Icono, texto }) => (
-          <li key={texto} className="flex items-center gap-3 text-sm text-brown">
-            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-rose-brand-dark shadow-sm">
-              <IconoAnimado Icono={Icono} size={20} />
-            </span>
-            {texto}
-          </li>
-        ))}
-      </ul>
 
       {children}
 
@@ -139,7 +135,40 @@ export default function ProductInfo({
             {textoBoton}
           </Boton>
         </div>
+
+        {agregadas !== null && (
+          <div
+            role="status"
+            className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900"
+          >
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-700 text-white">
+                <IconoAnimado Icono={CheckIcon} size={16} continuo={false} />
+              </span>
+              {agregadas === 1 ? 'Agregaste 1 unidad al carrito' : `Agregaste ${agregadas} unidades al carrito`}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Boton to="/carrito" tamano="md" animado>
+                Ver carrito
+              </Boton>
+              <Boton variante="secundario" onClick={onCerrarAviso}>
+                Seguir comprando
+              </Boton>
+            </div>
+          </div>
+        )}
       </div>
+
+      <ul className="flex flex-wrap gap-x-6 gap-y-3 border-t border-stone-200 pt-5">
+        {GARANTIAS.map(({ Icono, texto }) => (
+          <li key={texto} className="flex items-center gap-2.5 text-sm text-brown">
+            <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-soft text-rose-brand-dark">
+              <IconoAnimado Icono={Icono} size={18} />
+            </span>
+            {texto}
+          </li>
+        ))}
+      </ul>
 
       {/* En móvil, la compra queda siempre a la vista en una barra fija inferior. */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-stone-200 bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(62,44,44,0.08)] backdrop-blur lg:hidden">

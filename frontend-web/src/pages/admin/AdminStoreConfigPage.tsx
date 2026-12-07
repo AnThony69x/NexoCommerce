@@ -25,7 +25,7 @@ export default function AdminStoreConfigPage() {
     <div className="space-y-6">
       <AdminSectionHeader
         titulo="Configuración de tienda"
-        descripcion="Actualiza los datos y la identidad visual de la tienda."
+        descripcion="Actualiza los datos y la identidad visual de la tienda. El teléfono, el correo y la dirección se muestran en la página Contacto del sitio."
       />
 
       <AdminFeedback mensaje={mensaje} />

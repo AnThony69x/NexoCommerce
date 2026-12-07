@@ -79,7 +79,7 @@ export default function HeroSection({ productos, cargando }: { productos: Produc
           <m.ul variants={elemento} className="mt-10 flex flex-col gap-3 text-base text-brown-soft sm:flex-row sm:flex-wrap sm:gap-x-8">
             <li className="inline-flex items-center gap-2.5">
               <IconoVivo Icono={CreditCardIcon} size={22} className="text-rose-brand-dark" />
-              Pagos con tarjeta o transferencia
+              Transferencia segura
             </li>
             <li className="inline-flex items-center gap-2.5">
               <IconoVivo Icono={TruckIcon} size={22} className="text-rose-brand-dark" />

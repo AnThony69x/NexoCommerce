@@ -13,7 +13,7 @@ const BOTON_CANTIDAD =
   'flex h-10 w-10 items-center justify-center rounded-full border border-stone-300 text-lg text-brown transition-colors hover:border-rose-brand hover:text-rose-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-brand/50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-stone-300 disabled:hover:text-brown'
 
 export default function CartItem({ producto, onEliminar }: CartItemProps) {
-  const { increaseQuantity, decreaseQuantity } = useCart()
+  const { increaseQuantity, decreaseQuantity, cargando } = useCart()
   const { id, nombre, imagen, precioUnitario, cantidad, categoría, stock } = producto
   const subtotal = precioUnitario * cantidad
   const enTope = stock !== null && cantidad >= stock
@@ -59,9 +59,10 @@ export default function CartItem({ producto, onEliminar }: CartItemProps) {
         <div className="flex items-center gap-2 sm:justify-end">
           <button
             type="button"
-            aria-label={`Disminuir cantidad de ${nombre}`}
-            onClick={() => decreaseQuantity(id)}
-            disabled={cantidad <= 1}
+            aria-label={cantidad <= 1 ? `Quitar ${nombre} del carrito` : `Disminuir cantidad de ${nombre}`}
+            // Con una sola unidad, restar equivale a quitar el producto: se pide confirmación.
+            onClick={() => (cantidad <= 1 ? onEliminar() : decreaseQuantity(id))}
+            disabled={cargando}
             className={BOTON_CANTIDAD}
           >
             -
@@ -73,7 +74,7 @@ export default function CartItem({ producto, onEliminar }: CartItemProps) {
             type="button"
             aria-label={`Aumentar cantidad de ${nombre}`}
             onClick={() => increaseQuantity(id)}
-            disabled={enTope}
+            disabled={cargando || enTope}
             className={BOTON_CANTIDAD}
           >
             +
@@ -85,7 +86,8 @@ export default function CartItem({ producto, onEliminar }: CartItemProps) {
         <button
           type="button"
           onClick={onEliminar}
-          className="mt-1 inline-flex min-h-10 items-center rounded-full px-3 text-sm font-medium text-rose-700 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-700/40"
+          disabled={cargando}
+          className="mt-1 inline-flex min-h-10 items-center rounded-full px-3 text-sm font-medium text-rose-700 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-700/40 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Eliminar
         </button>
