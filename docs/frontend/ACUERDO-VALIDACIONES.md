@@ -79,14 +79,14 @@ Los dos usan los tokens de color y tipografía de `index.css`, así que se ven i
 
 | Quién | Qué hace |
 |---|---|
-| **Zona A** | Prepara el **núcleo** (`utils/validaciones/` + `components/formularios/` + pruebas) y el cambio de `services/api.ts` (401), en **un PR único** hacia `feat/desarrollo` |
+| **Zona A** | Prepara el **núcleo** (`utils/validaciones/` + `components/formularios/` + pruebas) y el cambio de `services/api.ts` (401), en **un PR único** (rama `frontend-web/validaciones`) hacia `feat/desarrollo` |
 | **Zona B** | Revisa y aprueba ese PR antes de integrarlo; después adopta el núcleo en sus formularios (registro, login, perfil y panel) |
 | **Zona B** | Corrige el cambio de contraseña del perfil (enviar `password_nueva_confirmation`, que el backend exige con `confirmed`) y agrega su prueba de regresión |
 | **Zona B** | Abre un **PR independiente** que agrega `feat/desarrollo` a `pull_request.branches` de `.github/workflows/frontend-ci.yml` (hoy el CI solo valida PR hacia `main` y `integration/**`) |
 
 Pasos:
 
-1. PR del núcleo desde `frontend-web/tienda` hacia `feat/desarrollo`. Son archivos nuevos, salvo `services/api.ts`.
+1. PR del núcleo desde una **rama aparte, `frontend-web/validaciones`** (creada desde `feat/desarrollo`, con solo los archivos del núcleo) hacia `feat/desarrollo`. Son archivos nuevos, salvo `services/api.ts`. Así la revisión no mezcla el rediseño de la tienda.
 2. La zona B revisa, aprueba y se integra; después los dos traen los cambios (`git merge origin/feat/desarrollo`).
 3. Cada zona adopta el núcleo en sus propios formularios, a su ritmo.
 4. Cambios futuros al núcleo: por PR, avisando al otro. Nadie edita las reglas en silencio.

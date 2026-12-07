@@ -12,13 +12,46 @@ Este documento tiene dos partes: la **evaluación** del diseño actual y el **pl
 | 2 | Páginas del pie de página (Envíos, Preguntas, Contacto, Privacidad, Términos) | Hecho |
 | 3 | Guías por zona, ramas y reglas para no chocar con el compañero | Hecho |
 | 4 | Evaluar el diseño y dejar un plan de mejora por fases (este documento) | Hecho |
-| 5 | **Mucho énfasis en validaciones y manejo de errores:** validar todo lo que el usuario escribe (nombre, correo, número, cédula…) y definir cómo se llevan y se muestran los errores | En acuerdo: [`ACUERDO-VALIDACIONES.md`](ACUERDO-VALIDACIONES.md) |
+| 5 | **Mucho énfasis en validaciones y manejo de errores:** validar todo lo que el usuario escribe (nombre, correo, número, cédula…) y definir cómo se llevan y se muestran los errores | Acuerdo v2 aceptado; falta la casilla de la zona B: [`ACUERDO-VALIDACIONES.md`](ACUERDO-VALIDACIONES.md) |
 | 6 | **Desarrollar de forma visual empezando por el Hero**, viendo los cambios en vivo | Siguiente (Fase H) |
 | 7 | Regla: no tocar nada de la zona del compañero | Vigente |
 
 **Orden de ejecución:** acordar las validaciones (pedido 5) → **Fase H** (Hero e Inicio, en vivo) → **Fase V** (validaciones y errores, ya acordadas) → Fase 0 → 1 → 2 → 3 → 4 → 6 → 5 → 7.
 
 El compañero planteó, con razón, que el sistema de validaciones y errores se acuerde **antes** de que los dos avancen, para que tienda y panel se comporten igual. Por eso la Fase V no empieza hasta que el acuerdo esté firmado; mientras tanto la Fase H no toca formularios.
+
+### Checklist general (se actualiza en cada paso)
+
+**Hecho**
+- [x] Logo sin fondo, favicon y marca en el frontend
+- [x] Páginas del pie: Envíos, Preguntas frecuentes, Contacto, Privacidad y Términos
+- [x] Guías por zona (`README-tienda.md`, `README-admin.md`) y ramas
+- [x] Evaluación del diseño y plan por fases (este documento)
+- [x] Borrador del acuerdo de validaciones y del núcleo (sin pruebas)
+- [x] **H1 — Hero**
+
+**Pendiente, en orden**
+- [x] **H2** — Categorías del Inicio
+- [x] **H3** — Destacados
+- [x] **H4** — Personalización
+- [x] **H5** — Beneficios
+- [x] **H6** — Portada que vende (carrusel, botones animados, esqueletos y ancho máximo)
+- [x] Cierre de la Fase H: lint, test, build y revisión en móvil (390 y 320 px). El PR a `feat/desarrollo` se hará al final de todo, por decisión del equipo
+- [x] Acuerdo de validaciones v2 aceptado por las dos zonas (la zona B marca su casilla)
+- [x] **V1 a V5** — Núcleo de validadores, manejo de errores, cambio del 401 en `api.ts`, componentes y pruebas (192 pruebas en verde)
+- [ ] **V6** — PR único del núcleo (rama `frontend-web/validaciones`) a `feat/desarrollo`, aprobado por la zona B
+- [ ] **V7** — Aplicación de las validaciones en los formularios de la tienda
+- [ ] **V8** — Guía de adopción para la zona B
+- [ ] *(zona B)* Corrección del cambio de contraseña del perfil y PR del CI para `feat/desarrollo`
+- [ ] **Fase 0** — Completar tokens y componentes base
+- [ ] **Fase 1** — Unificar pantallas viejas (héroes, carrito, checkout, info, 404)
+- [ ] **Fase 2** — Rediseño del Detalle de producto
+- [ ] **Fase 3** — Pulido de Catálogo y tarjetas
+- [ ] **Fase 4** — Navegación y móvil
+- [ ] **Fase 6** — Accesibilidad y rendimiento
+- [ ] **Fase 5** — Movimiento y microinteracciones
+- [ ] **Fase 7** — QA visual y cierre (PR final a `feat/desarrollo`)
+- [ ] `feat/desarrollo` → `main` (con CI en verde y revisión del compañero)
 
 ## 1. Cómo se evaluó
 
@@ -71,7 +104,7 @@ Prioridad alta · primera en ejecutarse · esfuerzo: 2 a 3 sesiones · resuelve 
 
 Se avanza en el orden en que se ve la página al hacer scroll. Solo se crea de la Fase 0 lo que el Inicio necesita: el token del botón principal, `Boton`, `Insignia` y `EncabezadoSeccion` en `components/ui-tienda/`.
 
-- [ ] **H1 — Hero** (`components/home/HeroSection.tsx`):
+- [x] **H1 — Hero** (`components/home/HeroSection.tsx`):
   - Etiqueta superior de 11 px → 12 px, y revisar la escala del titular y el espaciado.
   - Botones con `Boton` (principal rosa y secundario) y una flecha animada.
   - La línea de confianza ("Pagos con tarjeta o transferencia · Envíos a toda Ecuador") con íconos animados de camión y tarjeta.
@@ -80,27 +113,48 @@ Se avanza en el orden en que se ve la página al hacer scroll. Solo se crea de l
   - Tarjeta flotante de nombre y precio más legible.
   - Entrada animada que respeta `prefers-reduced-motion`.
   - Revisar a 320, 390, 768 y 1440 px.
-- [ ] **H2 — Categorías** (`CategoriesSection.tsx`, `CategoryCard.tsx`): rejilla que se adapta al número de tarjetas (sin huérfanas) y fondo de marca cuando falta la imagen (arregla el texto encimado).
-- [ ] **H3 — Destacados** (`FeaturedProductsSection.tsx`, `ProductCard.tsx`): tarjetas con proporción más compacta, hover claro y precio destacado.
-- [ ] **H4 — Personalización** (`CustomizationSection.tsx`): coherencia con el nuevo botón y títulos.
-- [ ] **H5 — Beneficios** (`BenefitsSection.tsx`): íconos animados y textos de 12 px como mínimo.
+- [x] **H2 — Categorías** (`CategoriesSection.tsx`, `CategoryCard.tsx`): rejilla que se adapta al número de tarjetas (sin huérfanas) y fondo de marca cuando falta la imagen (arregla el texto encimado).
+- [x] **H3 — Destacados** (`FeaturedProductsSection.tsx`, `ProductCard.tsx`): tarjetas con proporción más compacta, hover claro y precio destacado.
+- [x] **H4 — Personalización** (`CustomizationSection.tsx`): coherencia con el nuevo botón y títulos.
+- [x] **H5 — Beneficios** (`BenefitsSection.tsx`): íconos animados y textos de 12 px como mínimo.
+- [x] **H6 — Portada que vende** (pedido del usuario tras revisar el Inicio en pantalla de 2560 px):
+  - Ancho máximo de 1440 px en cabecera, pie, Inicio, Catálogo y rejillas de categoría; titular fluido y mejor proporción del texto.
+  - `HeroCarrusel`: hasta 5 productos con foto sin repetir, fundido con zoom lento, tarjeta de producto, flechas, puntos con progreso, pausa, deslizar, teclado y accesibilidad; sin autoplay con movimiento reducido.
+  - `Boton` con tamaño `lg` y animación (elevación, presión y halo pulsante en el principal).
+  - Esqueletos de carga: `Esqueleto` e `ImagenSuave` (fundido al cargar) en carrusel, categorías, destacados, tarjetas y personalización.
 - [ ] Cierre: `npm run lint`, `npm run test`, `npm run build`, capturas finales y PR.
 
 **Criterio de terminado:** el Inicio queda con un solo estilo de botón y de título, sin huecos ni texto encimado, y se ve bien de 320 a 1440 px.
 
 ### Fase V — Validaciones y manejo de errores
-Prioridad alta · segunda · esfuerzo: 2 a 3 sesiones · **requiere el acuerdo [`ACUERDO-VALIDACIONES.md`](ACUERDO-VALIDACIONES.md) firmado por las dos personas**
+Prioridad alta · segunda · esfuerzo: 3 a 4 sesiones · **acuerdo v2 ([`ACUERDO-VALIDACIONES.md`](ACUERDO-VALIDACIONES.md)) aceptado por las dos zonas; falta solo que la zona B marque su casilla**
 
 Alcance: **todo lo que el usuario escribe o sube** y **todos los errores** (de validación, del servidor, de negocio y de red). Un solo sistema compartido por la tienda y el panel; cada zona lo aplica en sus propios formularios.
 
-- [ ] **V1 — Núcleo** en `src/utils/validaciones/` (hay un borrador sin pruebas): nombre, correo, teléfono, cédula y RUC de Ecuador, dirección, comentario, búsqueda, referencia de pago, cantidad, monto, archivos y `errores.ts` (mensajes por código de negocio y por estado HTTP, y paso de los errores 422 a cada campo).
-- [ ] **V2 — Componentes comunes** en `src/components/formularios/`: `CampoFormulario` y `AlertaError`, con accesibilidad incluida.
-- [ ] **V3 — Aplicación en la zona A:** `DeliveryForm` (teléfono, dirección, fecha), `PaymentMethodSelector` (referencia y comprobante con error en línea), `CheckoutPage` (aviso de error, errores 422 por campo, teléfono normalizado antes de enviar), `ProductCustomization` (comentario con contador y archivo de diseño), `ProductInfo` y `CartItem` (mensajes de cantidad y stock), y los buscadores de `Header` y `CatalogSearch`.
-- [ ] **V4 — Pruebas:** unitarias de cada validador (con cédulas y RUC válidos e inválidos), de `errores.ts` y de los dos componentes.
-- [ ] **V5 — Guía para el compañero:** cómo adoptar el núcleo en registro, login, perfil y formularios del panel (zona B).
-- [ ] El núcleo va en un PR único, revisado por la otra persona, antes de aplicarlo.
+**Reparto acordado**
 
-**Criterio de terminado:** ningún formulario de la tienda acepta datos inválidos ni muestra un texto genérico o en inglés; todos los errores aparecen junto al campo, con el mismo aspecto.
+| Quién | Qué hace |
+|---|---|
+| Zona A (nosotros) | El núcleo de validaciones y el cambio del 401 en `services/api.ts`, en **un PR único** hacia `feat/desarrollo`; después, aplicarlo en la tienda |
+| Zona B (compañero) | Revisa y aprueba ese PR; corrige el cambio de contraseña del perfil con su prueba de regresión; abre un PR independiente del CI para `feat/desarrollo`; después adopta el núcleo en registro, login, perfil y panel |
+
+**Paso a paso (en este orden)**
+
+- [ ] **V0 — Acuerdo v2 cerrado:** la zona B marca su casilla en `ACUERDO-VALIDACIONES.md`.
+- [x] **V1 — Núcleo de validadores** en `src/utils/validaciones/` (parte de un borrador sin pruebas) ajustado a la v2:
+  - Nombre, correo, dirección, comentario, búsqueda, referencia de pago, cantidad, monto y archivos.
+  - **Teléfono:** se valida lo escrito y después se normaliza (7 a 15 dígitos, `+` solo al inicio).
+  - **Contraseña:** mínimo 8 caracteres y máximo **72 bytes** (con `TextEncoder`).
+  - **Cédula y RUC** de Ecuador, solo en el frontend.
+- [x] **V2 — Manejo de errores** (`errores.ts`): mensaje final por código de negocio, estado HTTP o mensaje del backend; `aplicarErroresServidor` con **campos anidados** (`items.0.cantidad`) y varios nombres del backend hacia un mismo campo.
+- [x] **V3 — 401 en `services/api.ts`** (archivo compartido, va en el mismo PR): en `/auth/login`, `/auth/registro` y `/auth/oauth` el 401 es "credenciales incorrectas" y **no** cierra la sesión; en el resto sigue siendo sesión expirada. Con prueba.
+- [x] **V4 — Componentes comunes** en `src/components/formularios/`: `CampoFormulario` y `AlertaError`, con accesibilidad incluida (`aria-invalid`, `aria-describedby`, `role="alert"`, foco al primer error).
+- [x] **V5 — Pruebas** de cada validador (cédulas y RUC válidos e inválidos, teléfonos, contraseñas con acentos y emojis), de `errores.ts`, del cambio de `api.ts` y de los dos componentes.
+- [ ] **V6 — PR único del núcleo** hacia `feat/desarrollo`, revisado y aprobado por la zona B antes de integrarlo. Va desde una **rama aparte, `frontend-web/validaciones`**, creada desde `feat/desarrollo` con solo los archivos del núcleo (si saliera de `frontend-web/tienda`, el PR arrastraría también todo el rediseño del Inicio).
+- [ ] **V7 — Aplicación en la zona A:** `DeliveryForm` (teléfono, dirección, fecha), `PaymentMethodSelector` (referencia y comprobante con error en línea), `CheckoutPage` (aviso de error, errores 422 por campo, teléfono normalizado antes de enviar), `ProductCustomization` (comentario con contador y archivo de diseño), `ProductInfo` y `CartItem` (mensajes de cantidad y stock), y los buscadores de `Header` y `CatalogSearch`.
+- [ ] **V8 — Guía de adopción** para la zona B (`docs/frontend/GUIA-VALIDACIONES.md`): cómo usar el núcleo en registro, login, perfil y panel, con ejemplos.
+
+**Criterio de terminado:** ningún formulario de la tienda acepta datos inválidos ni muestra un texto genérico o en inglés; todos los errores aparecen junto al campo, con el mismo aspecto; y el login distingue credenciales incorrectas de sesión expirada.
 
 ### Fase 0 — Fundamentos: tokens y componentes base
 Prioridad alta · esfuerzo: 1 sesión · resuelve P2 (base) y P1 (base)
